@@ -4,7 +4,7 @@
  * (remove-bg-imgly.ts).
  */
 
-import { tr } from './i18n';
+import { lang, tr } from './i18n';
 
 const TIMEOUT_MS = 10 * 60_000;
 
@@ -20,7 +20,7 @@ export async function removeBackgroundAI(
     // new URL() wajib inline di dalam new Worker(): kalau disimpan ke variabel
     // dulu, Vite memperlakukannya sebagai aset statis — .ts mentah ikut tersalin
     // ke dist dan worker gagal dimuat di build produksi.
-    const worker = new Worker(new URL('../workers/bg-removal.worker.ts', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('../workers/bg-removal.worker.ts', import.meta.url), { type: 'module', name: lang });
     const timer = setTimeout(() => {
       worker.terminate();
       reject(new Error(tr('Pemrosesan melebihi 10 menit — dibatalkan.', 'Processing took over 10 minutes — cancelled.')));

@@ -1,12 +1,12 @@
 import type { JobRequest, JobEvent } from './types';
-import { tr } from '../lib/i18n';
+import { lang, tr } from '../lib/i18n';
 // Aset Office 237 MB (soffice.wasm 141 MB + soffice.data 95 MB) diunduh dari
 // origin: pada koneksi lambat unduhannya saja ~2 menit. Batas 2 menit akan
 // memutus pekerjaan yang sebenarnya sedang berjalan. Disamakan dengan batas
 // inisialisasi WASM di browser.worker.js (10 menit, lihat scripts/copy-office-wasm.mjs).
 const JOB_TIMEOUT=600_000;
 export function runJob(request: JobRequest, onEvent: (event: JobEvent) => void) {
-  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: lang });
   return new Promise<ArrayBuffer[]>((resolve, reject) => {
     let settled=false;
     const timer=setTimeout(()=>finish(new Error(tr('Pemrosesan melebihi batas waktu.', 'Processing exceeded the time limit.'))),JOB_TIMEOUT);

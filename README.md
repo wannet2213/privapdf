@@ -97,8 +97,12 @@ Jalankan ulang setelah `npm ci` yang menaikkan versi `tesseract.js`: worker dan 
 Hasil build adalah **situs statis murni** (`dist/`) — tidak ada backend, tidak ada database. Yang dibutuhkan penyaji:
 
 1. **Header COOP/COEP** (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`) — **wajib** untuk Office ke PDF; tanpanya browser tidak memberi SharedArrayBuffer dan fitur itu mati.
-2. **SPA fallback** — rute halaman tak dikenal (mis. `/tools/merge`) menjawab `index.html` (status 200, `Cache-Control: no-cache`). **Aset yang hilang** (`/assets/`, `/wasm/`, `/models/`, `/imgly/`, `/tesseract/`, atau path berekstensi) sebaiknya **404**, bukan `index.html` — kalau tidak, tab lama yang meminta chunk versi sebelumnya menerima HTML yang tersimpan di cache sebagai aset.
+2. **URL tanpa ekstensi** — sajikan setiap rute dari berkas HTML hasil build, misalnya `/tools/merge` dari `tools/merge.html`. Rute dan aset yang tidak ada harus mengembalikan HTTP 404. Gunakan `Cache-Control: no-cache` untuk HTML bila memungkinkan.
 3. **MIME benar** — `.wasm` sebagai `application/wasm`; jangan menyajikan berkas `.ts` mentah.
+
+Build juga membuat `sitemap.xml`, `robots.txt`, serta halaman bahasa Indonesia di rute utama dan bahasa Inggris di `/en`. Canonical dan sitemap memakai `https://privapdf.my.id`. Untuk domain lain, misalnya instalasi mandiri, jalankan `VITE_SITE_URL=https://pdf.example.com npm run build`.
+
+Setelah deploy ke domain produksi, kirim `https://privapdf.my.id/sitemap.xml` melalui Google Search Console dan periksa beranda serta alat prioritas dengan URL Inspection.
 
 ### Cara 1 — server bawaan `npm run serve` (paling simpel, tanpa nginx/Caddy)
 
@@ -109,7 +113,7 @@ PORT=9000 npm run serve        # port lain
 HOST=127.0.0.1 npm run serve   # hanya lokal
 ```
 
-Server kecil tanpa dependensi (`scripts/serve-dist.mjs`) sudah mengurus semuanya: header keamanan + COOP/COEP, SPA fallback (aset yang hilang dijawab 404), MIME WASM, cache (aset ter-hash `immutable`, `index.html` selalu `no-cache`), dan negosiasi `.br` → `.gz` → mentah.
+Server kecil tanpa dependensi (`scripts/serve-dist.mjs`) sudah mengurus semuanya: header keamanan + COOP/COEP, URL tanpa ekstensi (rute dan aset yang hilang dijawab 404), MIME WASM, cache (aset ter-hash `immutable`, `index.html` selalu `no-cache`), dan negosiasi `.br` → `.gz` → mentah.
 
 Catatan: server ini **HTTP polos**. Untuk dipakai publik, taruh di balik HTTPS (reverse proxy, Cloudflare Tunnel, dsb.) — selain untuk keamanan, Office ke PDF hanya aktif di konteks aman (HTTPS atau `localhost`).
 
@@ -151,12 +155,9 @@ server {
     gzip_static on;                          # menyajikan .gz hasil setup:office
 
     location / {
-        try_files $uri $uri/ /index.html;    # SPA fallback untuk rute halaman
+        try_files $uri $uri.html $uri/ =404;
+        expires epoch;                       # Cache-Control: no-cache
     }
-
-    location = /index.html {
-        expires epoch;                       # Cache-Control: no-cache — jangan pakai add_header
-    }                                        # di sini: itu membuang header level server
 
     location ~ ^/(assets|wasm|models|imgly|tesseract)/ {
         try_files $uri =404;                 # aset hilang → 404, bukan index.html
@@ -170,7 +171,7 @@ server {
 contoh-domain-anda.com {
     root * /var/www/privapdf
     @page not path /assets/* /wasm/* /models/* /imgly/* /tesseract/*
-    try_files @page {path} /index.html       # aset hilang tetap 404
+    try_files @page {path} {path}.html       # rute atau aset yang hilang tetap 404
     header {
         Cross-Origin-Opener-Policy same-origin
         Cross-Origin-Embedder-Policy require-corp
@@ -189,7 +190,7 @@ Caddy otomatis mengurus HTTPS. Untuk nginx + HTTPS, letakkan sertifikat (certbot
 
 ### Cara 3 — Cloudflare Pages / Vercel / Netlify (host statis gratis)
 
-Repo sudah menyertakan `public/_headers`, `public/_redirects`, dan `vercel.json` — COOP/COEP, header keamanan, dan SPA fallback ikut otomatis. Build command `npm run build`, output `dist`. Catatan: fallback bawaan platform ini juga menjawab `index.html` untuk aset yang hilang; bila setelah deploy muncul galat memuat chunk, refresh halaman.
+Repo menyertakan `public/_headers` dan `vercel.json` untuk COOP/COEP dan header keamanan. Gunakan build command `npm run build` dan output `dist`. Platform menyajikan URL tanpa ekstensi dari HTML hasil build.
 
 Platform ini hanya menjalankan build command, bukan `setup:*`. Agar OCR ikut, pakai build command `npm run setup:ocr && npm run build` — asetnya disalin dari `node_modules` dan tiap berkasnya di bawah 4 MB.
 
@@ -282,7 +283,7 @@ Laporan audit keamanan: [SECURITY-AUDIT.md](./SECURITY-AUDIT.md) (snapshot pada 
 - **Proses tampak berhenti**: bila tidak ada kemajuan ±20 detik, aplikasi menampilkan petunjuk muat ulang di baris status — refresh halaman lalu ulangi.
 - **Build ditolak `scripts/check-dist.mjs`**: ada worker yang tidak dikenali Vite. Perbaiki dengan pola `new Worker(new URL(...))` **inline** (lihat Pengembangan). Jangan dipaksa deploy — fiturnya mati hanya di produksi.
 - **"Blocked request. This host is not allowed"**: jalankan ulang dev server dengan `VITE_ALLOWED_HOSTS=domainmu npm run dev`.
-- **Deep link 404**: pastikan SPA fallback aktif (`try_files $uri $uri/ /index.html` di nginx; `_redirects`/`vercel.json` di platform Pages).
+- **Deep link 404**: pastikan build menghasilkan berkas HTML rute dan penyaji mendukung URL tanpa ekstensi (`try_files $uri $uri.html $uri/ =404` di nginx).
 - **Aset `.ts` disajikan sebagai `video/mp2t`**: pemetaan bawaan nginx — yang salah adalah `.ts` mentah ikut ke `dist/`; `scripts/check-dist.mjs` yang mencegahnya.
 - **File ditolak**: file rusak atau ekstensi tidak cocok sengaja ditolak (magic bytes diverifikasi). Penolakan juga terjadi bila melewati batas sesi (50 MB per file, 10 file, total 120 MB).
 - **Office ke PDF menolak file Excel**: pastikan ekstensinya `.xls`/`.xlsx` — file tanpa ekstensi dan tanpa tipe MIME dari browser tidak bisa dikenali.

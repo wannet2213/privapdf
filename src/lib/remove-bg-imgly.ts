@@ -4,7 +4,7 @@
  * tetap ketat. Aset model self-host di /imgly/ lewat `npm run setup:imgly`.
  */
 
-import { tr } from './i18n';
+import { lang, tr } from './i18n';
 
 const TIMEOUT_MS = 10 * 60_000;
 
@@ -32,7 +32,7 @@ export async function removeBackgroundImgly(
   const copy = input.slice(0);
   return new Promise<Blob>((resolve, reject) => {
     // new URL() wajib inline di dalam new Worker() — lihat catatan di remove-bg-ai.ts.
-    const worker = new Worker(new URL('../workers/imgly.worker.ts', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('../workers/imgly.worker.ts', import.meta.url), { type: 'module', name: lang });
     const timer = setTimeout(() => {
       worker.terminate();
       reject(new Error(tr('Pemrosesan melebihi 10 menit — dibatalkan. Coba varian lebih ringan.', 'Processing took over 10 minutes — cancelled. Try a lighter variant.')));

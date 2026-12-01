@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { tools } from '../tools/registry';
+import { tools, type Tool } from '../tools/registry';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { readSessionFiles, clearSession, type SessionFile } from '../lib/file-session';
 import { PDFDocument } from 'pdf-lib';
@@ -28,6 +28,8 @@ import type { TextEdit } from '../engines/edit-text';
 import { verifyTextEdits } from '../lib/edit-verify';
 import { preloadOfficeConverter } from '../engines/office-native';
 import { locale, tr } from '../lib/i18n';
+import { ToolGuide } from '../components/ToolGuide';
+import { toolSearchNames } from '../lib/seo';
 
 const STALL_AFTER_MS = 20000;
 const STALL_HINT = tr(' — tidak ada kemajuan ±20 detik. Bila terus berhenti, muat ulang halaman (refresh) lalu ulangi proses.', ' — no progress for ±20 seconds. If it stays stuck, reload the page (refresh) and run it again.');
@@ -82,11 +84,18 @@ const formatSize = (n: number) => n < 1024 * 1024 ? `${Math.round(n / 1024)} KB`
 
 const SIMPLE_BUTTON_TOOLS = new Set(['image-to-pdf', 'office-to-pdf', 'sanitize']);
 
-const IS_TOUCH = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
-
 export function ToolWorkspace() {
   const { toolId } = useParams();
   const tool = tools.find((item) => item.id === toolId);
+  if (!tool) return <div className="page">
+    <h1>{tr('Alat tidak ditemukan', 'Tool not found')}</h1>
+    <Link to="/tools">{tr('Lihat semua alat PDF', 'See all PDF tools')}</Link>
+  </div>;
+  return <Workspace key={tool.id} tool={tool} />;
+}
+
+function Workspace({ tool }: { tool: Tool }) {
+  const toolId = tool.id;
   const ref = useRef<HTMLInputElement>(null);
   const addMoreRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<SessionFile[]>([]);
@@ -109,8 +118,6 @@ export function ToolWorkspace() {
   // Identitas stabil untuk prop MergePanel — tanpa ini parent re-render akan me-reload dokumen dan mereset urutan user.
   // Dipanggil sebelum early return di bawah: jumlah hook harus sama di setiap render.
   const mergeFiles = useMemo(() => files.map((f) => ({ bytes: f.bytes, name: f.name })), [files]);
-
-  if (!tool) return <div className="page"><h1>{tr('Tool tidak ditemukan.', 'Tool not found.')}</h1></div>;
 
   const singleFile = toolId !== 'merge' && toolId !== 'image-toolkit' && toolId !== 'image-watermark';
   const needsPageCount = toolId === 'split' || toolId === 'delete-pages' || toolId === 'reorder-pages' || toolId === 'rotate';
@@ -410,11 +417,11 @@ export function ToolWorkspace() {
   return <div className="workspace page">
     <Link className="back" to="/tools">← {tr('semua tools', 'all tools')}</Link>
     <div className="eyebrow">WORKSPACE / {toolId?.toUpperCase()}</div>
-    <h1>{tool.label}</h1>
+    <h1>{toolSearchNames[tool.id] || tool.label}</h1>
     <p className="lead">{tool.description}</p>
     <button className={`drop compact ${dragOver ? 'is-drag-over' : ''} ${dropRejected ? 'drop-rejected' : ''}`} onClick={() => ref.current?.click()} onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }} onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
       <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
-      <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : IS_TOUCH ? tr('Ketuk untuk memilih file', 'Tap to choose files') : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
+      <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
       <small>{tr('Tidak ada upload ke server', 'Nothing is uploaded to a server')}</small>
     </button>
     <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => choose(e.target.files)} />
@@ -571,5 +578,6 @@ export function ToolWorkspace() {
     <div className="status" role="status" aria-live="polite">
       <span className={phase ? 'pulse' : ''} />{status}{stalled ? STALL_HINT : ''}
     </div>
+    <ToolGuide toolId={tool.id} />
   </div>;
 }

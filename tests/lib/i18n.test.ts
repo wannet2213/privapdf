@@ -1,27 +1,28 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const load = async (language: string) => {
-  Object.defineProperty(navigator, 'language', { value: language, configurable: true });
+const load = async (path: string) => {
+  window.history.replaceState(null, '', path);
   vi.resetModules();
   return import('../../src/lib/i18n');
 };
 
 describe('i18n', () => {
-  afterEach(() => { Object.defineProperty(navigator, 'language', { value: 'id-ID', configurable: true }); });
+  afterEach(() => window.history.replaceState(null, '', '/'));
 
-  it('perangkat berbahasa Indonesia memakai id', async () => {
-    for (const l of ['id', 'id-ID', 'in-ID']) {
-      const { lang, tr } = await load(l);
+  it('memakai bahasa Indonesia pada rute utama', async () => {
+    for (const path of ['/', '/tools/merge', '/tools?lang=en']) {
+      const { lang, tr } = await load(path);
       expect(lang).toBe('id');
       expect(tr('Halo', 'Hello')).toBe('Halo');
     }
   });
 
-  it('bahasa lain memakai en', async () => {
-    for (const l of ['en-US', 'ms-MY', 'ja', 'ind', '']) {
-      const { lang, tr } = await load(l);
+  it('memakai bahasa Inggris hanya pada /en dan subrutennya', async () => {
+    for (const path of ['/en', '/en/', '/en/tools/merge']) {
+      const { lang, tr } = await load(path);
       expect(lang).toBe('en');
       expect(tr('Halo', 'Hello')).toBe('Hello');
     }
+    expect((await load('/english')).lang).toBe('id');
   });
 });

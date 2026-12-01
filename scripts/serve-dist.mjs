@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Penyaji statis untuk dist/ di satu port — tanpa nginx, tanpa Caddy, tanpa dependensi.
 // Setara perilaku privapdf.conf: header keamanan + COOP/COEP (tanpanya Office WASM
-// tidak mendapat SharedArrayBuffer dan mati), SPA fallback try_files → index.html,
+// tidak mendapat SharedArrayBuffer dan mati), halaman HTML statis dan status 404,
 // dan .gz prakompresi hasil `npm run setup:office` disajikan langsung sebagai
 // Content-Encoding: gzip (kompresi on-the-fly untuk WASM 141 MB tidak realistis).
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
+import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(process.env.DIST ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'dist'));
@@ -39,11 +40,12 @@ const MIME = {
   '.woff2': 'font/woff2',
   '.wasm': 'application/wasm',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 const cacheControl = (pathname) => {
   if (pathname.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
-  if (pathname === '/' || pathname === '/index.html' || pathname === '/sw.js') return 'no-cache';
+  if (pathname === '/sw.js') return 'no-cache';
   // /wasm/, /models/, /imgly/, /tesseract/ hanya berubah lewat setup:* baru — bukan tiap
   // deploy. 7 hari + service worker cache-first menjaga kunjungan ulang tetap
   // tanpa unduh ulang 237 MB.
@@ -68,9 +70,11 @@ createServer((req, res) => {
     return;
   }
 
+  let url;
   let pathname;
   try {
-    pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    url = new URL(req.url, 'http://localhost');
+    pathname = decodeURIComponent(url.pathname);
   } catch {
     res.writeHead(400, SECURITY_HEADERS).end('URL tidak valid.');
     return;
@@ -82,33 +86,41 @@ createServer((req, res) => {
     return;
   }
 
-  let file = target;
+  const isPage = !extname(pathname) && !/^\/(assets|wasm|models|imgly|tesseract)\//.test(pathname);
+  let file = pathname === '/' ? join(ROOT, 'index.html') : target;
   let fileStat = statFile(file);
-  if (!fileStat) {
-    const dirIndex = join(target, 'index.html');
-    fileStat = statFile(dirIndex);
-    if (fileStat) file = dirIndex;
-  }
-  if (!fileStat) {
-    // Aset yang hilang (chunk lama setelah deploy, WASM belum di-setup) harus 404 —
-    // bila dijawab index.html, HTML itu ikut tercache dengan aturan aset (immutable).
-    if (extname(pathname) || /^\/(assets|wasm|models|imgly|tesseract)\//.test(pathname)) {
-      res.writeHead(404, { ...SECURITY_HEADERS, 'Cache-Control': 'no-cache' }).end();
-      return;
-    }
-    // Rute SPA (mis. /gabung) tidak ada di disk — setara try_files ... /index.html.
-    file = join(ROOT, 'index.html');
+  let status = /^\/(?:en\/)?404\/?$/.test(pathname) ? 404 : 200;
+
+  if (!fileStat && isPage) {
+    file = `${target}.html`;
     fileStat = statFile(file);
-    if (!fileStat) {
-      res.writeHead(404, SECURITY_HEADERS).end('dist/ belum ada — jalankan npm run build.');
+    if (fileStat && url.pathname.endsWith('/') && !url.pathname.startsWith('//')) {
+      res.writeHead(308, { ...SECURITY_HEADERS, Location: url.pathname.replace(/\/+$/, '') + url.search }).end();
       return;
     }
+    if (!fileStat) {
+      status = 404;
+      file = join(ROOT, /^\/en(?:\/|$)/.test(pathname) ? 'en/404.html' : '404.html');
+      fileStat = statFile(file);
+    }
+  }
+
+  if (!fileStat) {
+    res.writeHead(404, { ...SECURITY_HEADERS, 'Cache-Control': 'no-cache' }).end();
+    return;
+  }
+
+  // URL yang berakhiran .html tetap bisa dipakai sebagai pintasan ke URL kanonis.
+  if (url.pathname.endsWith('.html') && file.endsWith('.html') && !url.pathname.startsWith('//')) {
+    const clean = url.pathname === '/index.html' ? '/' : url.pathname.replace(/\.html$/, '');
+    res.writeHead(308, { ...SECURITY_HEADERS, Location: clean + url.search }).end();
+    return;
   }
 
   const headers = {
     ...SECURITY_HEADERS,
     'Content-Type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'Cache-Control': file === join(ROOT, 'index.html') ? 'no-cache' : cacheControl(pathname),
+    'Cache-Control': extname(file) === '.html' ? 'no-cache' : cacheControl(pathname),
   };
 
   // Prakompresi: .br (brotli) diutamakan, .gz sebagai fallback. Keduanya
@@ -127,14 +139,12 @@ createServer((req, res) => {
   if (statFile(brFile) || statFile(gzFile)) headers['Vary'] = 'Accept-Encoding';
   headers['Content-Length'] = String(statSync(source).size);
 
-  res.writeHead(200, headers);
+  res.writeHead(status, headers);
   if (req.method === 'HEAD') {
     res.end();
     return;
   }
-  const stream = createReadStream(source);
-  stream.on('error', () => res.destroy());
-  stream.pipe(res);
+  pipeline(createReadStream(source), res, () => {});
 }).listen(PORT, HOST, () => {
   console.log(`privapdf tersaji di http://${HOST}:${PORT} — ${ROOT}`);
 });

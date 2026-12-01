@@ -24,10 +24,8 @@ if (IS_DEV) {
     );
   });
 } else {
-  const CACHE = 'privapdf-shell-v4';
-  // Hanya file yang benar-benar ada di public/. Aset Office WASM belum
-  // disertakan (lihat halaman Privacy) dan tidak boleh dicache — SPA rewrite
-  // akan menyajikan index.html dengan status 200 untuk path yang hilang.
+  const CACHE = 'privapdf-shell-v5';
+  // Shell berisi halaman utama dan aset tetap. Jangan precache aset WASM opsional.
   const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
   self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())));
   self.addEventListener('activate', (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())));

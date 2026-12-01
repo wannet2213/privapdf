@@ -1982,3 +1982,28 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   font-weight: 700;
   cursor: pointer;
 }
+
+.tool-guide {
+  margin: 48px auto 0;
+  max-width: 640px;
+  line-height: 1.65;
+}
+
+.tool-guide h2,
+.tool-guide h3 {
+  margin-bottom: 8px;
+}
+
+.tool-guide h3 {
+  margin-top: 24px;
+}
+
+.tool-guide ol,
+.tool-guide ul {
+  padding-inline-start: 24px;
+}
+
+.tool-guide a {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
