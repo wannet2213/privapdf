@@ -14,6 +14,7 @@ if (root.dataset.prerenderedPath === path) {
   createRoot(root).render(app);
 }
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+const isLoopback = /^(localhost|127\.0\.0\.1|\[?::1\]?)$/.test(window.location.hostname);
+if (import.meta.env.PROD && !isLoopback && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js');
 }

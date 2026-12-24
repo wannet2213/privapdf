@@ -22,6 +22,7 @@ import { SignPanel } from '../components/SignPanel';
 import { FormFillPanel } from '../components/FormFillPanel';
 import { ImageToolkitPanel, type ImageOutput } from '../components/ImageToolkitPanel';
 import { RemoveBgPanel } from '../components/RemoveBgPanel';
+import { ScanDocumentPanel } from '../components/ScanDocumentPanel';
 import { RedactPanel, type Redactions } from '../components/RedactPanel';
 import { EditTextPanel } from '../components/EditTextPanel';
 import type { TextEdit } from '../engines/edit-text';
@@ -91,7 +92,16 @@ export function ToolWorkspace() {
     <h1>{tr('Alat tidak ditemukan', 'Tool not found')}</h1>
     <Link to="/tools">{tr('Lihat semua alat PDF', 'See all PDF tools')}</Link>
   </div>;
-  return <Workspace key={tool.id} tool={tool} />;
+  return <div className="workspace page">
+    <Link className="back" to="/tools">← {tr('semua tools', 'all tools')}</Link>
+    <div className="eyebrow">WORKSPACE / {tool.id.toUpperCase()}</div>
+    <h1>{toolSearchNames[tool.id] || tool.label}</h1>
+    <p className="lead">{tool.description}</p>
+    {tool.id === 'scan-document'
+      ? <ScanDocumentPanel accept={tool.accept} />
+      : <Workspace key={tool.id} tool={tool} />}
+    <ToolGuide toolId={tool.id} />
+  </div>;
 }
 
 function Workspace({ tool }: { tool: Tool }) {
@@ -414,11 +424,7 @@ function Workspace({ tool }: { tool: Tool }) {
 
   const handleDrop = (event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); setDragOver(false); choose(event.dataTransfer.files); };
 
-  return <div className="workspace page">
-    <Link className="back" to="/tools">← {tr('semua tools', 'all tools')}</Link>
-    <div className="eyebrow">WORKSPACE / {toolId?.toUpperCase()}</div>
-    <h1>{toolSearchNames[tool.id] || tool.label}</h1>
-    <p className="lead">{tool.description}</p>
+  return <>
     <button className={`drop compact ${dragOver ? 'is-drag-over' : ''} ${dropRejected ? 'drop-rejected' : ''}`} onClick={() => ref.current?.click()} onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }} onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
       <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
       <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
@@ -578,6 +584,5 @@ function Workspace({ tool }: { tool: Tool }) {
     <div className="status" role="status" aria-live="polite">
       <span className={phase ? 'pulse' : ''} />{status}{stalled ? STALL_HINT : ''}
     </div>
-    <ToolGuide toolId={tool.id} />
-  </div>;
+  </>;
 }

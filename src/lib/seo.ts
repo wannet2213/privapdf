@@ -51,6 +51,7 @@ export const toolSearchNames: Record<string, string> = {
   'fill-form': tr('Isi Formulir PDF', 'Fill PDF Forms'),
   flatten: tr('Ratakan Formulir PDF', 'Flatten PDF Forms'),
   'image-to-pdf': tr('Ubah JPG atau PNG ke PDF', 'Convert JPG or PNG to PDF'),
+  'scan-document': tr('Scan Dokumen ke PDF', 'Scan Documents to PDF'),
 };
 
 const priorityTools: Record<string, [string, string]> = {

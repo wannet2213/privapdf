@@ -1,10 +1,10 @@
 # PrivaPDF
 
-Tools PDF yang **100% diproses lokal di browser** (React + Vite + WASM) — tanpa akun, tanpa upload, tanpa telemetry. File tidak pernah meninggalkan perangkat pengguna. Tersedia 27 tool: PDF (gabung/split/rotate/…), edit teks, kompres, sensor dan bersihkan data tersembunyi, OCR PDF hasil scan, formulir, tanda tangan, toolkit gambar, tanda air gambar, hapus latar, Office ke PDF.
+Tools PDF yang **100% diproses lokal di browser** (React + Vite + WASM) — tanpa akun, tanpa upload, tanpa telemetry. File tidak pernah meninggalkan perangkat pengguna. Tersedia 28 tool: PDF (gabung/split/rotate/…), edit teks, kompres, sensor dan bersihkan data tersembunyi, scan dokumen dengan kamera, OCR PDF hasil scan, formulir, tanda tangan, toolkit gambar, tanda air gambar, hapus latar, Office ke PDF.
 
 Lisensi: **AGPL-3.0-or-later** (code) — dipakai karena tool "Hapus latar" memakai `@imgly/background-removal` yang berlisensi AGPL-3.0; model AI lain (U²-Net/ISNet via rembg) berlisensi Apache-2.0. OCR memakai `tesseract.js` (Apache-2.0) dengan data bahasa dari paket `@tesseract.js-data` (MIT).
 
-## Daftar Tool (27)
+## Daftar Tool (28)
 
 | Tool | Fungsi |
 | --- | --- |
@@ -27,6 +27,7 @@ Lisensi: **AGPL-3.0-or-later** (code) — dipakai karena tool "Hapus latar" mema
 | Isi formulir | Isi field AcroForm (teks, checkbox, dropdown) + pratinjau |
 | Ratakan (flatten) | Kunci formulir/anotasi jadi konten statis; anotasi tanpa tampilan yang tidak bisa diratakan dibuang (tautan tetap). PDF terkunci harus dibuka dulu |
 | PDF ke gambar | PNG/JPEG per halaman — terpisah atau satu ZIP |
+| Scan dokumen | Ambil foto lewat kamera perangkat atau pilih JPG/PNG/WebP. HEIC diterima jika browser mendukungnya. Periksa sudut, perspektif, dan filter tiap halaman sebelum mengunduh PDF A4 berisi maksimal 10 halaman. Untuk lapisan teks, gunakan OCR PDF hasil scan |
 | OCR PDF hasil scan | tesseract.js (Indonesia + Inggris) → lapisan teks tak terlihat sehingga PDF bisa dicari/disalin, atau unduh .txt; halaman yang sudah berisi teks dilewati (butuh aset ±16 MB — lihat Opsional 3) |
 | Ekstrak teks | Semua teks ke file .txt |
 | Tanda tangan / stempel | Gambar tangan di canvas atau unggah PNG/JPG, tempel per halaman |
@@ -150,7 +151,7 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
     add_header X-Frame-Options DENY always;
-    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;
 
     gzip_static on;                          # menyajikan .gz hasil setup:office
 
@@ -178,7 +179,7 @@ contoh-domain-anda.com {
         X-Content-Type-Options nosniff
         Referrer-Policy strict-origin-when-cross-origin
         X-Frame-Options DENY
-        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Permissions-Policy "camera=(self), microphone=(), geolocation=()"
     }
     file_server {
         precompressed gzip br
@@ -208,9 +209,12 @@ Hasilnya semua tool jalan **kecuali Office ke PDF**. Memunculkannya kembali butu
 | Fitur | Syarat |
 | --- | --- |
 | 24 tool PDF/gambar (termasuk Edit teks, Sensor, Bersihkan, Kompres, Halaman per lembar) | Hosting statis biasa — tanpa syarat khusus |
+| Scan dokumen | Hosting statis biasa. Tombol Kamera perangkat membuka kamera bawaan pada ponsel yang mendukungnya |
 | OCR PDF hasil scan | Aset `public/tesseract/` ter-host (`npm run setup:ocr`); tanpa header khusus |
 | Hapus latar (AI) | Aset model ter-host; Cache API butuh konteks aman (tanpa itu model terunduh ulang tiap sesi, tetap jalan) |
 | Office ke PDF | Aset WASM ter-host + **konteks aman (HTTPS/localhost) + header COOP/COEP** + browser modern (Chrome/Edge/Firefox terbaru). Webview/pratinjau tersemat tidak didukung — aplikasi menolak dengan pesan jelas, bukan menggantung |
+
+Di Scan dokumen, **Kamera perangkat** menerima foto setelah kamu mengonfirmasinya di kamera bawaan. JPEG dimasukkan sesuai ukuran sumber dengan metadata lokasi dibuang. Jika koreksi otomatis gagal, foto tetap tersedia di sesi. Pada foto beresolusi tinggi, penanda yang terdeteksi dapat diterapkan lewat **Atur sudut**. Koreksi dan filter memakai resolusi sumber selama browser serta perangkat mampu menanganinya. Batas ukuran berkas per sesi tetap berlaku.
 
 ### Pemeriksaan hasil build (`scripts/check-dist.mjs`)
 

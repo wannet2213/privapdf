@@ -14,14 +14,7 @@ if (IS_DEV) {
     );
   });
   self.addEventListener('activate', (event) => {
-    event.waitUntil(
-      (async () => {
-        await self.registration.unregister();
-        const clients = await self.clients.matchAll({ type: 'window' });
-        clients.forEach((c) => c.navigate(c.url));
-        await self.clients.claim();
-      })()
-    );
+    event.waitUntil(self.registration.unregister());
   });
 } else {
   const CACHE = 'privapdf-shell-v5';

@@ -49,6 +49,15 @@ const guides: Record<string, { steps: string[]; detail: string; related: string[
     detail: tr('Teks yang merupakan bagian dari foto atau hasil scan tidak bisa diedit sebagai baris teks. Gunakan OCR untuk menyalin teks hasil scan atau Sensor PDF untuk menutup area sensitif.', 'Text that is part of a photo or scan cannot be edited as a text line. Use OCR to copy scanned text or Redact PDF to cover sensitive areas.'),
     related: ['ocr', 'redact', 'extract-text'],
   },
+  'scan-document': {
+    steps: [
+      tr('Pilih Kamera perangkat, ambil foto, lalu konfirmasi hasilnya di kamera. Kamu juga bisa memilih foto yang sudah ada.', 'Select Device camera, take a photo, and confirm it in the camera app. You can also choose an existing photo.'),
+      tr('Periksa sudut dokumen dan pratinjau filter pada tiap halaman. Pilih Dokumen Bersih untuk meratakan pencahayaan atau Hitam-putih adaptif untuk halaman teks.', 'Review the document corners and filter preview on each page. Choose Clean Document to even out lighting or Adaptive Black and White for text pages.'),
+      tr('Unduh semua halaman sebagai satu PDF ukuran A4.', 'Download all pages as one A4 PDF.'),
+    ],
+    detail: tr('Kamera perangkat membuka kamera bawaan di ponsel yang mendukung. Foto ditambahkan ke sesi setelah dipilih atau dikonfirmasi, lalu sudut dokumen diperiksa. Gunakan OCR PDF hasil scan untuk membuat teksnya bisa dicari atau disalin.', 'Device camera opens the built-in camera on supported phones. The photo is added to the session after you choose or confirm it, then the document corners are checked. Use OCR scanned PDF to make text searchable or copyable.'),
+    related: ['ocr', 'crop', 'compress'],
+  },
   ocr: {
     steps: [
       tr('Pilih PDF hasil scan yang ingin dibuat bisa dicari.', 'Choose the scanned PDF you want to make searchable.'),
@@ -56,7 +65,7 @@ const guides: Record<string, { steps: string[]; detail: string; related: string[
       tr('Simpan PDF dengan lapisan teks atau unduh hasil sebagai file TXT.', 'Save a PDF with a text layer or download the result as a TXT file.'),
     ],
     detail: tr('OCR mengenali teks Indonesia dan Inggris di browser. Pertama kali dipakai, browser mengunduh mesin dan data bahasa. Periksa ulang nama, angka, dan teks pada hasil scan yang buram.', 'OCR recognizes Indonesian and English text in your browser. On first use the browser downloads the engine and language data. Double-check names, numbers, and text in blurry scans.'),
-    related: ['extract-text', 'compress', 'split'],
+    related: ['scan-document', 'extract-text', 'compress', 'split'],
   },
   'image-to-pdf': {
     steps: [
