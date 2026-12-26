@@ -16,6 +16,7 @@ const categories = [
   { label: tr('Halaman PDF', 'PDF pages'), ids: ['merge', 'split', 'delete-pages', 'reorder-pages', 'rotate', 'crop', 'n-up'] },
   { label: tr('Edit dan isi', 'Edit and fill'), ids: ['page-numbers', 'watermark', 'metadata', 'edit-text', 'sign', 'fill-form', 'flatten'] },
   { label: tr('Konversi dan scan', 'Convert and scan'), ids: ['pdf-to-image', 'image-to-pdf', 'office-to-pdf', 'scan-document', 'ocr', 'extract-text'] },
+  { label: tr('Lampiran', 'Attachments'), ids: ['attach-files', 'extract-attachments'] },
   { label: tr('Gambar', 'Images'), ids: ['image-toolkit', 'image-watermark', 'remove-bg'] },
   { label: tr('Ukuran dan privasi', 'Size and privacy'), ids: ['compress', 'unlock', 'protect', 'redact', 'sanitize'] },
 ];

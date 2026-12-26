@@ -2,6 +2,7 @@ import {
   mergePdf, mergePages, splitPdfEach, splitPdfGroups, splitPdfRanges, rotatePdf, imageToPdf,
   deletePages, reorderPages, addPageNumbers, addWatermark, updateMetadata, cropPages, compressPdf, unlockPdf, protectPdf, flattenForm, sanitizePdf, redactPdf, nUpPdf, type NupLayout,
 } from '../engines/pdf-native';
+import { attachFiles, extractAttachments } from '../engines/attachments';
 import { officeToPdf } from '../engines/office-native';
 import { editText, type TextEdit } from '../engines/edit-text';
 import { isJobRequest, errorEvent } from './protocol';
@@ -23,6 +24,7 @@ self.onmessage = async (e: MessageEvent) => {
       'office-to-pdf': String(req.options?.filename || 'document.docx').split('.').pop() || 'docx',
     };
     if (req.operation === 'image-to-pdf' || req.operation === 'office-to-pdf') validateMagicBytes(req.inputs[0], extensions[req.operation]);
+    else if (req.operation === 'attach-files' || req.operation === 'extract-attachments') validateMagicBytes(req.inputs[0], 'pdf');
     else if (req.operation === 'redact') req.inputs.forEach((input, i) => validateMagicBytes(input, i ? 'jpg' : 'pdf'));
     else if (PDF_OPS.has(req.operation)) req.inputs.forEach((input) => validateMagicBytes(input, 'pdf'));
 
@@ -30,7 +32,17 @@ self.onmessage = async (e: MessageEvent) => {
     let outputs: ArrayBuffer[] = [];
     let outputNames: string[] | undefined;
 
-    if (req.operation === 'merge') {
+    if (req.operation === 'attach-files') {
+      const names = req.options?.names;
+      if (!Array.isArray(names) || names.length !== req.inputs.length - 1 || !names.every(name => typeof name === 'string')) {
+        throw new Error(tr('Daftar lampiran tidak valid.', 'Invalid attachment list.'));
+      }
+      outputs = [await attachFiles(req.inputs[0], req.inputs.slice(1).map((bytes, i) => ({ name: names[i], bytes })))];
+    } else if (req.operation === 'extract-attachments') {
+      const files = await extractAttachments(req.inputs[0]);
+      outputs = files.map(file => file.bytes);
+      outputNames = files.map(file => file.name);
+    } else if (req.operation === 'merge') {
       outputs = [await mergePdf(req.inputs)];
     } else if (req.operation === 'merge-pages') {
       const refs = (req.options?.refs as { file: number; page: number }[]) || [];

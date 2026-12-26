@@ -2,6 +2,7 @@ import type { JobRequest, JobEvent, Operation } from './types';
 
 export const PROTOCOL_VERSION = 1;
 const operations: Operation[] = [
+  'attach-files', 'extract-attachments',
   'merge', 'merge-pages', 'split', 'rotate', 'image-to-pdf', 'pdf-to-image', 'office-to-pdf',
   'delete-pages', 'reorder-pages', 'page-numbers', 'watermark', 'metadata', 'crop', 'compress', 'unlock', 'protect', 'flatten', 'extract-text', 'sanitize', 'redact', 'n-up', 'edit-text',
 ];

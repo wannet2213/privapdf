@@ -3,6 +3,24 @@ import { tr } from '../lib/i18n';
 import { tools } from '../tools/registry';
 
 export const guides: Record<string, { steps: string[]; detail: string; related: string[] }> = {
+  'attach-files': {
+    steps: [
+      tr('Pilih PDF utama.', 'Choose the main PDF.'),
+      tr('Tambahkan hingga 9 file dari perangkatmu.', 'Add up to 9 files from your device.'),
+      tr('Periksa daftar lampiran, lalu unduh PDF baru.', 'Review the attachments and download the new PDF.'),
+    ],
+    detail: tr('Halaman PDF tetap sama. File tersimpan di dalam PDF dan bisa diambil lewat Ekstrak lampiran. Batas ukuran 50 MB per file dan 120 MB total termasuk PDF utama.', 'Pages stay the same. Use Extract attachments to retrieve the embedded files. Each file can be up to 50 MB, with a total of 120 MB including the main PDF.'),
+    related: ['extract-attachments', 'protect', 'sanitize'],
+  },
+  'extract-attachments': {
+    steps: [
+      tr('Pilih PDF hingga 120 MB.', 'Choose a PDF up to 120 MB.'),
+      tr('Periksa nama dan ukuran lampiran yang ditemukan.', 'Review the names and sizes of the attachments found.'),
+      tr('Unduh file pilihan atau simpan semuanya sebagai ZIP.', 'Download individual files or save them all as a ZIP.'),
+    ],
+    detail: tr('Alat ini mengambil file yang disematkan dalam PDF. Total ukuran lampiran setelah diekstrak maksimal 120 MB. Hanya buka file dari sumber tepercaya.', 'This tool retrieves files embedded in a PDF. Extracted attachments can total up to 120 MB. Only open files from trusted sources.'),
+    related: ['attach-files', 'sanitize', 'extract-text'],
+  },
   merge: {
     steps: [
       tr('Pilih dua atau lebih file PDF.', 'Choose two or more PDF files.'),

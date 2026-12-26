@@ -222,7 +222,7 @@ footer a:hover, .prose a:hover { color: var(--accent-hover); }
 }
 .drop-icon { display: inline-flex; color: var(--accent); }
 .drop-icon svg { width: 46px; height: 46px; }
-.drop span { font-weight: 800; font-size: 17px; color: var(--ink); }
+.drop span { overflow-wrap: anywhere; font-weight: 800; font-size: 17px; color: var(--ink); }
 .drop small {
   display: block;
   font-size: 13px;
@@ -2298,3 +2298,19 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .web-header nav { gap: 10px; font-size: 13px; }
   .web-header .brand { font-size: 19px; }
 }
+
+.attachment-panel { text-align: left; }
+.attachment-heading, .attachment-panel li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.attachment-heading h2 { margin: 0; font-size: 17px; }
+.attachment-panel ul { margin: 14px 0 0; padding: 0; list-style: none; }
+.attachment-panel li { border-block: 1px solid var(--border); padding: 12px 0; }
+.attachment-panel li + li { border-top: 0; }
+.attachment-panel li span { min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 700; }
+.attachment-panel small { display: block; color: var(--ink-muted); margin-top: 3px; font-weight: 500; }
+.attachment-panel .ghost-btn { flex-shrink: 0; }
+.attachment-panel .primary { margin-top: 16px; }

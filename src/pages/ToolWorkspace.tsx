@@ -5,9 +5,10 @@ import { readSessionFiles, clearSession, type SessionFile } from '../lib/file-se
 import { PDFDocument } from 'pdf-lib';
 import { runJob } from '../engine/engine-client';
 import type { Phase, SplitOptions } from '../engine/types';
-import { filterSupportedFiles, validateCount } from '../lib/validation';
+import { filterSupportedFiles, MAX_TOTAL_SIZE, validateCount } from '../lib/validation';
 import { uid } from '../lib/uid';
 import { createZip } from '../lib/zip';
+import { AttachmentPanel } from '../components/AttachmentPanel';
 import { SplitPanel } from '../components/SplitPanel';
 import { PageSelectPanel } from '../components/PageSelectPanel';
 import { ReorderPanel } from '../components/ReorderPanel';
@@ -87,10 +88,10 @@ const formatSize = (n: number) => n < 1024 * 1024 ? `${Math.round(n / 1024)} KB`
 
 const SIMPLE_BUTTON_TOOLS = new Set(['image-to-pdf', 'office-to-pdf', 'sanitize']);
 
-function AppSourceLabel({ files }: { files: SessionFile[] }) {
+function AppSourceLabel({ files, label }: { files: SessionFile[]; label?: string }) {
   if (!files.length) return <>
     <span className="app-paper"><UploadIcon /></span>
-    <span className="app-button"><AppIcon name="folder" />{tr('Pilih file', 'Choose files')}</span>
+    <span className="app-button"><AppIcon name="folder" />{label ?? tr('Pilih file', 'Choose files')}</span>
     <small>{tr('atau letakkan file di sini', 'or drop files here')}</small>
   </>;
   return <>
@@ -151,6 +152,10 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   // Dipanggil sebelum early return di bawah: jumlah hook harus sama di setiap render.
   const mergeFiles = useMemo(() => files.map((f) => ({ bytes: f.bytes, name: f.name })), [files]);
 
+  const pdfLabel = toolId === 'attach-files' ? tr('Pilih PDF utama', 'Choose main PDF')
+    : toolId === 'extract-attachments' ? tr('Pilih PDF', 'Choose PDF') : undefined;
+  const attachments = !!pdfLabel;
+  const pickerDisabled = busy && (appMode || attachments);
   const singleFile = toolId !== 'merge' && toolId !== 'image-toolkit' && toolId !== 'image-watermark';
   const needsPageCount = toolId === 'split' || toolId === 'delete-pages' || toolId === 'reorder-pages' || toolId === 'rotate';
   // Alat yang mengirim indeks halaman dari preview (pdf.js) ke mesin (pdf-lib): keduanya harus sepakat soal halaman.
@@ -170,13 +175,14 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     // dengan pembacaan berkas — bukan menunggu tombol konversi ditekan.
     if (toolId === 'office-to-pdf') preloadOfficeConverter();
     setPhase(undefined);
+    if (attachments) setBusy(true);
     setStatus(tr('Membaca file…', 'Reading files…'));
     try {
-      const next = await readSessionFiles(accepted);
+      const next = await readSessionFiles(accepted, toolId === 'extract-attachments' ? MAX_TOTAL_SIZE : undefined);
       await checkPageOrder(next);
       setFiles(next);
       setPageCount(0);
-      setStatus(tr('File siap. Jalankan proses atau atur opsi.', 'Files ready. Run the process or adjust the options.'));
+      setStatus(attachments ? tr('PDF utama siap.', 'Main PDF ready.') : tr('File siap. Jalankan proses atau atur opsi.', 'Files ready. Run the process or adjust the options.'));
       if (needsPageCount && next[0]) {
         const doc = await PDFDocument.load(next[0].bytes);
         const count = doc.getPageCount();
@@ -184,6 +190,7 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
         if (toolId === 'reorder-pages') setReorderOrder(Array.from({ length: count }, (_, i) => i));
       }
     } catch (e) { setStatus(e instanceof Error ? e.message : tr('File tidak valid.', 'Invalid file.')); }
+    finally { if (attachments) setBusy(false); }
   };
 
   const addFiles = async (list: FileList | null) => {
@@ -447,23 +454,31 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   const handleDrop = (event: DragEvent<HTMLButtonElement>) => {
     event.preventDefault();
     setDragOver(false);
-    if (!appMode || !busy) void choose(event.dataTransfer.files);
+    if (!pickerDisabled) void choose(event.dataTransfer.files);
   };
   const appPickerClass = files.length ? 'app-source' : 'app-drop';
 
   return <>
     <button className={`${appMode ? appPickerClass : 'drop compact'} ${dragOver ? 'is-drag-over' : ''} ${dropRejected ? 'drop-rejected' : ''}`}
-      disabled={appMode && busy} onClick={() => ref.current?.click()}
+      disabled={pickerDisabled} onClick={() => ref.current?.click()}
       onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }}
       onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
       onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
-      {appMode ? <AppSourceLabel files={files} /> : <>
+      {appMode ? <AppSourceLabel files={files} label={pdfLabel} /> : <>
         <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
-        <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
+        <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : pdfLabel ? (files[0]?.name ?? pdfLabel) : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
         <small>{tr('Tidak ada upload ke server', 'Nothing is uploaded to a server')}</small>
       </>}
     </button>
-    <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => choose(e.target.files)} />
+    <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => {
+      void choose(e.target.files);
+      if (attachments) e.target.value = '';
+    }} />
+
+    {files.length > 0 && attachments && (
+      <AttachmentPanel key={files[0].id} source={files[0]} extract={toolId === 'extract-attachments'}
+        busy={busy} setBusy={setBusy} setStatus={setStatus} download={downloadBlobs} />
+    )}
 
     {files.length > 0 && toolId === 'split' && pageCount > 0 && (
       <SplitPanel bytes={files[0].bytes} filename={files[0].name} pageCount={pageCount} onProcess={handleSplit} busy={busy} />

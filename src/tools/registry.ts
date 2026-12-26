@@ -72,6 +72,16 @@ const definitions: ToolDefinition[] = [
     description: ['Enkripsi PDF dengan password (AES-256) agar hanya bisa dibuka oleh pemegang password.', 'Encrypt a PDF with a password (AES-256) so only the password holder can open it.'],
   },
   {
+    id: 'attach-files', label: ['Sematkan file', 'Attach files'], accept: PDF,
+    searchName: ['Sisipkan file ke PDF', 'Embed files in PDF'],
+    description: ['Tambahkan file Word, Excel, ZIP, gambar, atau file lain sebagai lampiran PDF.', 'Add Word, Excel, ZIP, images, or other files as PDF attachments.'],
+  },
+  {
+    id: 'extract-attachments', label: ['Ekstrak lampiran', 'Extract attachments'], accept: PDF,
+    searchName: ['Ambil lampiran PDF', 'Download PDF attachments'],
+    description: ['Lihat daftar file yang disematkan di PDF dan unduh satu per satu atau sekaligus sebagai ZIP.', 'View files embedded in a PDF and download them individually or together as a ZIP.'],
+  },
+  {
     id: 'metadata', label: ['Edit metadata', 'Edit metadata'], accept: PDF,
     searchName: ['Edit Metadata PDF', 'Edit PDF Metadata'],
     description: ['Ubah judul, penulis, subjek, dan kata kunci PDF.', 'Change the PDF title, author, subject, and keywords.'],
