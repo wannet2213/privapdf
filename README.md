@@ -66,11 +66,13 @@ Buka [localhost:5173](http://localhost:5173). Sebagian besar alat sudah bisa dip
 
 ### Office ke PDF
 
+`npm run build` otomatis menjalankan `npm run setup:office` sebelum TypeScript dan Vite. Untuk mencoba Office ke PDF dengan `npm run dev` sebelum build pertama, jalankan perintah berikut.
+
 ```bash
 npm run setup:office
 ```
 
-Jalankan kembali perintah ini sebelum build jika kamu memperbarui instalasi lama. Skrip menyiapkan delapan thread untuk LibreOffice, mengatur pemrosesan gambar, dan memperpanjang waktu tunggu awal dari 2 menit menjadi 10 menit. File yang sudah ada di `public/wasm/office/` diperbarui sesuai kebutuhan, termasuk salinan gzip (`.gz`) dan Brotli (`.br`). Dari ukuran awal 237 MB, unduhannya menjadi sekitar 75 MB dengan gzip atau 50 MB dengan Brotli.
+Skrip menyiapkan delapan thread untuk LibreOffice, mengatur pemrosesan gambar, dan memperpanjang waktu tunggu awal dari 2 menit menjadi 10 menit. File yang sudah ada di `public/wasm/office/` diperbarui sesuai kebutuhan, termasuk salinan gzip (`.gz`) dan Brotli (`.br`). Dari ukuran awal 237 MB, unduhannya menjadi sekitar 75 MB dengan gzip atau 50 MB dengan Brotli.
 
 Mulai ulang server pengembangan. Saat kamu memilih file, browser mulai memuat LibreOffice. PrivaPDF memakai mesin yang sama untuk mengonversi file itu, lalu menutupnya setelah selesai. Jika proses macet saat membuka dokumen atau menyimpan PDF, PrivaPDF mencoba lagi secara otomatis dari file asli.
 
@@ -140,9 +142,8 @@ Jika proxy atau tunnel berjalan di komputer yang sama, atur `HOST=127.0.0.1` aga
 Buat build lalu salin isi `dist/` ke server, misalnya ke `/var/www/privapdf`. Periksa direktori tujuan sebelum menjalankan `rsync --delete` karena file di tujuan yang tidak ada di sumber akan ikut terhapus.
 
 ```bash
-npm run setup:office   # aset WASM + .gz/.br (public/wasm gitignored — wajib di salinan baru)
 npm run setup:ocr      # aset OCR (public/tesseract gitignored)
-npm run build          # tsc + vite build + pemeriksaan dist
+npm run build          # termasuk setup Office dan pemeriksaan dist
 rsync -a --delete dist/ user@server:/var/www/privapdf/
 ```
 
@@ -202,14 +203,9 @@ Caddy mengurus HTTPS secara otomatis. Untuk nginx, pasang sertifikat TLS, misaln
 
 Repositori ini menyertakan `public/_headers` dan `vercel.json` untuk COOP/COEP dan header keamanan lain. Atur perintah build ke `npm run build` dan direktori hasil ke `dist`. Pastikan layanan hosting bisa menyajikan halaman HTML tanpa ekstensi di URL.
 
-Perintah `setup:*` perlu dicantumkan sendiri. Untuk menyertakan OCR, gunakan `npm run setup:ocr && npm run build`. Setiap file OCR yang disalin dari `node_modules` berukuran di bawah 4 MB.
+Hanya aset Office yang disiapkan otomatis. Untuk menyertakan OCR, gunakan `npm run setup:ocr && npm run build`. Setiap file OCR yang disalin dari `node_modules` berukuran di bawah 4 MB.
 
-Jika layanan hosting membatasi ukuran tiap file hingga 25 MB, sebagian berkas LibreOffice tidak akan muat. Pada salinan proyek khusus untuk build, kamu bisa menghapus folder aset Office yang dihasilkan skrip sebelum membuat build.
-
-```bash
-rm -rf public/wasm/office
-npm run build
-```
+Jika layanan hosting membatasi ukuran tiap file hingga 25 MB, sebagian berkas LibreOffice tidak akan muat. Untuk menerbitkan situs tanpa Office, kecualikan folder `dist/wasm/office/` saat mengunggah hasil build.
 
 Office ke PDF tidak tersedia pada instalasi tersebut. Alat lain tetap berjalan selama file pendukungnya tersedia. Untuk menyajikan aset Office dari server terpisah, kamu juga perlu menyesuaikan kode pemuatnya.
 
@@ -253,7 +249,7 @@ curl -s https://domain-anda.com/ | grep -c googleapis                    # harus
 | `npm run check` | Memeriksa tipe TypeScript. |
 | `npm run check:dist` | Memeriksa hasil build tanpa membuat build baru. |
 | `npm test` | Menjalankan seluruh tes Vitest. |
-| `npm run build` | Membuat dan memeriksa build produksi di `dist/`. |
+| `npm run build` | Menjalankan `setup:office`, lalu membuat dan memeriksa build produksi di `dist/`. |
 | `npm audit` | Memeriksa kerentanan dependensi. |
 
 Sebelum melakukan push, jalankan `npm run check`, `npm test`, dan `npm audit`. Pastikan semua tes lulus dan audit melaporkan nol kerentanan.

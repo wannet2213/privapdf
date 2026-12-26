@@ -1,10 +1,5 @@
-// Salin aset LibreOffice WASM (~250 MB) dari node_modules ke public/wasm/office
-// agar fitur "Office ke PDF" berjalan di development.
-//
-// Catatan: folder public/wasm di-gitignore dan TIDAK untuk production —
-// Cloudflare Pages menolak file statis di atas 25 MB (soffice.wasm 147 MB,
-// soffice.data 99 MB). Hapus public/wasm/office sebelum `npm run build`
-// untuk deploy ke host statis.
+// npm run build menjalankan skrip ini sebelum Vite menyalin public/ ke dist/.
+// Untuk pengembangan lokal, skrip ini juga bisa dijalankan lewat npm run setup:office.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';

@@ -66,11 +66,13 @@ Open [localhost:5173](http://localhost:5173). Most tools work right away. Office
 
 ### Office to PDF
 
+`npm run build` automatically runs `npm run setup:office` before TypeScript and Vite. To try Office to PDF with `npm run dev` before your first build, run the following command.
+
 ```bash
 npm run setup:office
 ```
 
-If you’re upgrading an existing installation, run this command again before building. It sets up eight threads for LibreOffice, configures image processing, and increases the worker startup timeout from 2 to 10 minutes. It updates the files in `public/wasm/office/` as needed, including their gzip and Brotli copies. Compression reduces the 237 MB download to about 75 MB with gzip or 50 MB with Brotli.
+The script sets up eight threads for LibreOffice, configures image processing, and increases the worker startup timeout from 2 to 10 minutes. It updates the files in `public/wasm/office/` as needed, including their gzip and Brotli copies. Compression reduces the 237 MB download to about 75 MB with gzip or 50 MB with Brotli.
 
 Restart the development server. When you select a file, the browser starts loading LibreOffice. PrivaPDF uses that same instance to convert the file, then closes it. If opening the document or saving the PDF stalls, PrivaPDF automatically retries with the original file.
 
@@ -140,7 +142,6 @@ If the proxy or tunnel runs on the same machine, set `HOST=127.0.0.1` to keep th
 Build the site and copy `dist/` to a directory such as `/var/www/privapdf`. Check the destination before running `rsync --delete`. It removes files from the destination if they don't exist in the source.
 
 ```bash
-npm run setup:office
 npm run setup:ocr
 npm run build
 rsync -a --delete dist/ user@server:/var/www/privapdf/
@@ -204,12 +205,7 @@ The repository includes `public/_headers` and `vercel.json` for COOP/COEP and ot
 
 Include any optional setup steps in the build command. For example, `npm run setup:ocr && npm run build` adds OCR. Each OCR file copied from `node_modules` is under 4 MB.
 
-If the host limits individual files to 25 MB, some LibreOffice files won't fit. In a dedicated build checkout, remove the generated Office assets before building.
-
-```bash
-rm -rf public/wasm/office
-npm run build
-```
+If the host limits individual files to 25 MB, some LibreOffice files won't fit. To deploy without Office, exclude `dist/wasm/office/` when uploading the build.
 
 Office to PDF will be unavailable on that deployment. Other tools work as long as their own files are present. Serving the Office files separately would also require changes to the loader.
 
@@ -255,7 +251,7 @@ Look for both cross-origin headers, a 200 response with `application/wasm`, a 40
 | `npm run check` | Check TypeScript types. |
 | `npm run check:dist` | Inspect the current build without rebuilding. |
 | `npm test` | Run all Vitest tests. |
-| `npm run build` | Build and check the production site in `dist/`. |
+| `npm run build` | Run `setup:office`, then build and check the production site in `dist/`. |
 | `npm audit` | Check dependencies for known vulnerabilities. |
 
 Before pushing, run `npm run check`, `npm test`, and `npm audit`. Check that all tests pass and the audit reports zero vulnerabilities.
