@@ -1,53 +1,94 @@
-/**
- * Worker hapus latar via @imgly/background-removal (AGPL-3.0).
- * Dijalankan di dedicated worker: runtime ORT blob + kompilasi WASM + codegen
- * ndarray berjalan di sini, sehingga CSP dokumen tetap ketat tanpa
- * 'unsafe-eval' / blob: di script-src.
- */
-import { removeBackground } from '@imgly/background-removal';
+/** ISNet dari IMG.LY, dijalankan di worker dengan aset lokal dari setup:imgly. */
 import * as ort from 'onnxruntime-web';
 import { tr } from '../lib/i18n';
+import { applyIsnetMask, isnetInput, ISNET_SIZE } from '../lib/isnet';
+import type { ImglyModel } from '../lib/remove-bg-imgly';
 
-// imgly menyetel numThreads dari crossOriginIsolated (>1 di situs dengan
-// COOP/COEP) — jalur pthread ORT di nested worker bisa deadlock saat sesi
-// dibuat. Paksa 1 thread; fp16 1024² tetap selesai dalam hitungan detik.
-ort.env.wasm.numThreads = 1;
+// Samakan jumlah thread dengan IMG.LY saat SharedArrayBuffer tersedia.
+ort.env.wasm.numThreads = self.crossOriginIsolated ? navigator.hardwareConcurrency || 4 : 1;
+ort.env.wasm.proxy = false;
+
+type Manifest = Record<string, {
+  size: number;
+  chunks: { name: string; offsets: [number, number] }[];
+}>;
 
 function post(msg: unknown) {
   self.postMessage(msg);
 }
 
-function sniffMime(bytes: ArrayBuffer): string {
-  const b = new Uint8Array(bytes, 0, 12);
-  if (b[0] === 0x89 && b[1] === 0x50) return 'image/png';
-  if (b[0] === 0xff && b[1] === 0xd8) return 'image/jpeg';
-  if (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45) return 'image/webp';
-  return 'image/png';
+async function loadAsset(manifest: Manifest, key: string, type: string) {
+  const entry = manifest[key];
+  const missing = new Error(`Resource ${key} not found.`);
+  if (!entry?.chunks?.length) throw missing;
+  let received = 0;
+  const chunks = await Promise.all(entry.chunks.map(async ({ name, offsets }) => {
+    if (!/^[0-9a-f]{64}$/.test(name)) throw missing;
+    // Nama file adalah hash SHA-256 yang sudah diperiksa saat setup:imgly.
+    const digest = btoa(String.fromCharCode(...name.match(/../g)!.map(byte => parseInt(byte, 16))));
+    // Saat hash tidak cocok, fetch menolak respons sebelum status HTTP bisa dibaca.
+    const response = await fetch(`/imgly/${name}`, {
+      mode: 'same-origin', integrity: `sha256-${digest}`,
+    }).catch(() => null);
+    if (!response?.ok) throw missing;
+    const chunk = await response.blob();
+    if (chunk.size !== offsets[1] - offsets[0]) throw missing;
+    received += chunk.size;
+    const pct = Math.round(100 * received / entry.size);
+    post({ type: 'status', message: `${tr('Mengunduh', 'Downloading')} ${key.split('/').pop()}… ${pct}%` });
+    return chunk;
+  }));
+  if (received !== entry.size) throw missing;
+  return new Blob(chunks, { type });
+}
+
+async function createSession(model: ImglyModel) {
+  const response = await fetch('/imgly/resources.json', { mode: 'same-origin' }).catch(() => null);
+  const manifest: Manifest | null = response?.ok ? await response.json().catch(() => null) : null;
+  if (!manifest) throw new Error('Resource metadata not found.');
+  const runtime = '/onnxruntime-web/ort-wasm-simd-threaded';
+  const weights = await loadAsset(manifest, `/models/${model}`, 'application/octet-stream');
+  const wasm = await loadAsset(manifest, runtime + '.wasm', 'application/wasm');
+  const loader = await loadAsset(manifest, runtime + '.mjs', 'text/javascript');
+  const paths = { wasm: URL.createObjectURL(wasm), mjs: URL.createObjectURL(loader) };
+  ort.env.wasm.wasmPaths = paths;
+  try {
+    return await ort.InferenceSession.create(await weights.arrayBuffer(), {
+      executionProviders: ['wasm'], graphOptimizationLevel: 'all',
+      executionMode: 'parallel', enableCpuMemArena: true,
+    });
+  } finally {
+    URL.revokeObjectURL(paths.wasm);
+    URL.revokeObjectURL(paths.mjs);
+  }
+}
+
+async function removeBackground(data: ArrayBuffer, model: ImglyModel) {
+  const session = await createSession(model);
+  try {
+    post({ type: 'status', message: tr('Memisahkan objek dari latar…', 'Separating the subject from the background…') });
+    const bitmap = await createImageBitmap(new Blob([data]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const input = new ort.Tensor('float32', isnetInput(image), [1, 3, ISNET_SIZE, ISNET_SIZE]);
+    const { output } = await session.run({ input });
+    applyIsnetMask(image, output.data as Float32Array);
+    ctx.putImageData(image, 0, 0);
+    return await canvas.convertToBlob({ type: 'image/png', quality: 1 });
+  } finally {
+    await session.release();
+  }
 }
 
 self.onmessage = async (e: MessageEvent) => {
   const msg = e.data as { type?: string; data?: ArrayBuffer; model?: string } | undefined;
   if (!msg || msg.type !== 'convert' || !msg.data) return;
-  // Daftar putih varian: nilai tak dikenal jatuh ke fp16, bukan ke model yang
-  // belum tentu ada di public/imgly/ (aset fp32 ±168 MB hanya diunduh
-  // `npm run setup:imgly` sejak varian "Maksimal" ditambahkan).
   const model = msg.model === 'isnet' || msg.model === 'isnet_quint8' ? msg.model : 'isnet_fp16';
   try {
-    const blob = await removeBackground(new Blob([msg.data], { type: sniffMime(msg.data) }), {
-      publicPath: new URL('/imgly/', self.location.href).toString(),
-      model,
-      device: 'cpu',
-      output: { format: 'image/png', quality: 1 },
-      progress: (key: string, current: number, total: number) => {
-        if (key.startsWith('fetch:')) {
-          const name = key.slice(6).split('/').pop() || 'model';
-          const pct = total > 0 ? Math.round((current / total) * 100) : 0;
-          post({ type: 'status', message: `${tr('Mengunduh', 'Downloading')} ${name}… ${pct}%` });
-        } else if (key.startsWith('compute:')) {
-          post({ type: 'status', message: tr('Memisahkan objek dari latar…', 'Separating the subject from the background…') });
-        }
-      },
-    });
+    const blob = await removeBackground(msg.data, model);
     post({ type: 'result', blob });
   } catch (err) {
     post({ type: 'error', error: String((err as Error)?.message ?? err) });

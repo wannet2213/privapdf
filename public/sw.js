@@ -17,7 +17,7 @@ if (IS_DEV) {
     event.waitUntil(self.registration.unregister());
   });
 } else {
-  const CACHE = 'privapdf-shell-v5';
+  const CACHE = 'privapdf-shell-v6';
   // Shell berisi halaman utama dan aset tetap. Jangan precache aset WASM opsional.
   const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
   self.addEventListener('install', (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())));

@@ -72,6 +72,11 @@ export async function officeToPdf(input: ArrayBuffer, filename: string, onProgre
   if (typeof crossOriginIsolated !== 'boolean' || !crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
     throw new Error(tr('LibreOffice memerlukan SharedArrayBuffer, tetapi browser memblokirnya (crossOriginIsolated=false). Buka PrivaPDF langsung di browser melalui HTTPS atau localhost. Hindari pratinjau di dalam aplikasi lain.', 'LibreOffice needs SharedArrayBuffer, which your browser has blocked (crossOriginIsolated=false). Open PrivaPDF directly in a browser over HTTPS or localhost. Embedded previews don\'t support this feature.'));
   }
+  if (/\.csv$/i.test(filename)) {
+    const { csvToHtml } = await import('./csv-table');
+    input = csvToHtml(input).buffer;
+    filename = filename.replace(/\.csv$/i, '.html');
+  }
   const converter = await getConverter(onProgress);
   const result = await converter.convert(input, { outputFormat: 'pdf' }, filename);
   return { data: result.data.buffer.slice(result.data.byteOffset, result.data.byteOffset + result.data.byteLength), filename: result.filename, mimeType: result.mimeType };

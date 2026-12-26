@@ -4,7 +4,7 @@
 
 Dengan PrivaPDF, kamu bisa memindai beberapa lembar dokumen, menggabungkannya menjadi satu PDF, lalu menandatangani dan mengunduh salinannya. Semua file diproses di browser. Kamu tidak perlu membuat akun atau mengunggah dokumen ke server.
 
-PrivaPDF memakai React, Vite, dan WebAssembly (WASM). Kode sumbernya menggunakan lisensi **AGPL-3.0-or-later** karena fitur Hapus latar memakai `@imgly/background-removal` (AGPL-3.0). Model U²-Net dan ISNet dari rembg menggunakan Apache-2.0. Untuk pengenalan teks, PrivaPDF memakai `tesseract.js` (Apache-2.0) dan data bahasa dari `@tesseract.js-data` (MIT).
+PrivaPDF memakai React, Vite, dan WebAssembly (WASM). Kode sumbernya menggunakan lisensi **AGPL-3.0-or-later**. Fitur Hapus latar menjalankan model ISNet dari IMG.LY langsung di browser dengan ONNX Runtime Web. Model U²-Net dan ISNet dari rembg menggunakan Apache-2.0. Untuk pengenalan teks, PrivaPDF memakai `tesseract.js` (Apache-2.0) dan data bahasa dari `@tesseract.js-data` (MIT).
 
 ## Memilih tampilan dan bahasa
 
@@ -78,7 +78,7 @@ Mulai ulang server pengembangan. Saat pertama dipakai, browser mengunduh LibreOf
 
 ```bash
 npm run setup:models   # u2netp (Apache-2.0, ±4 MB) + runtime ONNX → public/models/bg/ (±40 MB)
-npm run setup:imgly    # aset @imgly/background-removal (AGPL-3.0) → public/imgly/ (±330 MB, 3 varian ISNet)
+npm run setup:imgly    # aset @imgly/background-removal-data (AGPL-3.0) → public/imgly/ (±330 MB, 3 varian ISNet)
 ```
 
 | Pilihan | Model | Perkiraan unduhan |

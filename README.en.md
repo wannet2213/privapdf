@@ -4,7 +4,7 @@
 
 Scan a stack of paper, put the pages in order, and sign the finished PDF in your browser. PrivaPDF processes your files on your device. You don’t need an account, and your documents stay on your device.
 
-PrivaPDF uses React, Vite, and WebAssembly (WASM). The source code is licensed under **AGPL-3.0-or-later** because the background removal tool uses `@imgly/background-removal` (AGPL-3.0). The U²-Net and ISNet models from rembg use Apache-2.0. Text recognition uses `tesseract.js` (Apache-2.0) and language data from `@tesseract.js-data` (MIT).
+PrivaPDF uses React, Vite, and WebAssembly (WASM). The source code is licensed under **AGPL-3.0-or-later**. The background removal tool runs IMG.LY’s ISNet models directly in the browser with ONNX Runtime Web. The U²-Net and ISNet models from rembg use Apache-2.0. Text recognition uses `tesseract.js` (Apache-2.0) and language data from `@tesseract.js-data` (MIT).
 
 ## Choosing a view and language
 

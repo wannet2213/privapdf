@@ -21,7 +21,7 @@ self.onmessage = async (e: MessageEvent) => {
     send({ jobId: req.jobId, type: 'progress', phase: 'validate', progress: .15 });
     const extensions: Record<string, string> = {
       'image-to-pdf': String(req.options?.type || 'png'),
-      'office-to-pdf': String(req.options?.filename || 'document.docx').split('.').pop() || 'docx',
+      'office-to-pdf': String(req.options?.filename || 'document.docx').split('.').pop()?.toLowerCase() || 'docx',
     };
     if (req.operation === 'image-to-pdf' || req.operation === 'office-to-pdf') validateMagicBytes(req.inputs[0], extensions[req.operation]);
     else if (req.operation === 'attach-files' || req.operation === 'extract-attachments') validateMagicBytes(req.inputs[0], 'pdf');

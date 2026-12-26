@@ -1,5 +1,5 @@
 /**
- * Klien tool "Hapus latar" via @imgly/background-removal (AGPL-3.0).
+ * Klien Hapus latar untuk model ISNet dari IMG.LY.
  * Berjalan di dedicated worker (lihat workers/imgly.worker.ts) — CSP dokumen
  * tetap ketat. Aset model self-host di /imgly/ lewat `npm run setup:imgly`.
  */
@@ -12,8 +12,7 @@ export type ImglyModel = 'isnet' | 'isnet_fp16' | 'isnet_quint8';
 
 const MODEL_LABEL: Record<ImglyModel, string> = { isnet: tr('Maksimal', 'Maximum'), isnet_fp16: tr('Seimbang', 'Balanced'), isnet_quint8: tr('Ringan', 'Light') };
 
-// imgly tidak memeriksa status HTTP potongan model: aset yang belum terpasang muncul sebagai ukuran
-// tak cocok (server menjawab halaman HTML/404, mis. "with size 4194304 but got 948") atau "not found".
+// Kenali juga pesan versi sebelumnya bila browser masih menyimpan worker lama.
 const MISSING_ASSET = /Failed to fetch .* with size|Resource( metadata)? .*not found/;
 
 /** Pesan galat imgly → kalimat yang bisa ditindaklanjuti pengguna. */
