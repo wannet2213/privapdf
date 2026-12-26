@@ -312,7 +312,7 @@ describe('addWatermark — font kustom (TTF/OTF)', () => {
     const bogus = new Uint8Array([0x00, 0xff, 0x00, 0xff, 0x00, 0xff, 0x00, 0xff]).buffer;
     await expect(
       addWatermark(input, { text: 'X', customFontBytes: bogus }),
-    ).rejects.toThrow('Font yang diunggah tidak dapat diproses');
+    ).rejects.toThrow('Font ini tidak bisa diproses');
   });
 
   it('font bawaan tetap jalan tanpa customFontBytes', async () => {
@@ -477,7 +477,7 @@ describe('unlockPdf', () => {
     const locked = await toolkit.lock(new Uint8Array(plain), { userPassword: 'rahasia' });
 
     // Terkunci: unlock tanpa password harus ditolak.
-    await expect(unlockPdf(toArrayBuffer(locked))).rejects.toThrow(/memerlukan password/i);
+    await expect(unlockPdf(toArrayBuffer(locked))).rejects.toThrow(/Masukkan kata sandi/i);
 
     const output = await unlockPdf(toArrayBuffer(locked), 'rahasia');
     const outBytes = new Uint8Array(output);
@@ -490,7 +490,7 @@ describe('unlockPdf', () => {
     const toolkit = await createPdfToolkit();
     const plain = await makePdf(1);
     const locked = await toolkit.lock(new Uint8Array(plain), { userPassword: 'rahasia' });
-    await expect(unlockPdf(toArrayBuffer(locked), 'salah')).rejects.toThrow(/password salah/i);
+    await expect(unlockPdf(toArrayBuffer(locked), 'salah')).rejects.toThrow(/kata sandi salah/i);
   });
 });
 

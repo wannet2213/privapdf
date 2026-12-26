@@ -34,16 +34,16 @@ import { ToolGuide } from '../components/ToolGuide';
 import { AppWorkspace } from '../components/AppWorkspace';
 import { AppIcon } from '../components/AppIcon';
 
-const INITIAL_STATUS = tr('Pilih file dari perangkatmu.', 'Choose files from your device.');
+const INITIAL_STATUS = tr('File asli tidak akan berubah.', 'Your original file stays unchanged.');
 const STALL_AFTER_MS = 20000;
-const STALL_HINT = tr(' — tidak ada kemajuan ±20 detik. Bila terus berhenti, muat ulang halaman (refresh) lalu ulangi proses.', ' — no progress for ±20 seconds. If it stays stuck, reload the page (refresh) and run it again.');
+const STALL_HINT = tr(' Belum ada perubahan selama 20 detik. Kalau proses masih terhenti, muat ulang halaman dan coba lagi.', ' No progress for 20 seconds. If processing doesn\'t resume, reload the page and try again.');
 
 const METADATA_FIELDS: Field[] = [
   { name: 'title', label: tr('Judul', 'Title'), type: 'text', placeholder: tr('Judul dokumen', 'Document title') },
   { name: 'author', label: tr('Penulis', 'Author'), type: 'text', placeholder: tr('Nama penulis', 'Author name') },
   { name: 'subject', label: tr('Subjek', 'Subject'), type: 'text', placeholder: tr('Topik dokumen', 'Document topic') },
-  { name: 'keywords', label: tr('Kata kunci', 'Keywords'), type: 'text', placeholder: tr('pisahkan dengan koma', 'comma separated') },
-  { name: 'creator', label: tr('Pembuat', 'Creator'), type: 'text', placeholder: tr('Aplikasi pembuat', 'Creating application') },
+  { name: 'keywords', label: tr('Kata kunci', 'Keywords'), type: 'text', placeholder: tr('Pisahkan kata kunci dengan koma', 'Separate keywords with commas') },
+  { name: 'creator', label: tr('Aplikasi pembuat PDF', 'Created with'), type: 'text', placeholder: tr('Nama aplikasi', 'Application name') },
 ];
 
 const FILE_COLORS = ['#E5322D', '#2FA36B', '#3B6FE0', '#8B5CF6', '#E88C30', '#0E9F9F'];
@@ -61,9 +61,9 @@ const PDF_TO_IMAGE_FIELDS: Field[] = [
 
 const COMPRESS_FIELDS: Field[] = [
   { name: 'level', label: tr('Tingkat kompresi', 'Compression level'), type: 'select', default: 'ringan', options: [
-    { value: 'ringan', label: tr('Ringan: rapikan struktur, teks tetap bisa dipilih', 'Light: tidy the structure, text stays selectable') },
-    { value: 'sedang', label: tr('Sedang: halaman jadi gambar 144 dpi', 'Medium: pages become 144 dpi images') },
-    { value: 'kuat', label: tr('Kuat: halaman jadi gambar 108 dpi, ukuran terkecil', 'Strong: pages become 108 dpi images, smallest size') },
+    { value: 'ringan', label: tr('Ringan (teks tetap bisa dipilih)', 'Light (keeps text selectable)') },
+    { value: 'sedang', label: tr('Sedang (gambar 144 dpi)', 'Medium (144 dpi images)') },
+    { value: 'kuat', label: tr('Kuat (gambar 108 dpi)', 'Strong (108 dpi images)') },
   ] },
 ];
 
@@ -92,14 +92,14 @@ function AppSourceLabel({ files, label }: { files: SessionFile[]; label?: string
   if (!files.length) return <>
     <span className="app-paper"><UploadIcon /></span>
     <span className="app-button"><AppIcon name="folder" />{label ?? tr('Pilih file', 'Choose files')}</span>
-    <small>{tr('atau letakkan file di sini', 'or drop files here')}</small>
+    <small>{tr('atau seret file ke sini', 'or drag files here')}</small>
   </>;
   return <>
     <AppIcon name="document" />
-    <span>{files.length === 1 ? files[0].name : tr(`${files.length} file dipilih`, `${files.length} files selected`)}
+    <span>{files.length === 1 ? files[0].name : tr(`${files.length} file dipilih`, `${files.length} ${files.length === 1 ? 'file' : 'files'} selected`)}
       <small>{formatSize(files.reduce((total, file) => total + file.size, 0))}</small>
     </span>
-    <strong>{tr('Ganti file', 'Replace files')}</strong>
+    <strong>{tr('Ganti file', 'Replace')}</strong>
   </>;
 }
 
@@ -108,7 +108,7 @@ export function ToolWorkspace({ appMode = false }: { appMode?: boolean }) {
   const tool = tools.find((item) => item.id === toolId);
   if (!tool) return <div className="page">
     <h1>{tr('Alat tidak ditemukan', 'Tool not found')}</h1>
-    <Link to="/tools">{tr('Lihat semua alat PDF', 'See all PDF tools')}</Link>
+    <Link to="/tools">{tr('Lihat semua alat', 'Browse all tools')}</Link>
   </div>;
   const title = tool.searchName || tool.label;
   const panel = tool.id === 'scan-document'
@@ -118,8 +118,8 @@ export function ToolWorkspace({ appMode = false }: { appMode?: boolean }) {
   if (appMode) return <AppWorkspace tool={tool}>{panel}</AppWorkspace>;
 
   return <div className="workspace page">
-    <Link className="back" to="/tools">← {tr('semua tools', 'all tools')}</Link>
-    <div className="eyebrow">WORKSPACE / {tool.id.toUpperCase()}</div>
+    <Link className="back" to="/tools">← {tr('Semua alat', 'All tools')}</Link>
+    <div className="eyebrow">{tr('Alat PrivaPDF', 'PrivaPDF tools')}</div>
     <h1>{title}</h1>
     <p className="lead">{tool.description}</p>
     {panel}
@@ -170,7 +170,7 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     setDropRejected(false);
     // Drop bisa membawa banyak file walau input-nya single — alat satu-file hanya ambil yang pertama.
     const accepted = filterSupportedFiles([...list], tool.accept).slice(0, singleFile ? 1 : undefined);
-    if (!accepted.length) { setDropRejected(true); setStatus(tr('Format file tidak didukung.', 'File format not supported.')); return; }
+    if (!accepted.length) { setDropRejected(true); setStatus(tr('Format file ini belum didukung.', 'This file format isn\'t supported.')); return; }
     // Mulai unduh aset LibreOffice WASM (~74 MB setelah gzip) sekarang, berbarengan
     // dengan pembacaan berkas — bukan menunggu tombol konversi ditekan.
     if (toolId === 'office-to-pdf') preloadOfficeConverter();
@@ -182,21 +182,21 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       await checkPageOrder(next);
       setFiles(next);
       setPageCount(0);
-      setStatus(attachments ? tr('PDF utama siap.', 'Main PDF ready.') : tr('File siap. Jalankan proses atau atur opsi.', 'Files ready. Run the process or adjust the options.'));
+      setStatus(attachments ? tr('PDF utama sudah siap.', 'Main PDF ready.') : tr('File siap diproses.', 'Ready to continue.'));
       if (needsPageCount && next[0]) {
         const doc = await PDFDocument.load(next[0].bytes);
         const count = doc.getPageCount();
         setPageCount(count);
         if (toolId === 'reorder-pages') setReorderOrder(Array.from({ length: count }, (_, i) => i));
       }
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File tidak valid.', 'Invalid file.')); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File ini tidak bisa dibaca.', 'We couldn\'t read this file.')); }
     finally { if (attachments) setBusy(false); }
   };
 
   const addFiles = async (list: FileList | null) => {
     if (!list || !list.length) return;
     const accepted = filterSupportedFiles([...list], tool.accept);
-    if (!accepted.length) { setStatus(tr('Format file tidak didukung.', 'File format not supported.')); return; }
+    if (!accepted.length) { setStatus(tr('Format file ini belum didukung.', 'This file format isn\'t supported.')); return; }
     setStatus(tr('Menambahkan file…', 'Adding files…'));
     try {
       // Batas 10 file / 120 MB berlaku untuk seluruh sesi, bukan per batch tambahan.
@@ -204,14 +204,14 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       const more = await readSessionFiles(accepted);
       await checkPageOrder(more);
       setFiles((prev) => [...prev, ...more]);
-      setStatus(tr(`${more.length} file ditambahkan. Total ${files.length + more.length} file.`, `${more.length} file(s) added. ${files.length + more.length} file(s) in total.`));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File tidak valid.', 'Invalid file.')); }
+      setStatus(tr(`${more.length} file ditambahkan. Sekarang ada ${files.length + more.length} file.`, `Added ${more.length} ${more.length === 1 ? 'file' : 'files'}. You now have ${files.length + more.length} ${files.length + more.length === 1 ? 'file' : 'files'}.`));
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File ini tidak bisa dibaca.', 'We couldn\'t read this file.')); }
   };
 
   const removeFile = (index: number) => {
     setFiles((prev) => {
       const next = prev.filter((_, i) => i !== index);
-      setStatus(next.length ? tr(`${next.length} file tersisa.`, `${next.length} file(s) left.`) : INITIAL_STATUS);
+      setStatus(next.length ? tr(`Tersisa ${next.length} file.`, `${next.length} ${next.length === 1 ? 'file' : 'files'} left.`) : INITIAL_STATUS);
       return next;
     });
   };
@@ -243,19 +243,19 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
         setPhase(event.phase); outputNames = event.outputNames;
         lastProgressRef.current = Date.now();
         setStalled(false);
-        if (event.type === 'progress') setStatus(event.status ?? `${event.phase ?? tr('Memproses', 'Processing')} · ${Math.round((event.progress || 0) * 100)}%`);
+        if (event.type === 'progress') setStatus(event.status ?? `${tr('Memproses', 'Processing')} · ${Math.round((event.progress || 0) * 100)}%`);
       });
       const names = outputNames?.length ? outputNames : outputs.map((_, i) => `${files[0]?.name?.replace(/\.[^.]+$/, '') || 'document'}-${i + 1}.${defaultExt}`);
       if (zipOutput && outputs.length > 1) {
-        setStatus(tr('Mengemas ZIP…', 'Packing ZIP…'));
+        setStatus(tr('Membuat file ZIP…', 'Creating ZIP file…'));
         const zipName = `${files[0]?.name?.replace(/\.[^.]+$/, '') || 'document'}.zip`;
         downloadBlobs([await createZip(outputs.map((b, i) => ({ name: names[i], bytes: b })))], [zipName], 'application/zip');
-        setStatus(tr(`Selesai. ${outputs.length} file dikemas dalam ${zipName}.`, `Done. ${outputs.length} files packed into ${zipName}.`));
+        setStatus(tr(`${outputs.length} file tersimpan dalam ${zipName}.`, `${zipName} contains ${outputs.length} ${outputs.length === 1 ? 'file' : 'files'}.`));
       } else {
         downloadBlobs(outputs.map((b) => new Blob([b])), names, mime);
-        setStatus(tr(`Selesai. ${outputs.length} file telah diunduh.`, `Done. ${outputs.length} file(s) downloaded.`));
+        setStatus(tr(`Mengunduh ${outputs.length} file…`, `Downloading ${outputs.length} ${outputs.length === 1 ? 'file' : 'files'}.`));
       }
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Pemrosesan gagal.', 'Processing failed.')); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File tidak bisa diproses.', 'We couldn\'t process this file.')); }
     clearInterval(stallTimer);
     setBusy(false); setStalled(false);
   };
@@ -279,13 +279,13 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   const renderPdfToImages = async (values: Record<string, string | number>) => {
     const format = values.format as 'png' | 'jpeg';
     const scale = Number(values.scale) || 2;
-    setBusy(true); setStatus(tr('Merender halaman…', 'Rendering pages…'));
+    setBusy(true); setStatus(tr('Menyiapkan halaman…', 'Preparing pages…'));
     try {
-      const blobs = await pdfToImages(files[0].bytes, { format, scale }, (cur, total) => setStatus(tr(`Merender halaman ${cur}/${total}…`, `Rendering page ${cur}/${total}…`)));
+      const blobs = await pdfToImages(files[0].bytes, { format, scale }, (cur, total) => setStatus(tr(`Menyiapkan halaman ${cur} dari ${total}…`, `Preparing page ${cur} of ${total}…`)));
       const names = blobs.map((_, i) => `${files[0].name.replace(/\.pdf$/i, '')}-${tr('hal', 'page')}-${i + 1}.${format === 'jpeg' ? 'jpg' : 'png'}`);
       return { blobs, names, format };
     } catch (e) {
-      setStatus(e instanceof Error ? e.message : tr('Render gagal.', 'Rendering failed.'));
+      setStatus(e instanceof Error ? e.message : tr('Halaman tidak bisa diubah menjadi gambar.', 'We couldn\'t convert the pages to images.'));
       setBusy(false);
       return null;
     }
@@ -295,7 +295,7 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     const out = await renderPdfToImages(values);
     if (!out) return;
     downloadBlobs(out.blobs, out.names, `image/${out.format}`);
-    setStatus(tr(`Selesai. ${out.blobs.length} gambar telah diunduh.`, `Done. ${out.blobs.length} image(s) downloaded.`));
+    setStatus(tr(`Mengunduh ${out.blobs.length} gambar…`, `Downloading ${out.blobs.length} ${out.blobs.length === 1 ? 'image' : 'images'}.`));
     setBusy(false);
   };
 
@@ -303,25 +303,25 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     const out = await renderPdfToImages(values);
     if (!out) return;
     try {
-      setStatus(tr('Mengemas ZIP…', 'Packing ZIP…'));
+      setStatus(tr('Membuat file ZIP…', 'Creating ZIP file…'));
       const bytes = await Promise.all(out.blobs.map((b) => b.arrayBuffer()));
       const zip = await createZip(bytes.map((b, i) => ({ name: out.names[i], bytes: b })));
       const zipName = `${files[0].name.replace(/\.pdf$/i, '')}-${tr('gambar', 'images')}.zip`;
       downloadBlobs([zip], [zipName], 'application/zip');
-      setStatus(tr(`Selesai. ${out.blobs.length} gambar dikemas dalam ${zipName}.`, `Done. ${out.blobs.length} images packed into ${zipName}.`));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Gagal mengemas ZIP.', 'Failed to pack ZIP.')); }
+      setStatus(tr(`${out.blobs.length} gambar tersimpan dalam ${zipName}.`, `${zipName} contains ${out.blobs.length} ${out.blobs.length === 1 ? 'image' : 'images'}.`));
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File ZIP tidak bisa dibuat.', 'We couldn\'t create the ZIP file.')); }
     setBusy(false);
   };
 
   const handleExtractText = async () => {
     setBusy(true); setStatus(tr('Mengekstrak teks…', 'Extracting text…'));
     try {
-      const result = await extractText(files[0].bytes, (cur, total) => setStatus(tr(`Mengekstrak halaman ${cur}/${total}…`, `Extracting page ${cur}/${total}…`)));
+      const result = await extractText(files[0].bytes, (cur, total) => setStatus(tr(`Mengambil teks dari halaman ${cur} dari ${total}…`, `Extracting text from page ${cur} of ${total}…`)));
       const blob = new Blob([result.text], { type: 'text/plain;charset=utf-8' });
       const names = [`${files[0].name.replace(/\.pdf$/i, '')}.txt`];
       downloadBlobs([blob], names, 'text/plain');
-      setStatus(tr(`Selesai. ${result.pages} halaman diproses, ${result.text.length} karakter diekstrak.`, `Done. ${result.pages} page(s) processed, ${result.text.length} characters extracted.`));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Ekstraksi gagal.', 'Extraction failed.')); }
+      setStatus(tr(`Berhasil mengambil ${result.text.length} karakter dari ${result.pages} halaman.`, `Extracted ${result.text.length} ${result.text.length === 1 ? 'character' : 'characters'} from ${result.pages} ${result.pages === 1 ? 'page' : 'pages'}.`));
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Teks di PDF ini tidak bisa diambil.', 'We couldn\'t extract text from this PDF.')); }
     setBusy(false);
   };
 
@@ -330,55 +330,55 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     try {
       const out = await stampImage(files[0].bytes, opts);
       downloadBlobs([new Blob([out])], [`${files[0].name.replace(/\.pdf$/i, '')}-${tr('ditandatangani', 'signed')}.pdf`], 'application/pdf');
-      setStatus(tr('Selesai. PDF bertanda tangan telah diunduh.', 'Done. Signed PDF downloaded.'));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Gagal menempelkan tanda tangan.', 'Failed to place signature.')); }
+      setStatus(tr('Mengunduh PDF yang sudah ditandatangani…', 'Downloading your signed PDF…'));
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Tanda tangan tidak bisa ditambahkan ke PDF.', 'We couldn\'t add the signature to this PDF.')); }
     setBusy(false);
   };
 
   const downloadBuffer = (out: ArrayBuffer, suffix: string) => {
     downloadBlobs([new Blob([out])], [`${files[0].name.replace(/\.pdf$/i, '')}-${suffix}.pdf`], 'application/pdf');
-    setStatus(tr('Selesai. PDF telah diunduh.', 'Done. PDF downloaded.'));
+    setStatus(tr('Unduhan PDF dimulai.', 'PDF download started.'));
   };
 
   const handleFormDownload = (out: ArrayBuffer) => {
     downloadBlobs([new Blob([out])], [`${files[0].name.replace(/\.pdf$/i, '')}-${tr('terisi', 'filled')}.pdf`], 'application/pdf');
-    setStatus(tr('Selesai. PDF formulir terisi telah diunduh.', 'Done. Filled form PDF downloaded.'));
+    setStatus(tr('Mengunduh formulir yang sudah diisi…', 'Downloading your completed form.'));
   };
 
   const handleCompress = async (values: Record<string, string | number>) => {
     const raster = RASTER_LEVELS[values.level];
     if (!raster) { runWorker('compress', [files[0].bytes]); return; }
     const input = files[0].bytes;
-    setBusy(true); setStatus(tr('Merender halaman…', 'Rendering pages…'));
+    setBusy(true); setStatus(tr('Menyiapkan halaman…', 'Preparing pages…'));
     try {
-      const blobs = await pdfToImages(input, { format: 'jpeg', ...raster }, (cur, total) => setStatus(tr(`Merender halaman ${cur}/${total}…`, `Rendering page ${cur}/${total}…`)));
-      setStatus(tr('Menyusun PDF…', 'Building PDF…'));
+      const blobs = await pdfToImages(input, { format: 'jpeg', ...raster }, (cur, total) => setStatus(tr(`Menyiapkan halaman ${cur} dari ${total}…`, `Preparing page ${cur} of ${total}…`)));
+      setStatus(tr('Membuat PDF…', 'Creating PDF…'));
       const out = await jpegsToPdf(await Promise.all(blobs.map((b) => b.arrayBuffer())), raster.scale);
       const sizes = `${formatSize(input.byteLength)} → ${formatSize(out.byteLength)}`;
       // PDF teks/vektor justru membengkak saat dijadikan gambar — jangan unduhkan hasil yang lebih besar.
-      if (out.byteLength >= input.byteLength) setStatus(tr(`Hasil tidak lebih kecil (${sizes}), jadi tidak diunduh. PDF ini kebanyakan teks/vektor, pakai tingkat Ringan.`, `The result is not smaller (${sizes}), so it was not downloaded. This PDF is mostly text/vector, use the Light level.`));
+      if (out.byteLength >= input.byteLength) setStatus(tr(`Ukuran file tidak berkurang (${sizes}), jadi tidak ada file yang diunduh. Coba pilih Ringan, terutama untuk PDF berisi teks atau grafik.`, `The file didn't get smaller (${sizes}), so there's nothing to download. Try Light, especially for PDFs with text or graphics.`));
       else {
         downloadBuffer(out, tr('kompres', 'compressed'));
         setStatus(tr('Selesai.', 'Done.') + ` ${sizes} (−${Math.round((1 - out.byteLength / input.byteLength) * 100)}%).`);
       }
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Kompresi gagal.', 'Compression failed.')); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('PDF ini tidak bisa dikompres.', 'We couldn\'t compress this PDF.')); }
     setBusy(false);
   };
 
   const handleRedact = async (boxes: Redactions) => {
     const pages = Object.keys(boxes).map(Number).filter((i) => boxes[i].length).sort((a, b) => a - b);
-    setBusy(true); setStatus(tr('Merender halaman…', 'Rendering pages…'));
+    setBusy(true); setStatus(tr('Menyiapkan halaman…', 'Preparing pages…'));
     try {
       const blobs = await pdfToImages(files[0].bytes, {
         format: 'jpeg', scale: REDACT_SCALE, quality: 0.85, pages,
         // Lebihkan 0,5 pt (1 px) di tiap sisi agar piksel tepi yang ter-antialias ikut tertutup penuh.
         draw: (ctx, page) => { ctx.fillStyle = '#000'; for (const b of boxes[page]) ctx.fillRect(b.x - 0.5, b.y - 0.5, b.w + 1, b.h + 1); },
-      }, (cur, total) => setStatus(tr(`Merender halaman ${cur}/${total}…`, `Rendering page ${cur}/${total}…`)));
+      }, (cur, total) => setStatus(tr(`Menyiapkan halaman ${cur} dari ${total}…`, `Preparing page ${cur} of ${total}…`)));
       const jpgs = await Promise.all(blobs.map((b) => b.arrayBuffer()));
       setBusy(false);
       // Penyusunan butuh qpdf (WASM) — hanya boleh di worker; CSP halaman memblokir kompilasi WASM.
       await runWorker('redact', [files[0].bytes, ...jpgs], { pages, scale: REDACT_SCALE, filename: files[0].name });
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Sensor gagal.', 'Redaction failed.')); setBusy(false); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Bagian yang kamu tandai belum berhasil disensor.', 'We couldn\'t redact the areas you marked.')); setBusy(false); }
   };
 
   const handleOcr = async (asText: boolean) => {
@@ -388,18 +388,18 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       const { ocrPdf } = await import('../lib/ocr');
       const pages = await ocrPdf(files[0].bytes, setStatus);
       const recognized = pages.filter((p) => !p.skipped).length;
-      const skippedNote = pages.length > recognized ? tr(`, ${pages.length - recognized} halaman sudah berisi teks dan dilewati`, `, ${pages.length - recognized} page(s) already had text and were skipped`) : '';
+      const skippedNote = pages.length > recognized ? tr(`. Ada ${pages.length - recognized} halaman yang dilewati karena sudah berisi teks`, `. ${pages.length - recognized} ${pages.length - recognized === 1 ? 'page' : 'pages'} skipped because the text was already there`) : '';
       if (asText) {
         downloadBlobs([new Blob([pages.map((p) => p.text).join('\n\n')], { type: 'text/plain;charset=utf-8' })], [`${files[0].name.replace(/\.pdf$/i, '')}.txt`], 'text/plain');
-        setStatus(tr(`Selesai. Teks ${pages.length} halaman telah diunduh.`, `Done. Text of ${pages.length} page(s) downloaded.`));
+        setStatus(tr(`Mengunduh teks dari ${pages.length} halaman…`, `Downloading text from ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}.`));
       } else if (!recognized) {
-        setStatus(tr('Semua halaman sudah berisi teks, tidak ada yang perlu di-OCR.', 'Every page already has text, nothing to OCR.'));
+        setStatus(tr('Semua halaman sudah berisi teks. Kamu bisa langsung mencari atau menyalinnya.', 'Every page already has text. You can search or copy it without running OCR.'));
       } else {
-        setStatus(tr('Menyusun PDF…', 'Building PDF…'));
+        setStatus(tr('Membuat PDF…', 'Creating PDF…'));
         downloadBuffer(await addTextLayer(files[0].bytes, pages.map((p) => p.words)), 'ocr');
-        setStatus(tr(`Selesai. ${recognized} halaman dikenali${skippedNote}.`, `Done. ${recognized} page(s) recognized${skippedNote}.`));
+        setStatus(tr(`OCR selesai untuk ${recognized} halaman${skippedNote}.`, `OCR completed on ${recognized} ${recognized === 1 ? 'page' : 'pages'}${skippedNote}.`));
       }
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('OCR gagal.', 'OCR failed.')); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('OCR tidak bisa membaca dokumen ini.', 'OCR couldn\'t read this document.')); }
     setBusy(false);
   };
 
@@ -412,8 +412,8 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       // Diperiksa dari apa yang benar-benar bisa diekstrak pdf.js, bukan dari asumsi engine.
       const problems = await verifyTextEdits(files[0].bytes, out, edits);
       downloadBlobs([new Blob([out])], [names?.[0] ?? `${files[0].name.replace(/\.pdf$/i, '')}-${tr('diedit', 'edited')}.pdf`], 'application/pdf');
-      setStatus(problems.length ? tr(`PDF diunduh, tapi perlu dicek. ${problems.join(' ')}`, `PDF downloaded, but please check it. ${problems.join(' ')}`) : tr(`Selesai. ${edits.length} perubahan diterapkan; teks lama sudah tidak ada di file.`, `Done. ${edits.length} change(s) applied; the old text is gone from the file.`));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Gagal menyunting teks.', 'Failed to edit text.')); }
+      setStatus(problems.length ? tr(`Periksa PDF yang kamu unduh. ${problems.join(' ')}`, `Check the downloaded PDF. ${problems.join(' ')}`) : tr(`${edits.length} perubahan sudah diterapkan. Teks lama di bagian yang diedit sudah dihapus.`, `Applied ${edits.length} ${edits.length === 1 ? 'change' : 'changes'} and removed the original text from the edited areas.`));
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Perubahan teks tidak bisa disimpan.', 'We couldn\'t save your text changes.')); }
     setBusy(false);
   };
 
@@ -424,28 +424,28 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     try {
       if (items.length === 1) {
         downloadBlobs([items[0].blob], [items[0].name], items[0].blob.type);
-        setStatus(tr(`Selesai. ${items[0].name} telah diunduh.`, `Done. ${items[0].name} downloaded.`));
+        setStatus(tr(`Mengunduh ${items[0].name}…`, `Downloading ${items[0].name}.`));
       } else {
-        setStatus(tr('Mengemas ZIP…', 'Packing ZIP…'));
+        setStatus(tr('Membuat file ZIP…', 'Creating ZIP file…'));
         const bytes = await Promise.all(items.map((i) => i.blob.arrayBuffer()));
         const zip = await createZip(bytes.map((b, i) => ({ name: items[i].name, bytes: b })));
         const zipName = tr('privapdf-gambar.zip', 'privapdf-images.zip');
         downloadBlobs([zip], [zipName], 'application/zip');
-        setStatus(tr(`Selesai. ${items.length} gambar dikemas dalam ${zipName}.`, `Done. ${items.length} images packed into ${zipName}.`));
+        setStatus(tr(`${items.length} gambar tersimpan dalam ${zipName}.`, `${zipName} contains ${items.length} ${items.length === 1 ? 'image' : 'images'}.`));
       }
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Gagal mengemas ZIP.', 'Failed to pack ZIP.')); }
+    } catch (e) { setStatus(e instanceof Error ? e.message : tr('File ZIP tidak bisa dibuat.', 'We couldn\'t create the ZIP file.')); }
     setBusy(false);
   };
 
   const handleRemoveBg = (blob: Blob, background: string | null) => {
     downloadBlobs([blob], [`${files[0].name.replace(/\.[^.]+$/, '')}-${background ? tr('latar', 'background') : tr('transparan', 'transparent')}.png`], 'image/png');
-    setStatus(background ? tr(`Selesai. PNG berlatar ${background} telah diunduh.`, `Done. PNG with ${background} background downloaded.`) : tr('Selesai. PNG transparan telah diunduh.', 'Done. Transparent PNG downloaded.'));
+    setStatus(background ? tr(`Mengunduh PNG dengan latar ${background}…`, `Downloading the PNG with a ${background} background.`) : tr('Mengunduh PNG transparan…', 'Downloading the transparent PNG.'));
   };
 
   const handleUnlock = () => runWorker('unlock', [files[0].bytes], unlockPassword.trim() ? { password: unlockPassword } : undefined);
 
   const handleProtect = () => {
-    if (!protectPassword.trim()) { setStatus(tr('Password buka wajib diisi.', 'An open password is required.')); return; }
+    if (!protectPassword.trim()) { setStatus(tr('Buat kata sandi untuk membuka PDF.', 'Set a password to open the PDF.')); return; }
     const opts: Record<string, unknown> = { password: protectPassword, filename: files[0]?.name };
     if (protectOwner.trim()) opts.ownerPassword = protectOwner;
     runWorker('protect', [files[0].bytes], opts);
@@ -466,8 +466,8 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
       {appMode ? <AppSourceLabel files={files} label={pdfLabel} /> : <>
         <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
-        <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : pdfLabel ? (files[0]?.name ?? pdfLabel) : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
-        <small>{tr('Tidak ada upload ke server', 'Nothing is uploaded to a server')}</small>
+        <span>{dropRejected ? tr('Format file belum didukung', 'Unsupported file format') : pdfLabel ? (files[0]?.name ?? pdfLabel) : files.length ? tr(`${files.length} file dipilih`, `${files.length} ${files.length === 1 ? 'file' : 'files'} selected`) : tr('Pilih file atau seret ke sini', 'Choose a file or drag it here')}</span>
+        <small>{tr('File tetap di perangkatmu', 'Your files stay on your device')}</small>
       </>}
     </button>
     <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => {
@@ -485,7 +485,7 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     )}
 
     {files.length > 0 && toolId === 'delete-pages' && pageCount > 0 && (
-      <PageSelectPanel bytes={files[0].bytes} pageCount={pageCount} onProcess={handleDeletePages} busy={busy} title={tr('Hapus halaman', 'Delete pages')} hint={tr('Halaman yang dipilih akan dihapus dari dokumen.', 'The selected pages will be removed from the document.')} />
+      <PageSelectPanel bytes={files[0].bytes} pageCount={pageCount} onProcess={handleDeletePages} busy={busy} title={tr('Hapus halaman', 'Delete pages')} hint={tr('Periksa pilihanmu. Halaman yang ditandai akan dihapus dari PDF baru.', 'Check your selection. Marked pages will be left out of the new PDF.')} />
     )}
 
     {files.length > 0 && toolId === 'reorder-pages' && pageCount > 0 && (
@@ -513,12 +513,12 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     )}
 
     {files.length > 0 && toolId === 'pdf-to-image' && (
-      <ToolOptionsForm expandChoices={appMode} fields={PDF_TO_IMAGE_FIELDS} onProcess={handlePdfToImage} onSecondary={handlePdfToImageZip} secondaryLabel={tr('Konversi halaman → ZIP', 'Convert pages → ZIP')} busy={busy} submitLabel={pageCount ? tr(`Konversi ${pageCount} halaman →`, `Convert ${pageCount} pages →`) : tr('Konversi semua halaman →', 'Convert all pages →')} />
+      <ToolOptionsForm expandChoices={appMode} fields={PDF_TO_IMAGE_FIELDS} onProcess={handlePdfToImage} onSecondary={handlePdfToImageZip} secondaryLabel={tr('Unduh semua gambar dalam ZIP', 'Download all images as ZIP')} busy={busy} submitLabel={pageCount ? tr(`Ubah ${pageCount} halaman jadi gambar →`, `Convert ${pageCount} ${pageCount === 1 ? 'page' : 'pages'} to images →`) : tr('Ubah semua halaman jadi gambar →', 'Convert all pages to images →')} />
     )}
 
     {files.length > 0 && toolId === 'compress' && (
       <ToolOptionsForm expandChoices={appMode} fields={COMPRESS_FIELDS} onProcess={handleCompress} busy={busy} submitLabel={tr('Kompres PDF →', 'Compress PDF →')}>
-        <p className="split-hint">{tr('Ringan hampir tidak mengecilkan PDF hasil scan atau yang penuh foto. Untuk itu pilih Sedang atau Kuat, tapi teks di hasilnya tidak bisa dipilih atau dicari lagi.', 'Light barely shrinks scanned or photo-heavy PDFs. For those pick Medium or Strong, but the text in the result can no longer be selected or searched.')}</p>
+        <p className="split-hint">{tr('Untuk hasil scan atau PDF yang berisi banyak foto, coba Sedang atau Kuat. Kedua pilihan ini mengubah halaman menjadi gambar sehingga teksnya tidak bisa dipilih atau dicari lagi.', 'Try Medium or Strong for scans and PDFs with lots of photos. Both turn pages into images, so you won\'t be able to select or search the text.')}</p>
       </ToolOptionsForm>
     )}
 
@@ -532,13 +532,13 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
 
     {files.length > 0 && toolId === 'n-up' && (
       <ToolOptionsForm expandChoices={appMode} fields={NUP_FIELDS} onProcess={(values) => runWorker('n-up', [files[0].bytes], { layout: values.layout, filename: files[0].name })} busy={busy} submitLabel={tr('Susun halaman →', 'Arrange pages →')}>
-        <p className="split-hint">{tr('Buklet: cetak bolak-balik dengan balik di sisi pendek (short edge), tumpuk, lalu lipat di tengah. Jumlah halaman dilengkapi halaman kosong sampai kelipatan 4.', 'Booklet: print double-sided flipping on the short edge, stack, then fold in the middle. Blank pages are added up to a multiple of 4.')}</p>
+        <p className="split-hint">{tr('Untuk membuat buklet, cetak bolak-balik dengan pilihan balik di sisi pendek. Tumpuk lembarannya, lalu lipat di tengah. PrivaPDF menambahkan halaman kosong bila perlu agar jumlah halaman kelipatan empat.', 'For a booklet, print on both sides and flip on the short edge. Stack the sheets and fold them in half. PrivaPDF adds blank pages as needed to make the page count a multiple of four.')}</p>
       </ToolOptionsForm>
     )}
 
     {files.length > 0 && toolId === 'ocr' && (
-      <ToolOptionsForm fields={[]} onProcess={() => handleOcr(false)} onSecondary={() => handleOcr(true)} secondaryLabel={tr('Unduh teksnya saja (.txt)', 'Download the text only (.txt)')} busy={busy} submitLabel={tr('Buat PDF bisa dicari →', 'Make PDF searchable →')}>
-        <p className="split-hint">{tr('Mengenali teks berbahasa Indonesia dan Inggris. Pemakaian pertama mengunduh mesin OCR ±8 MB, dan tiap halaman butuh beberapa detik. Halaman yang sudah berisi teks dilewati.', 'Recognizes Indonesian and English text. First use downloads a ±8 MB OCR engine, and each page takes a few seconds. Pages that already have text are skipped.')}</p>
+      <ToolOptionsForm fields={[]} onProcess={() => handleOcr(false)} onSecondary={() => handleOcr(true)} secondaryLabel={tr('Unduh teks saja (.txt)', 'Download text only (.txt)')} busy={busy} submitLabel={tr('Buat PDF yang bisa dicari →', 'Make PDF searchable →')}>
+        <p className="split-hint">{tr('OCR membaca teks bahasa Indonesia dan Inggris. Saat pertama dipakai, browser mengunduh sekitar 8 MB. Tiap halaman perlu beberapa detik. Halaman dengan setidaknya 100 karakter teks akan dilewati.', 'OCR reads Indonesian and English text. Your browser downloads about 8 MB on first use. Each page takes a few seconds. OCR skips pages that already have at least 100 characters of text.')}</p>
       </ToolOptionsForm>
     )}
 
@@ -594,12 +594,12 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       <div className="split-panel">
         <div className="tool-form">
           <div className="tool-form-field">
-            <label className="tool-form-label" htmlFor="unlock-password">{tr('Password PDF (opsional)', 'PDF password (optional)')}</label>
-            <input id="unlock-password" type="password" className="tool-form-input" value={unlockPassword} placeholder={tr('Kosongkan jika PDF bisa dibuka tanpa password', 'Leave empty if the PDF opens without a password')} onChange={(e) => setUnlockPassword(e.target.value)} />
+            <label className="tool-form-label" htmlFor="unlock-password">{tr('Kata sandi PDF (opsional)', 'PDF password (optional)')}</label>
+            <input id="unlock-password" type="password" className="tool-form-input" value={unlockPassword} placeholder={tr('Kosongkan jika PDF bisa dibuka tanpa kata sandi', 'Leave blank if the PDF opens without a password')} onChange={(e) => setUnlockPassword(e.target.value)} />
           </div>
         </div>
         <button className="primary" onClick={handleUnlock} disabled={busy}>
-          {busy ? tr('Memproses…', 'Processing…') : tr('Hapus proteksi →', 'Unlock →')}
+          {busy ? tr('Memproses…', 'Processing…') : tr('Hapus proteksi →', 'Unlock PDF →')}
         </button>
       </div>
     )}
@@ -608,16 +608,16 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       <div className="split-panel">
         <div className="tool-form">
           <div className="tool-form-field">
-            <label className="tool-form-label" htmlFor="protect-password">{tr('Password buka (wajib)', 'Open password (required)')}</label>
-            <input id="protect-password" type="password" className="tool-form-input" value={protectPassword} placeholder={tr('Password yang diminta saat membuka PDF', 'Password asked when opening the PDF')} onChange={(e) => setProtectPassword(e.target.value)} />
+            <label className="tool-form-label" htmlFor="protect-password">{tr('Kata sandi untuk membuka PDF (wajib)', 'Password to open the PDF (required)')}</label>
+            <input id="protect-password" type="password" className="tool-form-input" value={protectPassword} placeholder={tr('Masukkan kata sandi baru', 'Enter a new password')} onChange={(e) => setProtectPassword(e.target.value)} />
           </div>
           <div className="tool-form-field">
-            <label className="tool-form-label" htmlFor="protect-owner">{tr('Password pemilik (opsional)', 'Owner password (optional)')}</label>
-            <input id="protect-owner" type="password" className="tool-form-input" value={protectOwner} placeholder={tr('Akses penuh tanpa batasan; default sama dengan password buka', 'Full unrestricted access; defaults to the open password')} onChange={(e) => setProtectOwner(e.target.value)} />
+            <label className="tool-form-label" htmlFor="protect-owner">{tr('Kata sandi pemilik (opsional)', 'Owner password (optional)')}</label>
+            <input id="protect-owner" type="password" className="tool-form-input" value={protectOwner} placeholder={tr('Kosongkan untuk memakai kata sandi yang sama', 'Leave blank to use the same password')} onChange={(e) => setProtectOwner(e.target.value)} />
           </div>
         </div>
         <button className="primary" onClick={handleProtect} disabled={busy}>
-          {busy ? tr('Memproses…', 'Processing…') : tr('Beri password →', 'Protect →')}
+          {busy ? tr('Memproses…', 'Processing…') : tr('Lindungi PDF →', 'Protect PDF →')}
         </button>
       </div>
     )}
@@ -626,7 +626,7 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       <button className="primary" onClick={() => {
         const opts = toolId === 'image-to-pdf' ? { type: /\.jpe?g$/i.test(files[0]?.name ?? '') ? 'jpg' : 'png' } : toolId === 'office-to-pdf' || toolId === 'sanitize' ? { filename: files[0]?.name } : undefined;
         runWorker(toolId!, files.map((f) => f.bytes), opts);
-      }} disabled={busy}>{busy ? tr('Memproses…', 'Processing…') : tr('Jalankan proses →', 'Run →')}</button>
+      }} disabled={busy}>{busy ? tr('Memproses…', 'Processing…') : toolId === 'sanitize' ? tr('Bersihkan PDF →', 'Sanitize PDF →') : tr('Ubah ke PDF →', 'Convert to PDF →')}</button>
     )}
 
     <div className="status" role="status" aria-live="polite" hidden={appMode && status === INITIAL_STATUS}>

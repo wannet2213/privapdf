@@ -45,10 +45,10 @@ export function SplitPanel({ bytes, filename, pageCount, onProcess, busy }: Spli
 
   return (
     <div className="split-panel">
-      <div className="split-tabs" role="tablist" aria-label={tr('Mode pemisahan PDF', 'PDF split mode')}>
+      <div className="split-tabs" role="tablist" aria-label={tr('Cara memisahkan PDF', 'How to split the PDF')}>
         <button role="tab" aria-selected={mode === 'each'} className={`split-tab ${mode === 'each' ? 'is-active' : ''}`} onClick={() => setMode('each')}>
-          {tr('Per halaman', 'Per page')}
-          <small>{pageCount} file</small>
+          {tr('Per halaman', 'By page')}
+          <small>{pageCount} {tr('file', pageCount === 1 ? 'file' : 'files')}</small>
         </button>
         <button role="tab" aria-selected={mode === 'ranges'} className={`split-tab ${mode === 'ranges' ? 'is-active' : ''}`} onClick={() => setMode('ranges')}>
           {tr('Rentang', 'Ranges')}
@@ -65,17 +65,17 @@ export function SplitPanel({ bytes, filename, pageCount, onProcess, busy }: Spli
           <>
             <div className="preview-heading">
               <span>{tr('Pilih halaman', 'Choose pages')}</span>
-              <small>{tr(`${selected.length} dari ${pageCount} dipilih`, `${selected.length} of ${pageCount} selected`)}</small>
+              <small>{tr(`${selected.length} dari ${pageCount} halaman dipilih`, `${selected.length} of ${pageCount} pages selected`)}</small>
             </div>
             <div className="split-bulk-actions">
               <button type="button" className="ghost-btn" onClick={() => setSelected(pages.map((p) => p.page))}>{tr('Pilih semua', 'Select all')}</button>
-              <button type="button" className="ghost-btn" onClick={() => setSelected([])}>{tr('Kosongkan', 'Clear')}</button>
+              <button type="button" className="ghost-btn" onClick={() => setSelected([])}>{tr('Batalkan pilihan', 'Clear selection')}</button>
               <button type="button" className="ghost-btn" onClick={() => setSelected(selected.length === pageCount ? [] : pages.map((p) => p.page))}>
-                {selected.length === pageCount ? tr('Kosongkan semua', 'Clear all') : tr('Balik pilihan', 'Invert selection')}
+                {selected.length === pageCount ? tr('Batalkan semua pilihan', 'Clear all selections') : tr('Balik pilihan', 'Invert selection')}
               </button>
             </div>
             <PdfPreview bytes={bytes} pages={pages} selected={selected} onToggle={(page) => setSelected(toggleSelection(selected, page, pages.map((c) => c.page)))} onMove={() => {}} />
-            <p className="split-hint">{tr(`Setiap halaman yang dipilih akan menjadi file PDF terpisah (${selected.length} file output).`, `Each selected page becomes a separate PDF file (${selected.length} output files).`)}</p>
+            <p className="split-hint">{tr(`Setiap halaman yang kamu pilih akan disimpan sebagai satu PDF. Total ${selected.length} file.`, `Each selected page becomes a separate PDF. You'll get ${selected.length} ${selected.length === 1 ? 'file' : 'files'}.`)}</p>
           </>
         )}
 
@@ -91,18 +91,18 @@ export function SplitPanel({ bytes, filename, pageCount, onProcess, busy }: Spli
                 rows={3}
                 aria-describedby="range-hint"
               />
-              <small id="range-hint" className="split-field-hint">{tr('Pisahkan dengan koma atau baris baru. Gunakan tanda hubung untuk rentang.', 'Separate with commas or new lines. Use a hyphen for a range.')}</small>
+              <small id="range-hint" className="split-field-hint">{tr('Pisahkan nomor halaman dengan koma atau tulis di baris baru. Gunakan tanda hubung untuk rentang.', 'Separate page numbers with commas or line breaks. Use a hyphen for ranges.')}</small>
             </label>
             {rangeError ? (
               <div className="split-error" role="alert">{rangeError}</div>
             ) : (
               <div className="split-preview-list">
-                <div className="preview-heading"><span>{tr('Hasil pemisahan', 'Split result')}</span><small>{parsedRanges.length} file</small></div>
+                <div className="preview-heading"><span>{tr('File yang akan dibuat', 'Files to create')}</span><small>{parsedRanges.length} {tr('file', parsedRanges.length === 1 ? 'file' : 'files')}</small></div>
                 {parsedRanges.map(([s, e], i) => (
                   <div key={i} className="split-group-row">
                     <b>File {i + 1}</b>
-                    <span>{tr('Halaman', 'Page')} {s === e ? s + 1 : `${s + 1}-${e + 1}`}</span>
-                    <small>{tr(`${e - s + 1} halaman`, `${e - s + 1} page(s)`)}</small>
+                    <span>{tr('Halaman', s === e ? 'Page' : 'Pages')} {s === e ? s + 1 : `${s + 1}-${e + 1}`}</span>
+                    <small>{tr(`${e - s + 1} halaman`, `${e - s + 1} ${e - s + 1 === 1 ? 'page' : 'pages'}`)}</small>
                   </div>
                 ))}
               </div>
@@ -122,18 +122,18 @@ export function SplitPanel({ bytes, filename, pageCount, onProcess, busy }: Spli
                 rows={4}
                 aria-describedby="group-hint"
               />
-              <small id="group-hint" className="split-field-hint">{tr('Pisahkan kelompok dengan | atau ; atau baris baru. Pisahkan halaman dengan koma.', 'Separate groups with | or ; or a new line. Separate pages with commas.')}</small>
+              <small id="group-hint" className="split-field-hint">{tr('Pisahkan nomor halaman dengan koma. Untuk membuat kelompok baru, tekan Enter atau gunakan tanda | atau titik koma.', 'Separate page numbers with commas. Start a new group on a new line or use a pipe (|) or semicolon.')}</small>
             </label>
             {groupError ? (
               <div className="split-error" role="alert">{groupError}</div>
             ) : (
               <div className="split-preview-list">
-                <div className="preview-heading"><span>{tr('Hasil pemisahan', 'Split result')}</span><small>{parsedGroups.filter((g) => g.length).length} file</small></div>
+                <div className="preview-heading"><span>{tr('File yang akan dibuat', 'Files to create')}</span><small>{outputCount} {tr('file', outputCount === 1 ? 'file' : 'files')}</small></div>
                 {parsedGroups.filter((g) => g.length).map((group, i) => (
                   <div key={i} className="split-group-row">
                     <b>File {i + 1}</b>
-                    <span>{tr('Halaman', 'Pages')} {group.map((p) => p + 1).join(', ')}</span>
-                    <small>{tr(`${group.length} halaman`, `${group.length} page(s)`)}</small>
+                    <span>{tr('Halaman', group.length === 1 ? 'Page' : 'Pages')} {group.map((p) => p + 1).join(', ')}</span>
+                    <small>{tr(`${group.length} halaman`, `${group.length} ${group.length === 1 ? 'page' : 'pages'}`)}</small>
                   </div>
                 ))}
               </div>
@@ -146,14 +146,14 @@ export function SplitPanel({ bytes, filename, pageCount, onProcess, busy }: Spli
         <label className="split-zip-toggle">
           <input type="checkbox" checked={asZip} onChange={(e) => setAsZip(e.target.checked)} />
           <span>
-            {tr(`Kemas ${outputCount} file ke dalam `, `Pack ${outputCount} files into `)}<strong>{tr('satu arsip ZIP', 'one ZIP archive')}</strong>
-            <small>{tr(`Lebih rapi daripada ${outputCount} unduhan terpisah`, `Tidier than ${outputCount} separate downloads`)}</small>
+            {tr(`Simpan ${outputCount} file dalam `, `Save ${outputCount} files in `)}<strong>{tr('satu file ZIP', 'one ZIP file')}</strong>
+            <small>{tr(`Cukup sekali unduh untuk mendapatkan ${outputCount} file.`, `Get all ${outputCount} files in a single download.`)}</small>
           </span>
         </label>
       )}
 
       <button className="primary" onClick={run} disabled={!canRun || busy}>
-        {busy ? tr('Memproses…', 'Processing…') : (mode === 'each' ? tr(`Pisahkan ${selected.length} halaman`, `Split ${selected.length} pages`) : tr(`Pisahkan menjadi ${outputCount} file`, `Split into ${outputCount} files`)) + (asZip && outputCount > 1 ? ' (ZIP)' : '')}
+        {busy ? tr('Memproses…', 'Processing…') : (mode === 'each' ? tr(`Pisahkan ${selected.length} halaman`, `Split ${selected.length} ${selected.length === 1 ? 'page' : 'pages'}`) : tr(`Buat ${outputCount} file PDF`, `Create ${outputCount} ${outputCount === 1 ? 'file' : 'files'}`)) + (asZip && outputCount > 1 ? ' (ZIP)' : '')}
       </button>
     </div>
   );

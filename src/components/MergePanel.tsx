@@ -58,7 +58,7 @@ export function MergePanel({ files, onProcess, busy }: MergePanelProps) {
         setRefs(initialRefs);
         setLoading(false);
       } catch {
-        if (!cancelled) { setError(tr('Gagal memuat salah satu dokumen.', 'Failed to load one of the documents.')); setLoading(false); }
+        if (!cancelled) { setError(tr('Salah satu dokumen tidak bisa dibuka.', 'We couldn\'t open one of the documents.')); setLoading(false); }
       }
     };
     void load();
@@ -100,7 +100,7 @@ export function MergePanel({ files, onProcess, busy }: MergePanelProps) {
       } catch (reason) {
         tasks.current.delete(key);
         if (!cancelled && !(reason instanceof Error && reason.name === 'RenderingCancelledException')) {
-          setError(tr('Gagal merender beberapa halaman.', 'Failed to render some pages.'));
+          setError(tr('Beberapa halaman tidak bisa ditampilkan.', 'We couldn\'t display some pages.'));
         }
       }
     };
@@ -149,16 +149,16 @@ export function MergePanel({ files, onProcess, busy }: MergePanelProps) {
     });
   };
 
-  if (loading) return <div className="annotate-loading">{tr(`Memuat ${files.length} dokumen…`, `Loading ${files.length} document(s)…`)}</div>;
+  if (loading) return <div className="annotate-loading">{tr(`Memuat ${files.length} dokumen…`, `Loading ${files.length} ${files.length === 1 ? 'document' : 'documents'}…`)}</div>;
   if (error) return <div className="preview-error" role="alert">{error}</div>;
 
   return (
     <div className="split-panel">
       <div className="preview-heading">
-        <span>{tr(`${validRefs.length} halaman dari ${files.length} dokumen`, `${validRefs.length} pages from ${files.length} document(s)`)}</span>
-        <small>{mode === 'halaman' ? tr('Tahan lalu seret kartu untuk mengatur urutan', 'Press and drag cards to set the order') : tr('Gunakan ↑↓ untuk memindahkan file', 'Use ↑↓ to move files')}</small>
+        <span>{tr(`${validRefs.length} halaman dari ${files.length} dokumen`, `${validRefs.length} ${validRefs.length === 1 ? 'page' : 'pages'} from ${files.length} ${files.length === 1 ? 'document' : 'documents'}`)}</span>
+        <small>{mode === 'halaman' ? tr('Tahan lalu seret kartu untuk mengubah urutannya', 'Press and hold a card, then drag it into place') : tr('Gunakan ↑ dan ↓ untuk memindahkan file', 'Use ↑ and ↓ to move files')}</small>
       </div>
-      <div className="split-tabs" role="tablist" aria-label={tr('Mode pengurutan gabungan', 'Merge ordering mode')}>
+      <div className="split-tabs" role="tablist" aria-label={tr('Atur urutan', 'Reorder files or pages')}>
         <button role="tab" aria-selected={mode === 'halaman'} className={`split-tab ${mode === 'halaman' ? 'is-active' : ''}`} onClick={() => setMode('halaman')}>{tr('Per halaman', 'By page')}</button>
         <button role="tab" aria-selected={mode === 'file'} className={`split-tab ${mode === 'file' ? 'is-active' : ''}`} onClick={() => setMode('file')}>{tr('Per file', 'By file')}</button>
       </div>
@@ -222,7 +222,7 @@ export function MergePanel({ files, onProcess, busy }: MergePanelProps) {
           >
             <span className="merge-legend-dot" style={{ background: FILE_COLORS[fi % FILE_COLORS.length] }} />
             <span className="merge-file-name">{files[fi].name}</span>
-            <small>{tr(`${pageCounts[fi]} halaman`, `${pageCounts[fi]} pages`)}</small>
+            <small>{tr(`${pageCounts[fi]} halaman`, `${pageCounts[fi]} ${pageCounts[fi] === 1 ? 'page' : 'pages'}`)}</small>
             <span className="reorder-buttons">
               <button type="button" aria-label={tr(`Naikkan ${files[fi].name}`, `Move ${files[fi].name} up`)} disabled={gi === 0} onClick={() => moveGroupTo(gi, gi - 1)}>↑</button>
               <button type="button" aria-label={tr(`Turunkan ${files[fi].name}`, `Move ${files[fi].name} down`)} disabled={gi === groupOrder.length - 1} onClick={() => moveGroupTo(gi, gi + 1)}>↓</button>
@@ -233,7 +233,7 @@ export function MergePanel({ files, onProcess, busy }: MergePanelProps) {
       )}
       <p className="split-hint">{tr('Urutan akhir', 'Final order')}: {validRefs.map((r) => pageCounts.slice(0, r.file).reduce((a, b) => a + b, 0) + r.page + 1).join(' → ')}</p>
       <button className="primary" onClick={() => onProcess(validRefs)} disabled={busy || validRefs.length < 1}>
-        {busy ? tr('Memproses…', 'Processing…') : tr(`Gabungkan ${validRefs.length} halaman`, `Merge ${validRefs.length} pages`)}
+        {busy ? tr('Memproses…', 'Processing…') : tr(`Gabungkan ${validRefs.length} halaman`, `Merge ${validRefs.length} ${validRefs.length === 1 ? 'page' : 'pages'}`)}
       </button>
       {viewing && pageCounts[viewing.file] && (
         <PageViewer

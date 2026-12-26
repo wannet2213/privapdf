@@ -79,7 +79,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
         setReady(true);
       })
       .catch(() => {
-        if (!cancelled) setError(tr('Gambar tidak valid atau rusak.', 'The image is invalid or damaged.'));
+        if (!cancelled) setError(tr('Gambar tidak bisa dibuka. Periksa apakah filenya rusak.', 'We couldn\'t open this image. Check that the file isn\'t damaged.'));
       });
     return () => {
       cancelled = true;
@@ -115,7 +115,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
       ctx.putImageData(image, 0, 0);
       onProcess(await off.convertToBlob({ type: 'image/png' }), background);
     } catch {
-      setError(tr('Gagal menerapkan warna latar.', 'Failed to apply the background color.'));
+      setError(tr('Warna latar tidak bisa diterapkan.', 'We couldn\'t change the background color.'));
     }
   };
 
@@ -124,7 +124,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
     if (!canvas) return;
     canvas.toBlob((blob) => {
       if (!blob) {
-        setError(tr('Gagal membuat PNG.', 'Failed to create the PNG.'));
+        setError(tr('File PNG tidak bisa dibuat.', 'We couldn\'t create the PNG.'));
         return;
       }
       void finish(blob);
@@ -168,7 +168,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
       setResultBlob(blob);
       setResultUrl(URL.createObjectURL(blob));
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Konversi gagal.', 'Conversion failed.'));
+      setError(e instanceof Error ? e.message : tr('Gambar tidak bisa dikonversi.', 'We couldn\'t convert this image.'));
     }
     stopTicker();
     setStatusText('');
@@ -181,10 +181,10 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
 
   // Pratinjau: warna latar CSS di belakang gambar transparan — tanpa memproses ulang piksel.
   const previewBg = background ? { backgroundColor: background } : undefined;
-  const downloadLabel = background ? tr('Unduh PNG berlatar warna →', 'Download PNG with color background →') : tr('Unduh PNG transparan →', 'Download transparent PNG →');
+  const downloadLabel = background ? tr('Unduh PNG dengan latar berwarna →', 'Download PNG with background →') : tr('Unduh PNG transparan →', 'Download transparent PNG →');
   const backgroundPicker = (
     <fieldset className="tool-form-field removebg-bg">
-      <legend className="tool-form-label">{tr('Latar hasil', 'Result background')}</legend>
+      <legend className="tool-form-label">{tr('Latar baru', 'New background')}</legend>
       <div className="removebg-color-row">
         {BG_PRESETS.map((p) => (
           <button key={p.label} type="button" className={`ghost-btn ${background === p.value ? 'is-active' : ''}`} aria-pressed={background === p.value} disabled={busy} onClick={() => setBackground(p.value)}>
@@ -193,8 +193,8 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
           </button>
         ))}
         <label className="removebg-custom">
-          <input type="color" value={background ?? '#ffffff'} disabled={busy} onChange={(e) => setBackground(e.target.value)} aria-label={tr('Warna latar lain', 'Other background color')} />
-          {tr('Warna lain', 'Other color')}
+          <input type="color" value={background ?? '#ffffff'} disabled={busy} onChange={(e) => setBackground(e.target.value)} aria-label={tr('Pilih warna latar lain', 'Choose a different background color')} />
+          {tr('Warna lain', 'Custom color')}
         </label>
       </div>
     </fieldset>
@@ -206,39 +206,39 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
     <div className="split-panel">
       <div className="preview-heading">
         <span>{tr('Hapus latar', 'Remove background')}</span>
-        <small>{mode === 'ai' ? tr('Model AI memisahkan objek dari latar apa pun', 'An AI model separates the subject from any background') : tr('Untuk latar warna solid: foto produk, logo, tangkapan layar', 'For solid color backgrounds: product photos, logos, screenshots')}</small>
+        <small>{mode === 'ai' ? tr('Gunakan AI untuk memisahkan objek dari latar foto.', 'Use AI to separate the subject from the background.') : tr('Cocok untuk foto produk, logo, atau tangkapan layar dengan latar satu warna.', 'Works well for product photos, logos, and screenshots with a single background color.')}</small>
       </div>
-      <div className="split-tabs" role="tablist" aria-label={tr('Metode hapus latar', 'Background removal method')}>
-        <button role="tab" aria-selected={mode === 'ai'} className={`split-tab ${mode === 'ai' ? 'is-active' : ''}`} onClick={() => setMode('ai')}>{tr('AI (hasil maksimal)', 'AI (best result)')}</button>
-        <button role="tab" aria-selected={mode === 'solid'} className={`split-tab ${mode === 'solid' ? 'is-active' : ''}`} onClick={() => setMode('solid')}>{tr('Warna solid', 'Solid color')}</button>
+      <div className="split-tabs" role="tablist" aria-label={tr('Cara menghapus latar', 'How to remove the background')}>
+        <button role="tab" aria-selected={mode === 'ai'} className={`split-tab ${mode === 'ai' ? 'is-active' : ''}`} onClick={() => setMode('ai')}>{tr('Otomatis dengan AI', 'Automatic (AI)')}</button>
+        <button role="tab" aria-selected={mode === 'solid'} className={`split-tab ${mode === 'solid' ? 'is-active' : ''}`} onClick={() => setMode('solid')}>{tr('Satu warna', 'Solid color')}</button>
       </div>
 
       {mode === 'ai' ? (
         <>
           <p className="split-hint">
-            {tr('Empat varian model, semuanya berjalan lokal di browser. Runtime ONNX (±11 MB) diunduh sekali; setelah itu hanya model yang kamu pilih.', 'Four model variants, all running locally in the browser. The ONNX runtime (±11 MB) downloads once; after that only the model you pick.')}
+            {tr('Keempat model berjalan di browser. Saat pertama dipakai, browser mengunduh ONNX (sekitar 11 MB) dan model yang kamu pilih.', 'All four models run in your browser. The first time you use AI, your browser downloads the ONNX runtime (about 11 MB) and the model you choose.')}
           </p>
           <div className="tool-form">
             <div className="tool-form-field">
-              <label className="tool-form-label" htmlFor="rb-quality">{tr('Kualitas model', 'Model quality')}</label>
+              <label className="tool-form-label" htmlFor="rb-quality">{tr('Pilih model AI', 'Choose an AI model')}</label>
               <select id="rb-quality" className="tool-form-input" value={quality} disabled={aiBusy || busy} onChange={(e) => setQuality(e.target.value as BgModelQuality)}>
-                <option value="imgly-fp32">{tr('Maksimal', 'Maximum')} — imgly ISNet fp32, ±168 MB</option>
-                <option value="imgly-fp16">{tr('Seimbang', 'Balanced')} — imgly ISNet fp16, ±84 MB</option>
-                <option value="imgly-quint8">{tr('Ringan', 'Light')} — imgly ISNet quint8, ±42 MB</option>
-                <option value="cepat">{tr('Cepat', 'Fast')} — u2netp, ±4 MB</option>
+                <option value="imgly-fp32">{tr('Maksimal', 'Maximum')} · imgly ISNet fp32, 168 MB</option>
+                <option value="imgly-fp16">{tr('Seimbang', 'Balanced')} · imgly ISNet fp16, 84 MB</option>
+                <option value="imgly-quint8">{tr('Ringan', 'Light')} · imgly ISNet quint8, 42 MB</option>
+                <option value="cepat">{tr('Cepat', 'Fast')} · u2netp, 4 MB</option>
               </select>
             </div>
           </div>
           {resultUrl ? (
             <>
               <div className="removebg-stage">
-                <img src={resultUrl} alt={tr('Hasil hapus latar', 'Background removal result')} className="removebg-canvas" style={previewBg} />
+                <img src={resultUrl} alt={tr('Foto setelah latar dihapus', 'Photo with background removed')} className="removebg-canvas" style={previewBg} />
               </div>
               <div className="tool-form">{backgroundPicker}</div>
               <button className="primary" onClick={downloadAi} disabled={busy || aiBusy}>
                 {downloadLabel}
               </button>
-              <button className="ghost-btn" onClick={() => { setResultUrl(null); setResultBlob(null); }} disabled={aiBusy}>{tr('Proses ulang', 'Process again')}</button>
+              <button className="ghost-btn" onClick={() => { setResultUrl(null); setResultBlob(null); }} disabled={aiBusy}>{tr('Coba lagi', 'Try again')}</button>
             </>
           ) : (
             <>
@@ -258,13 +258,13 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
           </div>
           <div className="tool-form">
             <div className="tool-form-field">
-              <label className="tool-form-label" htmlFor="rb-color">{tr('Warna latar asli yang dihapus', 'Original background color to remove')}</label>
+              <label className="tool-form-label" htmlFor="rb-color">{tr('Warna yang ingin dihapus', 'Color to remove')}</label>
               <div className="removebg-color-row">
                 <input id="rb-color" type="color" value={refColor} disabled={busy} onChange={(e) => setRefColor(e.target.value)} />
                 <button type="button" className="ghost-btn" disabled={busy} onClick={() => {
                   const d = imageDataRef.current;
                   if (d) setRefColor(rgbHex(cornerColor(d.data, d.width, d.height)));
-                }}>{tr('Deteksi ulang dari sudut', 'Re-detect from corners')}</button>
+                }}>{tr('Deteksi lagi dari sudut gambar', 'Sample the corners again')}</button>
               </div>
             </div>
             <div className="tool-form-field">
@@ -278,8 +278,8 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
             <div className="tool-form-field">
               <label className="tool-form-label" htmlFor="rb-mode">Mode</label>
               <select id="rb-mode" className="tool-form-input" value={keyMode} disabled={busy} onChange={(e) => setKeyMode(e.target.value as 'edges' | 'global')}>
-                <option value="edges">{tr('Dari tepi (objek sewarna di tengah tetap aman)', 'From the edges (same-colored subject in the middle stays safe)')}</option>
-                <option value="global">{tr('Semua piksel serupa', 'All similar pixels')}</option>
+                <option value="edges">{tr('Mulai dari tepi agar warna serupa di tengah tetap ada', 'Start at the edges to keep matching colors in the center')}</option>
+                <option value="global">{tr('Hapus warna serupa di seluruh gambar', 'Remove matching colors throughout the image')}</option>
               </select>
             </div>
             {backgroundPicker}

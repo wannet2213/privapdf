@@ -135,13 +135,13 @@ export function RedactPanel({ bytes, onProcess, busy }: RedactPanelProps) {
         )}
 
         <p className="annotate-caption">
-          {tr(`${pageBoxes.length} kotak di halaman ini`, `${pageBoxes.length} box(es) on this page`)}{pagesWithBoxes > 0 && tr(` · ${pagesWithBoxes} halaman akan disensor`, ` · ${pagesWithBoxes} page(s) will be redacted`)}
+          {tr(`${pageBoxes.length} kotak di halaman ini`, `${pageBoxes.length} ${pageBoxes.length === 1 ? 'box' : 'boxes'} on this page`)}{pagesWithBoxes > 0 && tr(` · ${pagesWithBoxes} halaman akan disensor`, ` · ${pagesWithBoxes} ${pagesWithBoxes === 1 ? 'page' : 'pages'} to redact`)}
         </p>
       </div>
 
-      <p className="split-hint">{tr('Seret di halaman untuk menutup bagian yang ingin disensor. Halaman yang disensor diubah jadi gambar, jadi teks aslinya benar-benar hilang dan tidak bisa disalin. Tautan, komentar, formulir, dan bookmark tidak ikut ke hasil.', 'Drag on the page to cover what you want redacted. Redacted pages are turned into images, so the original text is truly gone and cannot be copied. Links, comments, forms, and bookmarks are not carried into the result.')}</p>
+      <p className="split-hint">{tr('Seret untuk menutupi bagian yang ingin kamu sensor. PrivaPDF mengubah halaman itu menjadi gambar sehingga teksnya tidak bisa disalin lagi. PDF baru tidak menyertakan tautan, komentar, formulir, atau penanda buku.', 'Drag to cover sensitive information. PrivaPDF turns each redacted page into an image so its text can no longer be copied. The new PDF omits links, comments, forms, and bookmarks.')}</p>
       <button className="primary" onClick={() => onProcess(boxes)} disabled={busy || loading || pagesWithBoxes === 0}>
-        {busy ? tr('Memproses…', 'Processing…') : pagesWithBoxes > 0 ? tr(`Sensor ${pagesWithBoxes} halaman`, `Redact ${pagesWithBoxes} page(s)`) : tr('Sensor halaman', 'Redact pages')}
+        {busy ? tr('Memproses…', 'Processing…') : pagesWithBoxes > 0 ? tr(`Sensor ${pagesWithBoxes} halaman`, `Redact ${pagesWithBoxes} ${pagesWithBoxes === 1 ? 'page' : 'pages'}`) : tr('Sensor halaman', 'Redact pages')}
       </button>
     </div>
   );

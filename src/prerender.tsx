@@ -45,6 +45,7 @@ function renderPage(path: string, prefix?: View) {
 
   const markup = renderToString(<StaticRouter basename={basename} location={location}><AppRoutes appMode={view === 'app'} /></StaticRouter>);
   const html = template
+    .replace('/manifest.webmanifest', lang === 'en' ? '/manifest.en.webmanifest' : '/manifest.webmanifest')
     .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
     .replace(/<title>.*?<\/title>/, () => tags.join('\n'))
     .replace(root, () => `<div id="root" data-prerendered-path="${escape(location)}" data-view="${view}">${markup}</div>`);

@@ -21,17 +21,17 @@ export function PageSelectPanel({ bytes, pageCount, onProcess, busy, title, hint
     <div className="split-panel">
       <div className="preview-heading">
         <span>{title}</span>
-        <small>{tr(`${selected.length} dari ${pageCount} dipilih`, `${selected.length} of ${pageCount} selected`)}</small>
+        <small>{tr(`${selected.length} dari ${pageCount} halaman dipilih`, `${selected.length} of ${pageCount} pages selected`)}</small>
       </div>
       <div className="split-bulk-actions">
         <button type="button" className="ghost-btn" onClick={() => setSelected(allPages)}>{tr('Pilih semua', 'Select all')}</button>
-        <button type="button" className="ghost-btn" onClick={() => setSelected([])}>{tr('Kosongkan', 'Clear')}</button>
+        <button type="button" className="ghost-btn" onClick={() => setSelected([])}>{tr('Batalkan semua', 'Clear selection')}</button>
         <button type="button" className="ghost-btn" onClick={() => setSelected(selected.length === pageCount ? [] : allPages)}>{tr('Balik pilihan', 'Invert selection')}</button>
       </div>
       <PdfPreview bytes={bytes} pages={pages} selected={selected} onToggle={(page) => setSelected(toggleSelection(selected, page, allPages))} onMove={() => {}} />
       <p className="split-hint">{hint}</p>
       <button className="primary" onClick={() => onProcess(selected)} disabled={!selected.length || busy}>
-        {busy ? tr('Memproses…', 'Processing…') : `${title} (${tr(`${selected.length} halaman`, `${selected.length} pages`)})`}
+        {busy ? tr('Memproses…', 'Processing…') : `${title} (${tr(`${selected.length} halaman`, `${selected.length} ${selected.length === 1 ? 'page' : 'pages'}`)})`}
       </button>
     </div>
   );

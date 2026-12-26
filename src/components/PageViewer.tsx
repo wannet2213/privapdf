@@ -61,7 +61,7 @@ export function PageViewer({ bytes, pageNumber, totalPages, onClose, onPageChang
         docRef.current = doc;
         setLoading(false);
       })
-      .catch(() => { if (!cancelled) { setError(tr('Gagal memuat dokumen.', 'Failed to load the document.')); setLoading(false); } });
+      .catch(() => { if (!cancelled) { setError(tr('Dokumen ini tidak bisa dibuka.', 'We couldn\'t open this document.')); setLoading(false); } });
     return () => {
       cancelled = true;
       taskRef.current?.cancel();
@@ -84,7 +84,7 @@ export function PageViewer({ bytes, pageNumber, totalPages, onClose, onPageChang
         const base = page.getViewport({ scale: 1 });
         setPagePts({ w: base.width, h: base.height });
         const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error(tr('Canvas tidak tersedia.', 'Canvas is not available.'));
+        if (!ctx) throw new Error(tr('Browser tidak bisa menampilkan pratinjau.', 'Your browser can\'t display the preview.'));
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
         const task = page.render({ canvasContext: ctx, viewport });
@@ -99,7 +99,7 @@ export function PageViewer({ bytes, pageNumber, totalPages, onClose, onPageChang
         }
       } catch (reason) {
         if (!cancelled && !(reason instanceof Error && reason.name === 'RenderingCancelledException')) {
-          setError(tr('Gagal merender halaman.', 'Failed to render the page.'));
+          setError(tr('Halaman ini tidak bisa ditampilkan.', 'We couldn\'t display this page.'));
         }
       }
     };
@@ -158,7 +158,7 @@ export function PageViewer({ bytes, pageNumber, totalPages, onClose, onPageChang
           <button className="page-viewer-nav" disabled={pageNumber === 0} onClick={() => onPageChange(pageNumber - 1)} aria-label={tr('Halaman sebelumnya', 'Previous page')}>‹</button>
           <span className="page-viewer-count">{pageNumber + 1} / {totalPages}</span>
           <button className="page-viewer-nav" disabled={pageNumber >= totalPages - 1} onClick={() => onPageChange(pageNumber + 1)} aria-label={tr('Halaman berikutnya', 'Next page')}>›</button>
-          {crop && <span className="page-viewer-crop-hint">{tr('Mode potong aktif, seret kotak', 'Crop mode on, drag the box')}</span>}
+          {crop && <span className="page-viewer-crop-hint">{tr('Seret kotak untuk mengatur batas potong', 'Drag the box to adjust the crop')}</span>}
           <button className="page-viewer-close" onClick={onClose} aria-label={tr('Tutup', 'Close')}>✕</button>
         </div>
         <div className="page-viewer-canvas-wrap">

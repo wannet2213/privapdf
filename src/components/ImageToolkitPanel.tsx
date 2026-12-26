@@ -57,7 +57,7 @@ export function ImageToolkitPanel({ files, onProcess }: ImageToolkitPanelProps) 
       setResults(summary);
       onProcess(outputs);
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Konversi gambar gagal.', 'Image conversion failed.'));
+      setError(e instanceof Error ? e.message : tr('Gambar tidak bisa dikonversi.', 'We couldn\'t convert the image.'));
     }
     setConverting(false);
     setProgress('');
@@ -70,30 +70,30 @@ export function ImageToolkitPanel({ files, onProcess }: ImageToolkitPanelProps) 
   return (
     <div className="split-panel">
       <div className="preview-heading">
-        <span>{tr(`${files.length} gambar`, `${files.length} image(s)`)}</span>
-        <small>{tr('Konversi + kompresi + resize massal. Re-encode menghapus EXIF (GPS, info kamera).', 'Batch convert + compress + resize. Re-encoding strips EXIF (GPS, camera info).')}</small>
+        <span>{tr(`${files.length} gambar`, `${files.length} ${files.length === 1 ? 'image' : 'images'}`)}</span>
+        <small>{tr('Kamu bisa mengubah format, ukuran, dan kualitas beberapa gambar sekaligus. File baru tidak menyimpan data EXIF seperti lokasi GPS dan informasi kamera.', 'Convert, resize, or compress several images at once. The new files exclude EXIF data such as GPS coordinates and camera details.')}</small>
       </div>
       <div className="tool-form">
         <div className="tool-form-field">
-          <label className="tool-form-label" htmlFor="img-format">{tr('Format keluaran', 'Output format')}</label>
+          <label className="tool-form-label" htmlFor="img-format">{tr('Format hasil', 'Output format')}</label>
           <select id="img-format" className="tool-form-input" value={format} disabled={converting} onChange={(e) => setFormat(e.target.value as ImageFormat)}>
             {FORMATS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
         </div>
         <div className="tool-form-field">
           <label className="tool-form-label" htmlFor="img-quality">
-            {tr('Kualitas', 'Quality')}: {quality}%{format === 'image/png' && tr(' (diabaikan — PNG lossless)', ' (ignored — PNG is lossless)')}
+            {tr('Kualitas', 'Quality')}: {quality}%{format === 'image/png' && tr(' (tidak berlaku untuk PNG karena kualitasnya tetap)', ' (PNG keeps the original quality)')}
           </label>
           <input id="img-quality" type="range" min={10} max={100} step={1} value={quality} disabled={converting || format === 'image/png'} onChange={(e) => setQuality(Number(e.target.value))} />
         </div>
         <div className="tool-form-field">
-          <label className="tool-form-label" htmlFor="img-maxw">{tr('Lebar maksimum (px, 0 = tetap)', 'Max width (px, 0 = unchanged)')}</label>
+          <label className="tool-form-label" htmlFor="img-maxw">{tr('Lebar maksimal dalam piksel (0 untuk ukuran asli)', 'Maximum width in pixels (0 keeps the original width)')}</label>
           <input id="img-maxw" type="number" min={0} step={50} className="tool-form-input" value={maxWidth} disabled={converting} onChange={(e) => setMaxWidth(Math.max(0, Number(e.target.value) || 0))} />
         </div>
       </div>
       {error && <div className="preview-error" role="alert">{error}</div>}
       <button className="primary" onClick={convertAll} disabled={converting}>
-        {converting ? progress || tr('Memproses…', 'Processing…') : tr(`Konversi ${files.length} gambar →`, `Convert ${files.length} image(s) →`)}
+        {converting ? progress || tr('Memproses…', 'Processing…') : tr(`Ubah ${files.length} gambar →`, `Convert ${files.length} ${files.length === 1 ? 'image' : 'images'} →`)}
       </button>
       {results && (
         <div className="image-results">
@@ -105,7 +105,7 @@ export function ImageToolkitPanel({ files, onProcess }: ImageToolkitPanelProps) 
             </div>
           ))}
           <div className="image-result-total">
-            Total: {fmtKB(totalIn)} → {fmtKB(totalOut)}{saved > 0 ? tr(` (hemat ${saved}%)`, ` (${saved}% saved)`) : saved < 0 ? tr(` (+${-saved}% lebih besar)`, ` (+${-saved}% larger)`) : ''}
+            Total {fmtKB(totalIn)} → {fmtKB(totalOut)}{saved > 0 ? tr(` (hemat ${saved}%)`, ` (${saved}% saved)`) : saved < 0 ? tr(` (${-saved}% lebih besar)`, ` (${-saved}% larger)`) : ''}
           </div>
         </div>
       )}

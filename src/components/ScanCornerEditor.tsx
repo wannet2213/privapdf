@@ -67,7 +67,7 @@ export function ScanCornerEditor({ src, width, height, quad, onChange, controlsI
   return <div className="scan-corner-preview">
     <div className="scan-corner-photo" ref={image}
       style={{ width: `${Math.min(1, width / height) * 100}%`, height: `${Math.min(1, height / width) * 100}%` }}>
-      <img src={src} alt={tr('Foto dokumen untuk pengaturan sudut', 'Document photo for corner adjustment')} draggable={false} />
+      <img src={src} alt={tr('Foto dokumen dengan penanda di tiap sudut', 'Document photo with adjustable corner markers')} draggable={false} />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <path d={`M0 0H100V100H0Z M${corners}Z`} fillRule="evenodd" />
         <polygon points={corners} vectorEffect="non-scaling-stroke" />

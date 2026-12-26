@@ -22,7 +22,7 @@ export function ReorderPanel({ bytes, pageCount, order, onOrderChange, onProcess
     <div className="split-panel">
       <div className="preview-heading">
         <span>{tr('Susun ulang halaman', 'Rearrange pages')}</span>
-        <small>{tr('Tahan lalu seret untuk mengubah urutan', 'Press and drag to change the order')}</small>
+        <small>{tr('Tahan lalu seret halaman untuk memindahkannya', 'Press and hold a page, then drag it into place')}</small>
       </div>
       <PdfPreview bytes={bytes} pages={pages} selected={selected} onToggle={() => {}} onMove={handleMove} />
       <p className="split-hint">{tr('Urutan', 'Order')}: {order.map((p) => p + 1).join(' → ')}</p>

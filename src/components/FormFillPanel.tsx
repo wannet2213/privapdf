@@ -33,7 +33,7 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
       })
       .catch((e) => {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : tr('Gagal membaca formulir.', 'Failed to read the form.'));
+          setError(e instanceof Error ? e.message : tr('Formulir ini tidak bisa dibaca.', 'We couldn\'t read this form.'));
           setLoading(false);
         }
       });
@@ -60,16 +60,16 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
       const out = await fillForm(bytes, payload);
       setPreview(out);
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Gagal mengisi formulir.', 'Failed to fill the form.'));
+      setError(e instanceof Error ? e.message : tr('Isian formulir tidak bisa disimpan.', 'We couldn\'t save your entries.'));
     }
   };
 
-  if (loading) return <div className="annotate-loading">{tr('Membaca field formulir…', 'Reading form fields…')}</div>;
+  if (loading) return <div className="annotate-loading">{tr('Membaca formulir…', 'Reading form fields…')}</div>;
   if (error && !fields.length) return <div className="preview-error" role="alert">{error}</div>;
   if (!fields.length) {
     return (
       <div className="split-panel">
-        <p className="split-hint">{tr('PDF ini tidak memiliki field formulir yang bisa diisi (bukan AcroForm). Gunakan tool "Ratakan (flatten)" untuk mengunci anotasi, atau "Tanda tangan" untuk menulis manual.', 'This PDF has no fillable form fields (not AcroForm). Use the "Flatten" tool to lock annotations, or "Sign / stamp" to write by hand.')}</p>
+        <p className="split-hint">{tr('PDF ini tidak memiliki kolom yang bisa diisi. Gunakan Edit teks PDF untuk menambahkan teks atau Tanda tangan / stempel untuk menulis dengan tangan.', 'This PDF has no fillable fields. Use Edit PDF text to type on the page or Sign / stamp to write by hand.')}</p>
       </div>
     );
   }
@@ -77,8 +77,8 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
   return (
     <div className="split-panel">
       <div className="preview-heading">
-        <span>{tr(`${fields.length} field ditemukan`, `${fields.length} field(s) found`)}</span>
-        <small>{tr('Isi field, pratinjau muncul setelah diterapkan', 'Fill the fields, the preview appears once applied')}</small>
+        <span>{tr(`Ada ${fields.length} kolom yang bisa diisi`, `${fields.length} ${fields.length === 1 ? 'field' : 'fields'} found`)}</span>
+        <small>{tr('Isi formulir, lalu pilih Terapkan untuk melihat hasilnya.', 'Fill in the form, then select Apply to preview it.')}</small>
       </div>
       <div className="tool-form">
         {fields.map((field) => {
@@ -92,14 +92,14 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
                   disabled={busy}
                   onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.checked }))}
                 />
-                {field.name} {field.value === 'ya' && <small>{tr('(awal: terisi)', '(initially: checked)')}</small>}
+                {field.name} {field.value === 'ya' && <small>{tr('(sudah dicentang)', '(already checked)')}</small>}
               </label>
             );
           }
           if (field.options?.length) {
             return (
               <div key={field.name} className="tool-form-field">
-                <label className="tool-form-label" htmlFor={`ff-${field.name}`}>{field.name} {field.value && <small>({tr('awal', 'initially')}: {field.value})</small>}</label>
+                <label className="tool-form-label" htmlFor={`ff-${field.name}`}>{field.name} {field.value && <small>({tr('nilai awal', 'original value')}: {field.value})</small>}</label>
                 <select
                   id={`ff-${field.name}`}
                   className="tool-form-input"
@@ -107,7 +107,7 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
                   disabled={busy}
                   onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
                 >
-                  <option value="">{tr('— tidak diubah —', '— unchanged —')}</option>
+                  <option value="">{tr('Biarkan seperti semula', 'Leave unchanged')}</option>
                   {field.options.map((opt, i) => (
                     <option key={opt} value={String(i)}>{opt}</option>
                   ))}
@@ -117,7 +117,7 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
           }
           return (
             <div key={field.name} className="tool-form-field">
-              <label className="tool-form-label" htmlFor={`ff-${field.name}`}>{field.name} {field.value && <small>({tr('awal', 'initially')}: {field.value})</small>}</label>
+              <label className="tool-form-label" htmlFor={`ff-${field.name}`}>{field.name} {field.value && <small>({tr('nilai awal', 'original value')}: {field.value})</small>}</label>
               <input
                 id={`ff-${field.name}`}
                 type="text"
@@ -132,13 +132,13 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
       </div>
       {error && <div className="preview-error" role="alert">{error}</div>}
       <button className="primary" onClick={apply} disabled={busy || !changed}>
-        {busy ? tr('Memproses…', 'Processing…') : tr('Terapkan isian →', 'Apply entries →')}
+        {busy ? tr('Memproses…', 'Processing…') : tr('Terapkan →', 'Apply →')}
       </button>
       {preview && (
         <>
           <div className="preview-heading">
             <span>{tr('Pratinjau', 'Preview')}</span>
-            <small>{tr('Hasil setelah isian diterapkan', 'Result after the entries are applied')}</small>
+            <small>{tr('Formulir setelah diisi', 'Completed form')}</small>
           </div>
           <PdfPreview bytes={preview} pages={[]} selected={[]} onToggle={() => {}} onMove={() => {}} />
           <button
@@ -146,7 +146,7 @@ export function FormFillPanel({ bytes, onProcess, busy }: FormFillPanelProps) {
             disabled={busy}
             onClick={() => onProcess(preview)}
           >
-            {tr('Unduh hasil →', 'Download result →')}
+            {tr('Unduh PDF →', 'Download PDF →')}
           </button>
         </>
       )}

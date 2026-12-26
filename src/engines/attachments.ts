@@ -13,8 +13,8 @@ async function openPdf(bytes: ArrayBuffer) {
   try {
     return await PDFDocument.load(bytes, { updateMetadata: false });
   } catch {
-    throw new Error(tr('PDF tidak bisa dibuka. Periksa apakah file rusak atau terkunci.',
-      'Cannot open this PDF. Check whether it is damaged or locked.'));
+    throw new Error(tr('PDF ini tidak bisa dibuka. Periksa apakah filenya rusak atau terkunci.',
+      'We couldn\'t open this PDF. Check whether it\'s damaged or locked.'));
   }
 }
 
@@ -37,7 +37,7 @@ function namedFiles(doc: PDFDocument) {
         const key = pairs.lookup(i);
         const spec = pairs.get(i + 1);
         if (!(key instanceof PDFString || key instanceof PDFHexString) || !spec) {
-          throw new Error(tr('Daftar lampiran PDF rusak.', 'The PDF attachment list is damaged.'));
+          throw new Error(tr('Daftar lampiran di PDF ini rusak.', 'The attachment list in this PDF is damaged.'));
         }
         entries.push({ key, spec });
       }
@@ -84,7 +84,7 @@ function compareKeys(a: Entry, b: Entry) {
 export async function attachFiles(pdf: ArrayBuffer, files: Attachment[]) {
   validateCount([{ size: pdf.byteLength }, ...files.map((file) => ({ size: file.bytes.byteLength }))]);
   if (pdf.byteLength > MAX_FILE_SIZE || !files.length || files.some((file) => file.bytes.byteLength > MAX_FILE_SIZE)) {
-    throw new Error(tr('Pilih PDF dan lampiran hingga 50 MB per file.', 'Choose a PDF and attachments up to 50 MB each.'));
+    throw new Error(tr('Ukuran PDF dan tiap lampiran maksimal 50 MB per file.', 'The 50 MB limit applies to the PDF and to each attachment.'));
   }
   const doc = await openPdf(pdf);
   const { context, catalog } = doc;
@@ -115,7 +115,7 @@ export async function attachFiles(pdf: ArrayBuffer, files: Attachment[]) {
   catalog.set(PDFName.of('AF'), associated);
   const output = await doc.save({ updateFieldAppearances: false });
   if (output.byteLength > MAX_TOTAL_SIZE) {
-    throw new Error(tr('Hasil melebihi 120 MB. Kurangi lampiran.', 'Output exceeds 120 MB. Remove some attachments.'));
+    throw new Error(tr('PDF baru melebihi 120 MB. Hapus beberapa lampiran dan coba lagi.', 'The new PDF exceeds 120 MB. Remove some attachments and try again.'));
   }
   return output.buffer as ArrayBuffer;
 }
@@ -127,7 +127,7 @@ function readStream(stream: PDFRawStream, remaining: number): ArrayBuffer {
   for (;;) {
     const chunk = decoder.getBytes(65536);
     size += chunk.byteLength;
-    if (size > remaining) throw new Error(tr('Total lampiran melebihi 120 MB.', 'Attachments exceed 120 MB in total.'));
+    if (size > remaining) throw new Error(tr('Ukuran semua lampiran melebihi 120 MB setelah diekstrak.', 'The extracted attachments total more than 120 MB.'));
     if (chunk.byteLength < 65536) break;
   }
   if (!size) return new ArrayBuffer(0);

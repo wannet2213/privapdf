@@ -295,15 +295,15 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
   // Handle unggah font TTF/OTF: validasi magic bytes → daftarkan FontFace → simpan di sesi
   const handleFontUpload = async (file: File) => {
     setFontError(undefined);
-    if (file.size > 10 * 1024 * 1024) { setFontError(tr('Ukuran font maksimal 10 MB.', 'Font size limit is 10 MB.')); return; }
+    if (file.size > 10 * 1024 * 1024) { setFontError(tr('Ukuran file font maksimal 10 MB.', 'Choose a font file up to 10 MB.')); return; }
     const buf = await file.arrayBuffer();
-    if (buf.byteLength < 12) { setFontError(tr('File font tidak valid.', 'Invalid font file.')); return; }
+    if (buf.byteLength < 12) { setFontError(tr('File font ini tidak bisa dibaca.', 'We couldn\'t read this font file.')); return; }
     const magic = new DataView(buf).getUint32(0);
     const isOtf = magic === 0x4f54544f;        // 'OTTO'
     const isTtf = magic === 0x00010000          // sfnt 1.0 (TTF)
       || magic === 0x74727565                   // 'true'
       || magic === 0x74746366;                  // 'ttcf' (collection)
-    if (!isOtf && !isTtf) { setFontError(tr('Format tidak didukung. Gunakan file TTF atau OTF.', 'Unsupported format. Use a TTF or OTF file.')); return; }
+    if (!isOtf && !isTtf) { setFontError(tr('Pilih font berformat TTF atau OTF.', 'Choose a TTF or OTF font.')); return; }
     const id = `custom-${uid()}`;
     const family = `PrivaDF-${id}`;
     try {
@@ -311,10 +311,10 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
       await face.load();
       document.fonts.add(face);
     } catch {
-      setFontError(tr('Font gagal dimuat browser. File mungkin rusak.', 'The browser could not load the font. The file may be damaged.'));
+      setFontError(tr('Browser tidak bisa memuat font ini. File mungkin rusak.', 'Your browser couldn\'t load this font. The file may be damaged.'));
       return;
     }
-    setCustomFonts((prev) => [...prev, { id, label: file.name.replace(/\.(ttf?|otf)$/i, '') || tr('Font kustom', 'Custom font'), bytes: buf, family }]);
+    setCustomFonts((prev) => [...prev, { id, label: file.name.replace(/\.(ttf?|otf)$/i, '') || tr('Font dari perangkat', 'Custom font'), bytes: buf, family }]);
     setWmFont(id);
   };
 
@@ -331,7 +331,7 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
       }
       onImages?.(out);
     } catch (e) {
-      setRenderError(e instanceof Error ? e.message : tr('Gagal memproses gambar.', 'Failed to process the image.'));
+      setRenderError(e instanceof Error ? e.message : tr('Gambar ini tidak bisa diproses.', 'We couldn\'t process this image.'));
     }
     setRendering(false);
   };
@@ -371,12 +371,12 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
           <div className="annotate-canvas-stack">
             <canvas ref={baseCanvasRef} className="annotate-canvas-base" />
             <canvas ref={overlayCanvasRef} className="annotate-canvas-overlay" />
-            {!loading && !isPhoto && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(0)} aria-label={tr('Lihat halaman full', 'View full page')}>⤢</button>}
+            {!loading && !isPhoto && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(0)} aria-label={tr('Lihat halaman penuh', 'View full page')}>⤢</button>}
             {loading && <div className="annotate-loading">{isPhoto ? tr('Memuat gambar…', 'Loading image…') : tr('Memuat halaman…', 'Loading page…')}</div>}
           </div>
           <p className="annotate-caption">
             {images
-              ? `${tr('Pratinjau langsung', 'Live preview')}, ${images[0].name}${images.length > 1 ? tr(` (diterapkan ke ${images.length} gambar)`, ` (applied to ${images.length} images)`) : ''}`
+              ? `${tr('Pratinjau langsung', 'Live preview')}, ${images[0].name}${images.length > 1 ? tr(` (untuk ${images.length} gambar)`, ` (applies to ${images.length} ${images.length === 1 ? 'image' : 'images'})`) : ''}`
               : tr(`Pratinjau langsung, halaman 1 dari ${totalPages}`, `Live preview, page 1 of ${totalPages}`)}
           </p>
         </div>
@@ -387,12 +387,12 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
               <div className="tool-form-field">
                 <label className="tool-form-label" htmlFor="pn-pos">{tr('Posisi', 'Position')}</label>
                 <select id="pn-pos" className="tool-form-input" value={position} onChange={(e) => setPosition(e.target.value as Position)}>
-                  <option value="bottom-center">{tr('Bawah Tengah', 'Bottom Center')}</option>
-                  <option value="bottom-left">{tr('Bawah Kiri', 'Bottom Left')}</option>
-                  <option value="bottom-right">{tr('Bawah Kanan', 'Bottom Right')}</option>
-                  <option value="top-center">{tr('Atas Tengah', 'Top Center')}</option>
-                  <option value="top-left">{tr('Atas Kiri', 'Top Left')}</option>
-                  <option value="top-right">{tr('Atas Kanan', 'Top Right')}</option>
+                  <option value="bottom-center">{tr('Tengah bawah', 'Bottom center')}</option>
+                  <option value="bottom-left">{tr('Kiri bawah', 'Bottom left')}</option>
+                  <option value="bottom-right">{tr('Kanan bawah', 'Bottom right')}</option>
+                  <option value="top-center">{tr('Tengah atas', 'Top center')}</option>
+                  <option value="top-left">{tr('Kiri atas', 'Top left')}</option>
+                  <option value="top-right">{tr('Kanan atas', 'Top right')}</option>
                 </select>
               </div>
               <div className="tool-form-field">
@@ -404,7 +404,7 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
                 </select>
               </div>
               <div className="tool-form-field">
-                <label className="tool-form-label" htmlFor="pn-start">{tr('Mulai dari', 'Start from')}</label>
+                <label className="tool-form-label" htmlFor="pn-start">{tr('Nomor awal', 'Start at')}</label>
                 <input id="pn-start" type="number" className="tool-form-input" value={startFrom} min={1} onChange={(e) => setStartFrom(Number(e.target.value))} />
               </div>
               <div className="tool-form-field">
@@ -428,7 +428,7 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
           ) : (
             <>
               <div className="tool-form-field">
-                <label className="tool-form-label">{tr('Isi tanda air', 'Watermark content')}</label>
+                <label className="tool-form-label">{tr('Jenis tanda air', 'Watermark type')}</label>
                 <div className="wm-type-tabs">
                   <button type="button" className={`wm-type-tab ${wmContent === 'text' ? 'is-active' : ''}`} onClick={() => setWmContent('text')}>{tr('Teks', 'Text')}</button>
                   <button type="button" className={`wm-type-tab ${wmContent === 'image' ? 'is-active' : ''}`} onClick={() => setWmContent('image')}>{tr('Gambar', 'Image')}</button>
@@ -438,15 +438,15 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
                 <label className="tool-form-label">{tr('Tata letak', 'Layout')}</label>
                 <div className="wm-type-tabs">
                   <button type="button" className={`wm-type-tab ${wmType === 'center' ? 'is-active' : ''}`} onClick={() => setWmType('center')}>{tr('Tengah', 'Center')}</button>
-                  <button type="button" className={`wm-type-tab ${wmType === 'tiled' ? 'is-active' : ''}`} onClick={() => setWmType('tiled')}>{tr('Berubin', 'Tiled')}</button>
-                  <button type="button" className={`wm-type-tab ${wmType === 'positioned' ? 'is-active' : ''}`} onClick={() => setWmType('positioned')}>{tr('Posisi', 'Positioned')}</button>
+                  <button type="button" className={`wm-type-tab ${wmType === 'tiled' ? 'is-active' : ''}`} onClick={() => setWmType('tiled')}>{tr('Berulang', 'Repeat')}</button>
+                  <button type="button" className={`wm-type-tab ${wmType === 'positioned' ? 'is-active' : ''}`} onClick={() => setWmType('positioned')}>{tr('Atur posisi', 'Choose position')}</button>
                 </div>
               </div>
 
               {wmContent === 'image' ? (
                 <>
                   <div className="tool-form-field">
-                    <label className="tool-form-label" htmlFor="wm-img">{tr('Unggah gambar (PNG/JPG)', 'Upload image (PNG/JPG)')}</label>
+                    <label className="tool-form-label" htmlFor="wm-img">{tr('Pilih gambar PNG atau JPG', 'Choose a PNG or JPG')}</label>
                     <input id="wm-img" type="file" accept="image/png,image/jpeg" className="tool-form-input" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImageUpload(f); }} />
                   </div>
                   {wmImage && (
@@ -462,8 +462,8 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
               ) : (
                 <div className="tool-form-field">
                   <label className="tool-form-label" htmlFor="wm-text">{tr('Teks tanda air', 'Watermark text')}</label>
-                  <textarea id="wm-text" className="tool-form-input wm-textarea" rows={2} value={wmText} placeholder={tr('Contoh: RAHASIA (tekan Enter untuk baris baru)', 'Example: CONFIDENTIAL (press Enter for a new line)')} onChange={(e) => setWmText(e.target.value)} />
-                  <small className="wm-text-meta">{tr(`${wmText.split('\n').length} baris. Tekan Enter di kolom teks untuk menambah baris`, `${wmText.split('\n').length} line(s). Press Enter in the text box to add a line`)}</small>
+                  <textarea id="wm-text" className="tool-form-input wm-textarea" rows={2} value={wmText} placeholder={tr('Misalnya RAHASIA. Tekan Enter untuk membuat baris baru.', 'Try CONFIDENTIAL. Press Enter for a new line.')} onChange={(e) => setWmText(e.target.value)} />
+                  <small className="wm-text-meta">{tr(`${wmText.split('\n').length} baris. Tekan Enter untuk menambah baris.`, `${wmText.split('\n').length} ${wmText.split('\n').length === 1 ? 'line' : 'lines'}. Press Enter to add a line.`)}</small>
                 </div>
               )}
 
@@ -472,10 +472,10 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
                   <label className="tool-form-label" htmlFor="wm-pos">{tr('Posisi', 'Position')}</label>
                   <select id="wm-pos" className="tool-form-input" value={wmPosition} onChange={(e) => setWmPosition(e.target.value as WatermarkPosition)}>
                     <option value="center">{tr('Tengah', 'Center')}</option>
-                    <option value="top-left">{tr('Kiri Atas', 'Top Left')}</option>
-                    <option value="top-right">{tr('Kanan Atas', 'Top Right')}</option>
-                    <option value="bottom-left">{tr('Kiri Bawah', 'Bottom Left')}</option>
-                    <option value="bottom-right">{tr('Kanan Bawah', 'Bottom Right')}</option>
+                    <option value="top-left">{tr('Kiri atas', 'Top left')}</option>
+                    <option value="top-right">{tr('Kanan atas', 'Top right')}</option>
+                    <option value="bottom-left">{tr('Kiri bawah', 'Bottom left')}</option>
+                    <option value="bottom-right">{tr('Kanan bawah', 'Bottom right')}</option>
                   </select>
                 </div>
               )}
@@ -507,18 +507,18 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
               {wmType === 'tiled' && (
                 <div className="tool-form-field">
                   <div className="tool-form-range-row">
-                    <label className="tool-form-label" htmlFor="wm-tilegap">{tr('Jarak antar ubin', 'Tile spacing')}</label>
+                    <label className="tool-form-label" htmlFor="wm-tilegap">{tr('Jarak antartanda air', 'Spacing between watermarks')}</label>
                     <span className="tool-form-range-value">{wmContent === 'image' ? `${Math.round(wmTileGap * IMAGE_GAP_UNIT)} pt` : `${wmTileGap.toFixed(1)}×`}</span>
                   </div>
                   <input id="wm-tilegap" type="range" min={0.5} max={6} step={0.1} value={wmTileGap} onChange={(e) => setWmTileGap(Number(e.target.value))} />
-                  <small className="wm-field-hint">{wmContent === 'image' ? tr('Kecil = rapat, besar = renggang', 'Small = tight, large = loose') : tr('Pengali ukuran font: kecil = rapat, besar = renggang', 'Font size multiplier: small = tight, large = loose')}</small>
+                  <small className="wm-field-hint">{wmContent === 'image' ? tr('Makin besar nilainya, makin renggang jaraknya.', 'Increase the value to space the images farther apart.') : tr('Jarak mengikuti ukuran font. Naikkan nilainya untuk memperlebar jarak.', 'Spacing is relative to the font size. Increase the value to spread the text farther apart.')}</small>
                 </div>
               )}
               {wmContent === 'text' && (
                 <>
                   <div className="tool-form-field">
                     <div className="tool-form-range-row">
-                      <label className="tool-form-label" htmlFor="wm-spacing">{tr('Spasi huruf', 'Letter spacing')}</label>
+                      <label className="tool-form-label" htmlFor="wm-spacing">{tr('Jarak antarhuruf', 'Letter spacing')}</label>
                       <span className="tool-form-range-value">{wmLetterSpacing > 0 ? `+${wmLetterSpacing}` : wmLetterSpacing}</span>
                     </div>
                     <input id="wm-spacing" type="range" min={-5} max={20} step={0.5} value={wmLetterSpacing} onChange={(e) => setWmLetterSpacing(Number(e.target.value))} />
@@ -539,7 +539,7 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
                       onChange={(e) => setWmLineHeight(Number(e.target.value))}
                     />
                     {wmText.split('\n').length < 2 && (
-                      <small className="wm-field-hint">{tr('Berlaku untuk teks multi-baris, tambahkan baris kedua dulu', 'Applies to multi-line text, add a second line first')}</small>
+                      <small className="wm-field-hint">{tr('Tambahkan baris kedua untuk mengatur jarak antarbaris.', 'Add a second line to adjust line spacing.')}</small>
                     )}
                   </div>
                 </>
@@ -571,13 +571,13 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
                         {FONT_OPTIONS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
                       </optgroup>
                       {customFonts.length > 0 && (
-                        <optgroup label={tr('Font diunggah', 'Uploaded fonts')}>
+                        <optgroup label={tr('Font dari perangkat', 'Your fonts')}>
                           {customFonts.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
                         </optgroup>
                       )}
                     </select>
                     <button type="button" className="ghost-btn wm-upload-btn" onClick={() => fontInputRef.current?.click()}>
-                      ⬆ {tr('Unggah font (TTF/OTF)', 'Upload font (TTF/OTF)')}
+                      ⬆ {tr('Pilih font TTF atau OTF', 'Choose a TTF or OTF font')}
                     </button>
                     <input ref={fontInputRef} hidden type="file" accept=".ttf,.otf" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleFontUpload(f); e.target.value = ''; }} />
                     {fontError && <p className="wm-font-error" role="alert">{fontError}</p>}
@@ -589,7 +589,7 @@ export function AnnotatePanel({ bytes, mode, onProcess, busy, images, onImages }
         </div>
       </div>
       <button className="primary" onClick={submit} disabled={busy || rendering || (mode === 'watermark' && wmContent === 'image' && !wmImage)}>
-        {busy || rendering ? tr('Memproses…', 'Processing…') : mode === 'page-numbers' ? tr('Terapkan ke semua halaman', 'Apply to all pages') : images && images.length > 1 ? tr(`Tambah tanda air ke ${images.length} gambar`, `Add watermark to ${images.length} images`) : tr('Tambah tanda air', 'Add watermark')}
+        {busy || rendering ? tr('Memproses…', 'Processing…') : mode === 'page-numbers' ? tr('Terapkan ke semua halaman', 'Apply to all pages') : images && images.length > 1 ? tr(`Beri tanda air pada ${images.length} gambar`, `Watermark ${images.length} images`) : tr('Tambah tanda air', 'Add watermark')}
       </button>
       {renderError && <p className="wm-font-error" role="alert">{renderError}</p>}
       {viewing !== null && (

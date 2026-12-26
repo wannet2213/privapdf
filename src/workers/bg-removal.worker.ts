@@ -29,14 +29,14 @@ async function fetchModelWithProgress(onStatus: (m: string) => void): Promise<Ui
   const cache = typeof caches !== 'undefined' ? await caches.open(CACHE_NAME) : undefined;
   const cached = await cache?.match(url);
   if (cached) {
-    onStatus(tr('Memuat model dari cache…', 'Loading the model from cache…'));
+    onStatus(tr('Memuat model yang tersimpan di browser…', 'Loading the saved model…'));
     return new Uint8Array(await cached.arrayBuffer());
   }
   const res = await fetch(url);
-  if (!res.ok) throw new Error(tr(`Model tidak ditemukan (HTTP ${res.status}).`, `Model not found (HTTP ${res.status}).`));
+  if (!res.ok) throw new Error(tr(`Model tidak ditemukan di server (HTTP ${res.status}).`, `Model not found on the server (HTTP ${res.status}).`));
   const total = Number(res.headers.get('content-length')) || 0;
   const reader = res.body?.getReader();
-  if (!reader) throw new Error(tr('Respons model tidak dapat dibaca.', 'The model response cannot be read.'));
+  if (!reader) throw new Error(tr('File model tidak bisa dibaca.', 'We couldn\'t read the model file.'));
   const chunks: Uint8Array[] = [];
   let received = 0;
   let lastPct = -1;
@@ -67,21 +67,21 @@ async function getSession(onStatus: (m: string) => void): Promise<ort.InferenceS
   const cached = sessions.get(MODEL_FILE);
   if (cached) return cached;
   const bytes = await fetchModelWithProgress(onStatus);
-  onStatus(tr('Menyiapkan sesi ONNX…', 'Preparing the ONNX session…'));
+  onStatus(tr('Menyiapkan model AI…', 'Preparing the AI model…'));
   // WebGPU bila tersedia (init & inferensi lebih cepat), fallback WASM.
   const eps: string[] = [];
   if (typeof navigator !== 'undefined' && 'gpu' in navigator) eps.push('webgpu');
   eps.push('wasm');
   const session = await ort.InferenceSession.create(bytes, { executionProviders: eps });
   sessions.set(MODEL_FILE, session);
-  onStatus(tr('Sesi siap. Menginferensi…', 'Session ready. Running inference…'));
+  onStatus(tr('Mencari objek di foto…', 'Finding the subject in the photo…'));
   return session;
 }
 
 async function convert(data: ArrayBuffer, onStatus: (m: string) => void): Promise<Blob> {
   const size = U2NETP_INPUT_SIZE;
   const session = await getSession(onStatus);
-  onStatus(tr('Menganalisis gambar dengan model AI…', 'Analyzing the image with the AI model…'));
+  onStatus(tr('Menganalisis foto…', 'Analyzing the photo…'));
 
   const bitmap = await createImageBitmap(new Blob([data]));
   const inputCanvas = new OffscreenCanvas(size, size);

@@ -14,11 +14,11 @@ const byId = new Map(tools.map((tool) => [tool.id, tool]));
 const categories = [
   { label: tr('Semua', 'All'), ids: undefined },
   { label: tr('Halaman PDF', 'PDF pages'), ids: ['merge', 'split', 'delete-pages', 'reorder-pages', 'rotate', 'crop', 'n-up'] },
-  { label: tr('Edit dan isi', 'Edit and fill'), ids: ['page-numbers', 'watermark', 'metadata', 'edit-text', 'sign', 'fill-form', 'flatten'] },
-  { label: tr('Konversi dan scan', 'Convert and scan'), ids: ['pdf-to-image', 'image-to-pdf', 'office-to-pdf', 'scan-document', 'ocr', 'extract-text'] },
+  { label: tr('Edit dan isi formulir', 'Edit and fill forms'), ids: ['page-numbers', 'watermark', 'metadata', 'edit-text', 'sign', 'fill-form', 'flatten'] },
+  { label: tr('Konversi dan pemindaian', 'Convert and scan'), ids: ['pdf-to-image', 'image-to-pdf', 'office-to-pdf', 'scan-document', 'ocr', 'extract-text'] },
   { label: tr('Lampiran', 'Attachments'), ids: ['attach-files', 'extract-attachments'] },
   { label: tr('Gambar', 'Images'), ids: ['image-toolkit', 'image-watermark', 'remove-bg'] },
-  { label: tr('Ukuran dan privasi', 'Size and privacy'), ids: ['compress', 'unlock', 'protect', 'redact', 'sanitize'] },
+  { label: tr('Kompresi dan privasi', 'Compression and privacy'), ids: ['compress', 'unlock', 'protect', 'redact', 'sanitize'] },
 ];
 
 function QuickTools() {
@@ -55,13 +55,13 @@ function QuickTools() {
     <div className="app-shortcuts">{shortcuts.map((id) =>
       <Link to={`/tools/${id}`} key={id}><AppToolIcon id={id} />{byId.get(id)!.label}</Link>)}
     </div>
-    {temporary && <p role="status">{tr('Perubahan hanya berlaku selama halaman ini terbuka.', 'Changes only apply while this page is open.')}</p>}
+    {temporary && <p role="status">{tr('Browser tidak bisa menyimpan pilihanmu. Perubahan ini hanya berlaku selama halaman terbuka.', 'Your browser couldn\'t save your choices. They\'ll last until you leave this page.')}</p>}
     <dialog ref={dialog} aria-labelledby="app-custom-title" className="app-custom">
       <div className="app-row">
         <h2 id="app-custom-title">{tr('Atur akses cepat', 'Customize quick access')}</h2>
         <button className="app-inline" aria-label={tr('Batal', 'Cancel')} onClick={() => dialog.current?.close()}><AppIcon name="close" /></button>
       </div>
-      <p>{tr('Pilih hingga enam alat.', 'Choose up to six tools.')} <strong>{draft.length} / {defaults.length}</strong></p>
+      <p>{tr('Pilih hingga enam alat yang sering kamu pakai.', 'Choose up to six tools you use often.')} <strong>{draft.length} / {defaults.length}</strong></p>
       <div className="app-picks">{tools.map(({ id, label }) => {
         const selected = draft.includes(id);
         return <button key={id} aria-pressed={selected} disabled={!selected && draft.length >= defaults.length}
@@ -82,7 +82,7 @@ export function AppHome() {
     <section className="app-banner">
       <div>
         <h1>{tr('Scan dokumen ke PDF', 'Scan documents to PDF')}</h1>
-        <p>{tr('Ambil foto, rapikan sudut, dan simpan beberapa halaman dalam satu PDF.', 'Take photos, adjust the corners, and save multiple pages in one PDF.')}</p>
+        <p>{tr('Foto tiap halaman, sesuaikan sudutnya, lalu simpan semuanya dalam satu PDF.', 'Photograph each page, adjust the corners, and save everything in one PDF.')}</p>
         <Link className="app-button" to="/tools/scan-document"><ToolIcon id="scan-document" />{tr('Buka pemindai', 'Open scanner')}</Link>
       </div>
       <img src="/scan-illustration.webp" alt="" />
@@ -107,13 +107,13 @@ export function AppTools({ home = false }: { home?: boolean }) {
       {categories.map(({ label }, index) => <button key={label} aria-pressed={category === index}
         onClick={() => setCategory(index)}>{label}</button>)}
     </div>
-    <span className="app-hidden" role="status">{tr(`${results.length} alat`, `${results.length} tools`)}</span>
+    <span className="app-hidden" role="status">{tr(`${results.length} alat`, `${results.length} ${results.length === 1 ? 'tool' : 'tools'}`)}</span>
     {results.length ? <div className="app-results">
       {results.map((tool) => <Link key={tool.id} to={`/tools/${tool.id}`}>
         <AppToolIcon id={tool.id} />
         <div><h3>{tool.label}</h3><p>{tool.description}</p></div>
         <AppIcon name="next" />
       </Link>)}
-    </div> : <p className="app-empty">{tr('Tidak ada alat yang cocok. Coba kata kunci atau kategori lain.', 'No matching tools. Try a different search or category.')}</p>}
+    </div> : <p className="app-empty">{tr('Alat tidak ditemukan. Coba kata kunci atau kategori lain.', 'No tools found. Try a different search or category.')}</p>}
   </section>;
 }

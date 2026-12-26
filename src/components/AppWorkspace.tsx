@@ -8,7 +8,7 @@ import { AppToolIcon } from './AppToolIcon';
 import { guides } from './ToolGuide';
 
 function inputTypes(tool: Tool) {
-  if (tool.id === 'attach-files') return tr('PDF dan lampiran format apa pun', 'PDF and attachments of any format');
+  if (tool.id === 'attach-files') return tr('PDF dengan lampiran dalam format apa pun', 'PDF with attachments in any format');
   if (tool.id === 'office-to-pdf') return 'Word, Excel, PowerPoint, OpenDocument, RTF, CSV, HTML';
   return tool.accept?.split(',').filter((type) => type.startsWith('.')).map((type) => type.slice(1).toUpperCase()).join(', ');
 }
@@ -28,13 +28,13 @@ export function AppWorkspace({ tool, children }: { tool: Tool; children: ReactNo
       <div className="app-editor">{children}</div>
       <aside className="app-tips">
         {guide && <>
-          <h2>{tr('Cara pakai', 'Instructions')}</h2>
+          <h2>{tr('Cara pakai', 'How to use this tool')}</h2>
           <ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
         </>}
         <dl>
-          <dt>{tr('Format masukan', 'Input formats')}</dt>
+          <dt>{tr('Format yang didukung', 'Supported formats')}</dt>
           <dd>{inputTypes(tool)}</dd>
-          <dt>{tr('Batas ukuran', 'Size limit')}</dt>
+          <dt>{tr('Batas ukuran file', 'File size limit')}</dt>
           <dd>{(tool.id === 'extract-attachments' ? MAX_TOTAL_SIZE : MAX_FILE_SIZE) / 1024 ** 2} MB per file
             {multiple && <><br />{MAX_SESSION_FILES} {tr('file', 'files')} · {MAX_TOTAL_SIZE / 1024 ** 2} MB total</>}
           </dd>

@@ -107,9 +107,9 @@ export function RotatePanel({ bytes, pageCount, onProcess, busy }: RotatePanelPr
 
   const label = (a: number) => {
     switch (a) {
-      case 90: return tr('90° kanan', '90° right');
+      case 90: return tr('90° ke kanan', '90° right');
       case 180: return '180°';
-      case 270: return tr('90° kiri', '90° left');
+      case 270: return tr('90° ke kiri', '90° left');
       default: return '0°';
     }
   };
@@ -125,7 +125,7 @@ export function RotatePanel({ bytes, pageCount, onProcess, busy }: RotatePanelPr
             ref={canvasRef}
             className="annotate-canvas-base rotate-canvas"
           />
-          {!loading && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(currentPage)} aria-label={tr('Lihat halaman full', 'View full page')}>⤢</button>}
+          {!loading && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(currentPage)} aria-label={tr('Lihat halaman penuh', 'View full page')}>⤢</button>}
           {!loading && (
             <span className="rotate-degree-badge">{label(currentRot)}</span>
           )}
@@ -144,30 +144,30 @@ export function RotatePanel({ bytes, pageCount, onProcess, busy }: RotatePanelPr
         )}
 
         <p className="annotate-caption">
-          {tr(`Halaman ${currentPage + 1} dari ${pageCount} · arah putaran saat ini: `, `Page ${currentPage + 1} of ${pageCount} · current rotation: `)}{label(currentRot)}
-          {rotatedCount > 0 && tr(` · ${rotatedCount} halaman akan diputar`, ` · ${rotatedCount} page(s) will be rotated`)}
+          {tr(`Halaman ${currentPage + 1} dari ${pageCount} · Putaran `, `Page ${currentPage + 1} of ${pageCount} · Rotation `)}{label(currentRot)}
+          {rotatedCount > 0 && tr(` · ${rotatedCount} halaman akan diputar`, ` · ${rotatedCount} ${rotatedCount === 1 ? 'page' : 'pages'} to rotate`)}
         </p>
       </div>
 
       <div className="rotate-controls">
         <button type="button" className="rotate-btn" onClick={() => setRotation(-90)} disabled={busy}>
-          <span className="rotate-icon">↺</span> {tr('90° kiri', '90° left')}
+          <span className="rotate-icon">↺</span> {tr('90° ke kiri', '90° left')}
         </button>
         <button type="button" className="rotate-btn" onClick={() => setRotation(180)} disabled={busy}>
           <span className="rotate-icon">⇅</span> 180°
         </button>
         <button type="button" className="rotate-btn" onClick={() => setRotation(90)} disabled={busy}>
-          <span className="rotate-icon">↻</span> {tr('90° kanan', '90° right')}
+          <span className="rotate-icon">↻</span> {tr('90° ke kanan', '90° right')}
         </button>
       </div>
       <div className="rotate-controls secondary">
-        <button type="button" className="ghost-btn" onClick={resetPage} disabled={busy}>{tr('Reset halaman ini', 'Reset this page')}</button>
-        <button type="button" className="ghost-btn" onClick={resetAll} disabled={busy || rotatedCount === 0}>{tr('Reset semua', 'Reset all')}</button>
+        <button type="button" className="ghost-btn" onClick={resetPage} disabled={busy}>{tr('Atur ulang halaman ini', 'Reset this page')}</button>
+        <button type="button" className="ghost-btn" onClick={resetAll} disabled={busy || rotatedCount === 0}>{tr('Atur ulang semua', 'Reset all')}</button>
       </div>
 
-      <p className="split-hint">{tr('Pratinjau berputar real-time saat tombol arah ditekan. Putaran bisa berbeda tiap halaman, navigasi dengan ‹ ›. Diterapkan ke sudut halaman yang sudah ada (relatif).', 'The preview rotates live as you press a direction. Each page can have its own rotation, navigate with ‹ ›. Applied on top of the existing page angle (relative).')}</p>
+      <p className="split-hint">{tr('Pilih arah putaran untuk langsung melihat hasilnya. Gunakan ‹ › untuk berpindah halaman. Setiap halaman berputar dari posisi awalnya dan bisa kamu atur sendiri.', 'Choose a direction to see the page rotate. Use ‹ › to switch pages. You can rotate each page separately from its original orientation.')}</p>
       <button className="primary" onClick={submit} disabled={busy || loading || rotatedCount === 0}>
-        {busy ? tr('Memproses…', 'Processing…') : rotatedCount > 0 ? tr(`Putar ${rotatedCount} halaman`, `Rotate ${rotatedCount} page(s)`) : tr('Putar halaman', 'Rotate pages')}
+        {busy ? tr('Memproses…', 'Processing…') : rotatedCount > 0 ? tr(`Putar ${rotatedCount} halaman`, `Rotate ${rotatedCount} ${rotatedCount === 1 ? 'page' : 'pages'}`) : tr('Putar halaman', 'Rotate pages')}
       </button>
       {viewing !== null && (
         <PageViewer bytes={bytes} pageNumber={viewing} totalPages={pageCount} onClose={() => setViewing(null)} onPageChange={setViewing} />

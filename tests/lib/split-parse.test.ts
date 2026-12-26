@@ -75,15 +75,15 @@ describe('validateRanges', () => {
   });
 
   it('errors when range exceeds page count', () => {
-    expect(validateRanges([[0, 14]], 10)).toContain('di luar jumlah halaman');
+    expect(validateRanges([[0, 14]], 10)).toContain('Pilih halaman 1 sampai 10');
   });
 
   it('errors for empty ranges', () => {
-    expect(validateRanges([], 10)).toBe('Tidak ada rentang yang dimasukkan.');
+    expect(validateRanges([], 10)).toBe('Masukkan rentang halaman, misalnya 1-5.');
   });
 
   it('errors when start is negative (0-based -1)', () => {
-    expect(validateRanges([[-1, 4]], 10)).toContain('di luar jumlah halaman');
+    expect(validateRanges([[-1, 4]], 10)).toContain('Pilih halaman 1 sampai 10');
   });
 });
 
@@ -93,11 +93,11 @@ describe('validateGroups', () => {
   });
 
   it('errors when page index exceeds count', () => {
-    expect(validateGroups([[0, 14]], 10)).toContain('di luar jumlah halaman');
+    expect(validateGroups([[0, 14]], 10)).toContain('Pilih halaman 1 sampai 10');
   });
 
   it('errors for empty groups', () => {
-    expect(validateGroups([], 10)).toBe('Tidak ada kelompok halaman yang dimasukkan.');
+    expect(validateGroups([], 10)).toBe('Masukkan setidaknya satu kelompok halaman.');
   });
 
   it('ignores empty sub-groups but validates the rest', () => {

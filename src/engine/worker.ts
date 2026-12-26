@@ -35,7 +35,7 @@ self.onmessage = async (e: MessageEvent) => {
     if (req.operation === 'attach-files') {
       const names = req.options?.names;
       if (!Array.isArray(names) || names.length !== req.inputs.length - 1 || !names.every(name => typeof name === 'string')) {
-        throw new Error(tr('Daftar lampiran tidak valid.', 'Invalid attachment list.'));
+        throw new Error(tr('Daftar lampiran tidak bisa dibaca. Pilih kembali file yang ingin disematkan.', 'We couldn\'t read the attachment list. Choose the files again.'));
       }
       outputs = [await attachFiles(req.inputs[0], req.inputs.slice(1).map((bytes, i) => ({ name: names[i], bytes })))];
     } else if (req.operation === 'extract-attachments') {
@@ -46,24 +46,24 @@ self.onmessage = async (e: MessageEvent) => {
       outputs = [await mergePdf(req.inputs)];
     } else if (req.operation === 'merge-pages') {
       const refs = (req.options?.refs as { file: number; page: number }[]) || [];
-      if (!refs.length) throw new Error(tr('Tidak ada halaman yang dipilih untuk digabungkan.', 'No pages selected to merge.'));
+      if (!refs.length) throw new Error(tr('Pilih halaman yang ingin digabungkan.', 'Select the pages you want to merge.'));
       outputs = [await mergePages(req.inputs, refs)];
     } else if (req.operation === 'split') {
       const mode = (req.options?.mode as SplitMode) || 'each';
       const baseName = String(req.options?.filename || 'document');
       if (mode === 'ranges') {
         const ranges = (req.options?.ranges as [number, number][]) || [];
-        if (!ranges.length) throw new Error(tr('Tidak ada rentang halaman yang ditentukan.', 'No page ranges given.'));
+        if (!ranges.length) throw new Error(tr('Masukkan rentang halaman.', 'Enter a page range.'));
         outputs = await splitPdfRanges(req.inputs[0], ranges);
         outputNames = ranges.map(([s, en]) => `${baseName.replace(/\.pdf$/i, '')}-${PAGE}-${s === en ? s + 1 : `${s + 1}-${en + 1}`}.pdf`);
       } else if (mode === 'groups') {
         const groups = (req.options?.groups as number[][]) || [];
-        if (!groups.filter((g) => g.length).length) throw new Error(tr('Tidak ada kelompok halaman yang ditentukan.', 'No page groups given.'));
+        if (!groups.filter((g) => g.length).length) throw new Error(tr('Buat setidaknya satu kelompok halaman.', 'Create at least one group of pages.'));
         outputs = await splitPdfGroups(req.inputs[0], groups);
         outputNames = groups.filter((g) => g.length).map((g, i) => `${baseName.replace(/\.pdf$/i, '')}-${tr('grup', 'group')}-${i + 1}-${PAGE}-${g.map((p) => p + 1).join('-')}.pdf`);
       } else {
         const indices = (req.options?.indices as number[]) || [];
-        if (!indices.length) throw new Error(tr('Tidak ada halaman yang dipilih.', 'No pages selected.'));
+        if (!indices.length) throw new Error(tr('Pilih setidaknya satu halaman.', 'Select at least one page.'));
         outputs = await splitPdfEach(req.inputs[0], indices);
         outputNames = indices.map((idx) => `${baseName.replace(/\.pdf$/i, '')}-${PAGE}-${idx + 1}.pdf`);
       }
@@ -94,11 +94,11 @@ self.onmessage = async (e: MessageEvent) => {
       outputNames = [result.filename];
     } else if (req.operation === 'delete-pages') {
       const indices = (req.options?.indices as number[]) || [];
-      if (!indices.length) throw new Error(tr('Tidak ada halaman yang dipilih untuk dihapus.', 'No pages selected to delete.'));
+      if (!indices.length) throw new Error(tr('Pilih halaman yang ingin dihapus.', 'Select the pages you want to delete.'));
       outputs = [await deletePages(req.inputs[0], indices)];
     } else if (req.operation === 'reorder-pages') {
       const order = (req.options?.order as number[]) || [];
-      if (!order.length) throw new Error(tr('Urutan halaman tidak ditentukan.', 'No page order given.'));
+      if (!order.length) throw new Error(tr('Atur urutan halaman terlebih dahulu.', 'Choose the page order first.'));
       outputs = [await reorderPages(req.inputs[0], order)];
     } else if (req.operation === 'page-numbers') {
       outputs = [await addPageNumbers(req.inputs[0], req.options as never)];
@@ -117,7 +117,7 @@ self.onmessage = async (e: MessageEvent) => {
       outputs = [await unlockPdf(req.inputs[0], password)];
     } else if (req.operation === 'protect') {
       const password = typeof req.options?.password === 'string' ? req.options.password : '';
-      if (!password) throw new Error(tr('Password tidak boleh kosong.', 'Password must not be empty.'));
+      if (!password) throw new Error(tr('Masukkan kata sandi untuk PDF ini.', 'Enter a password for this PDF.'));
       const ownerPassword = typeof req.options?.ownerPassword === 'string' && req.options.ownerPassword ? req.options.ownerPassword : undefined;
       const baseName = String(req.options?.filename || 'document').replace(/\.pdf$/i, '');
       outputs = [await protectPdf(req.inputs[0], { password, ownerPassword })];
@@ -133,35 +133,35 @@ self.onmessage = async (e: MessageEvent) => {
     } else if (req.operation === 'redact') {
       // inputs: [pdf, jpg halaman pages[0], jpg halaman pages[1], …]
       const pages = (req.options?.pages as number[]) || [];
-      if (!pages.length || pages.length !== req.inputs.length - 1) throw new Error(tr('Tidak ada halaman yang disensor.', 'No pages to redact.'));
+      if (!pages.length || pages.length !== req.inputs.length - 1) throw new Error(tr('Tandai bagian yang ingin disensor.', 'Mark the areas you want to redact.'));
       const baseName = String(req.options?.filename || 'document').replace(/\.pdf$/i, '');
       outputs = [await redactPdf(req.inputs[0], new Map(pages.map((p, i) => [p, req.inputs[i + 1]])), Number(req.options?.scale) || 2)];
       outputNames = [`${baseName}-${tr('disensor', 'redacted')}.pdf`];
     } else if (req.operation === 'n-up') {
       const layout = String(req.options?.layout || '2') as NupLayout;
-      if (!['2', '4', 'booklet'].includes(layout)) throw new Error(tr('Tata letak tidak dikenal.', 'Unknown layout.'));
+      if (!['2', '4', 'booklet'].includes(layout)) throw new Error(tr('Pilih tata letak yang tersedia.', 'Choose one of the available layouts.'));
       const baseName = String(req.options?.filename || 'document').replace(/\.pdf$/i, '');
       outputs = [await nUpPdf(req.inputs[0], layout)];
       outputNames = [`${baseName}-${layout === 'booklet' ? tr('buklet', 'booklet') : `${layout}-${tr('per-lembar', 'per-sheet')}`}.pdf`];
     } else if (req.operation === 'edit-text') {
       const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
       const edits = (Array.isArray(req.options?.edits) ? req.options.edits : []) as TextEdit[];
-      if (!edits.length) throw new Error(tr('Tidak ada perubahan teks.', 'No text changes.'));
+      if (!edits.length) throw new Error(tr('Belum ada teks yang diubah.', 'You haven\'t changed any text yet.'));
       if (!edits.every((e) => typeof e?.text === 'string' && [e.page, e.x, e.y, e.size, e.rotation].every(isNum) && (e.rect === undefined || (Array.isArray(e.rect) && e.rect.length === 4 && e.rect.every(isNum))))) {
-        throw new Error(tr('Data perubahan teks tidak valid.', 'Invalid text change data.'));
+        throw new Error(tr('Perubahan teks tidak bisa diterapkan. Periksa kembali isianmu.', 'We couldn\'t apply the text changes. Check your edits and try again.'));
       }
       const baseName = String(req.options?.filename || 'document').replace(/\.pdf$/i, '');
       outputs = [await editText(req.inputs[0], edits)];
       outputNames = [`${baseName}-${tr('diedit', 'edited')}.pdf`];
     } else {
-      throw new Error(tr(`Operasi '${req.operation}' tidak didukung oleh worker.`, `Operation '${req.operation}' is not supported by the worker.`));
+      throw new Error(tr(`PrivaPDF belum mendukung operasi “${req.operation}”.`, `PrivaPDF doesn't support the “${req.operation}” operation.`));
     }
 
     send({ jobId: req.jobId, type: 'progress', phase: 'process', progress: .8, status: tr('Memproses dokumen…', 'Processing document…') });
-    send({ jobId: req.jobId, type: 'progress', phase: 'sanitize', progress: .9, status: tr('Pemeriksaan akhir…', 'Final check…') });
-    send({ jobId: req.jobId, type: 'progress', phase: 'finalize', progress: 1, status: tr('Menyelesaikan…', 'Finishing…') });
+    send({ jobId: req.jobId, type: 'progress', phase: 'sanitize', progress: .9, status: tr('Memeriksa hasil…', 'Checking the result…') });
+    send({ jobId: req.jobId, type: 'progress', phase: 'finalize', progress: 1, status: tr('Menyiapkan unduhan…', 'Preparing your download…') });
     send({ jobId: req.jobId, type: 'result', outputs, outputNames }, outputs);
   } catch (err) {
-    send(errorEvent(req.jobId, err instanceof Error ? err.message : tr('Pemrosesan gagal.', 'Processing failed.')));
+    send(errorEvent(req.jobId, err instanceof Error ? err.message : tr('File tidak bisa diproses.', 'We couldn\'t process this file.')));
   }
 };

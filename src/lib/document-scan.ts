@@ -19,8 +19,8 @@ function limitDimensions(width: number, height: number, maxEdge: number) {
 }
 
 const resolutionError = (width: number, height: number) => new Error(tr(
-  `Browser atau perangkat tidak dapat memproses gambar ${width} × ${height} piksel pada resolusi penuh.`,
-  `This browser or device could not process the ${width} × ${height} pixel image at full resolution.`,
+  `Browser atau perangkat ini tidak bisa memproses foto ${width} × ${height} piksel pada resolusi asli.`,
+  `This browser or device can't process the ${width} × ${height} pixel photo at full resolution.`,
 ));
 
 function makeCanvas(width: number, height: number) {
@@ -75,7 +75,7 @@ async function makeThumbnail(source: CanvasImageSource, width: number, height: n
   }
 }
 
-async function decodeScanPhoto(photo: Blob, message = tr('Foto tidak bisa dibaca oleh browser ini.', 'This browser could not read the photo.')) {
+async function decodeScanPhoto(photo: Blob, message = tr('Browser ini tidak bisa membuka foto tersebut.', 'Your browser couldn\'t open this photo.')) {
   try {
     const source = await createImageBitmap(photo);
     return { source, width: source.width, height: source.height, close: () => source.close() };
@@ -123,7 +123,7 @@ export async function detectScanPhotoCorners(photo: Blob): Promise<DocumentQuad 
 }
 
 function correctPerspective(source: ReturnType<typeof makeCanvas>, quad: DocumentQuad) {
-  if (!isDocumentQuad(quad)) throw new Error(tr('Keempat sudut harus membentuk bidang yang valid.', 'The four corners must form a valid page outline.'));
+  if (!isDocumentQuad(quad)) throw new Error(tr('Geser penanda ke empat sudut halaman. Pastikan garis tepinya tidak bersilangan.', 'Move the markers to the four corners of the page. Make sure the edges don\'t cross.'));
   const { width, height } = source.canvas;
   const distance = (a: number, b: number) => Math.hypot((quad[a].x - quad[b].x) * width, (quad[a].y - quad[b].y) * height);
   const outputWidth = Math.max(1, Math.round(Math.max(distance(0, 1), distance(3, 2))));
@@ -182,8 +182,8 @@ export async function renderScanAppearance({ photo, quad, filter }: ScanImage): 
 }
 
 export async function importScanPhoto(file: File): Promise<ScanPhoto> {
-  if (!file.size) throw new Error(tr('Kamera tidak mengembalikan foto yang bisa dibaca.', 'The file did not contain a readable photo.'));
-  if (file.size > MAX_FILE_SIZE) throw new Error(tr('Ukuran foto melebihi 50 MB.', 'The photo exceeds 50 MB.'));
+  if (!file.size) throw new Error(tr('Foto dari kamera tidak bisa dibaca. Coba ambil foto lagi.', 'We couldn\'t read the camera photo. Try taking another one.'));
+  if (file.size > MAX_FILE_SIZE) throw new Error(tr('Ukuran foto melebihi 50 MB. Pilih foto yang lebih kecil.', 'This photo is over 50 MB. Choose a smaller photo.'));
   const bytes = new Uint8Array(await file.slice(0, 40).arrayBuffer());
   const starts = (...prefix: number[]) => prefix.every((byte, i) => bytes[i] === byte);
   const tag = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
@@ -192,7 +192,7 @@ export async function importScanPhoto(file: File): Promise<ScanPhoto> {
     : tag(0) === 'RIFF' && tag(8) === 'WEBP' ? 'image/webp'
     : tag(4) === 'ftyp' && ['heic', 'heix', 'mif1', 'msf1', 'hevc', 'hevx'].includes(tag(8)) ? 'image/heic' : '';
   if (!mime) throw new Error(tr('Pilih foto JPG, PNG, WebP, atau HEIC.', 'Choose a JPG, PNG, WebP, or HEIC photo.'));
-  const invalid = tr(`Foto ${file.name} tidak bisa dibaca. Gunakan JPEG jika browser tidak mendukung format kamera.`, `Could not read ${file.name}. Use JPEG if the browser does not support the camera format.`);
+  const invalid = tr(`Foto ${file.name} tidak bisa dibuka. Coba gunakan JPEG jika browser tidak mendukung format foto dari kamera.`, `We couldn't open ${file.name}. Try JPEG if your browser doesn't support your camera's format.`);
   const jpeg = mime === 'image/jpeg' ? await prepareScanJpeg(file).catch(() => { throw new Error(invalid); }) : undefined;
   const photo = jpeg?.photo ?? file.slice(0, file.size, mime);
   const { source, width, height, close } = await decodeScanPhoto(photo, invalid);

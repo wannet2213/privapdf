@@ -59,7 +59,7 @@ export async function convertImage(
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error(tr('Canvas 2D tidak tersedia di browser ini.', 'Canvas 2D is not available in this browser.'));
+    if (!ctx) throw new Error(tr('Browser ini tidak mendukung pengolahan gambar 2D.', 'Your browser doesn\'t support the 2D canvas needed to process images.'));
     // JPEG tidak punya transparansi — isi putih agar area alpha tidak jadi hitam.
     if (opts.format === 'image/jpeg') {
       ctx.fillStyle = '#ffffff';
@@ -69,7 +69,7 @@ export async function convertImage(
     overlay?.(ctx, width, height);
     const blob = await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new Error(tr('Gagal mengenkode gambar.', 'Failed to encode the image.')))),
+        (b) => (b ? resolve(b) : reject(new Error(tr('Gambar tidak bisa disimpan dalam format yang dipilih.', 'We couldn\'t save the image in the selected format.')))),
         opts.format,
         opts.format === 'image/png' ? undefined : opts.quality,
       );

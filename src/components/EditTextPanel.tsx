@@ -219,10 +219,10 @@ export function EditTextPanel({ bytes, onProcess, busy }: EditTextPanelProps) {
 
   return (
     <div className="split-panel">
-      <div className={full ? 'edit-fullview' : 'edit-inline'} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? tr('Edit teks — layar penuh', 'Edit text — full screen') : undefined}>
+      <div className={full ? 'edit-fullview' : 'edit-inline'} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? tr('Edit teks dalam layar penuh', 'Edit text in full screen') : undefined}>
         <div className="crop-presets edit-toolbar">
           <button type="button" className={`ghost-btn ${adding ? 'is-active' : ''}`} aria-pressed={adding} onClick={() => setAdding((a) => !a)} disabled={loading}>
-            {adding ? tr('Klik halaman untuk menaruh teks', 'Click the page to place text') : tr('＋ Tambah teks', '＋ Add text')}
+            {adding ? tr('Pilih tempat untuk teks baru di halaman', 'Choose where to place the text on the page') : tr('＋ Tambah teks', '＋ Add text')}
           </button>
           <button type="button" className="ghost-btn" onClick={() => setDrafts((prev) => prev.slice(0, -1))} disabled={!drafts.length}>{tr('Urungkan', 'Undo')}</button>
           {pageCount > 1 && (
@@ -234,7 +234,7 @@ export function EditTextPanel({ bytes, onProcess, busy }: EditTextPanelProps) {
           )}
           {full && (
             <button type="button" className="primary edit-save" onClick={submit} disabled={busy || loading || !drafts.length || !!editor}>
-              {drafts.length ? tr(`Simpan ${drafts.length} perubahan`, `Save ${drafts.length} change(s)`) : tr('Simpan', 'Save')}
+              {drafts.length ? tr(`Simpan ${drafts.length} perubahan`, `Save ${drafts.length} ${drafts.length === 1 ? 'change' : 'changes'}`) : tr('Simpan', 'Save')}
             </button>
           )}
           <button type="button" className="ghost-btn" onClick={() => setFull((f) => !f)} aria-pressed={full} disabled={loading}>
@@ -270,7 +270,7 @@ export function EditTextPanel({ bytes, onProcess, busy }: EditTextPanelProps) {
                     rows={Math.max(1, editor.draft.text.split('\n').length)}
                     defaultValue={editor.draft.text}
                     autoFocus
-                    aria-label={tr('Teks baris', 'Line text')}
+                    aria-label={tr('Isi baris', 'Text')}
                     onFocus={(e) => e.currentTarget.select()}
                     onBlur={(e) => commit(e.currentTarget.value)}
                     onKeyDown={(e) => {
@@ -286,14 +286,14 @@ export function EditTextPanel({ bytes, onProcess, busy }: EditTextPanelProps) {
         </div>
 
         <p className="annotate-caption">
-          {!loading && !lines.length ? tr('Halaman ini tidak berisi teks yang bisa diedit (hasil scan? jalankan OCR dulu)', 'This page has no editable text (a scan? run OCR first)') : tr(`${lines.length} baris teks`, `${lines.length} text line(s)`)}
-          {drafts.length > 0 && tr(` · ${drafts.length} perubahan`, ` · ${drafts.length} change(s)`)}
+          {!loading && !lines.length ? tr('Tidak ada teks yang bisa diedit di halaman ini. Kamu masih bisa menambahkan teks baru.', 'This page has no editable text. You can still add new text.') : tr(`${lines.length} baris teks`, `${lines.length} ${lines.length === 1 ? 'line' : 'lines'} of text`)}
+          {drafts.length > 0 && tr(` · ${drafts.length} perubahan`, ` · ${drafts.length} ${drafts.length === 1 ? 'change' : 'changes'}`)}
         </p>
       </div>
 
-      <p className="split-hint">{tr('Klik baris untuk mengubahnya (Enter simpan, Shift+Enter baris baru, Esc batal). Teks asli dihapus dari isi PDF, bukan sekadar ditutup, lalu teks baru ditulis dengan font, ukuran, warna, dan ketebalan aslinya bila memungkinkan. Setelah disimpan, hasilnya diperiksa ulang.', 'Click a line to change it (Enter saves, Shift+Enter adds a line, Esc cancels). The original text is removed from the PDF content, not just covered up, then the new text is written with the original font, size, color, and weight where possible. After saving, the result is checked again.')}</p>
+      <p className="split-hint">{tr('Pilih baris yang ingin kamu ubah. Tekan Enter untuk menyimpan, Shift+Enter untuk membuat baris baru, atau Esc untuk membatalkan. PrivaPDF menghapus teks lama dan sebisa mungkin mempertahankan jenis, ukuran, warna, dan ketebalan huruf. Setelah disimpan, hasilnya diperiksa lagi.', 'Select a line to edit. Press Enter to save, Shift+Enter for a new line, or Esc to cancel. PrivaPDF removes the original text and tries to match its font, size, color, and weight. It checks the PDF again after saving.')}</p>
       <button className="primary" onClick={submit} disabled={busy || loading || !drafts.length || !!editor}>
-        {busy ? tr('Memproses…', 'Processing…') : drafts.length ? tr(`Simpan ${drafts.length} perubahan`, `Save ${drafts.length} change(s)`) : tr('Simpan perubahan', 'Save changes')}
+        {busy ? tr('Memproses…', 'Processing…') : drafts.length ? tr(`Simpan ${drafts.length} perubahan`, `Save ${drafts.length} ${drafts.length === 1 ? 'change' : 'changes'}`) : tr('Simpan perubahan', 'Save changes')}
       </button>
     </div>
   );

@@ -43,7 +43,7 @@ export async function verifyTextEdits(before: ArrayBuffer, after: ArrayBuffer, e
       const kept = old.get(p)!.filter((it) => inRect(it, e.rect!) && norm(it.text) && norm(it.text) !== norm(e.text))
         .some((o) => now.get(p)!.some((n) => n.text === o.text && Math.abs(n.x - o.x) <= 0.5 && Math.abs(n.y - o.y) <= 0.5));
       if (kept || (inside && !norm(e.text).includes(inside))) {
-        problems.push(tr(`Halaman ${p + 1}: teks lama masih terbaca di baris yang diedit — untuk data sensitif pakai Sensor PDF.`, `Page ${p + 1}: the old text is still readable in the edited line — for sensitive data use Redact PDF.`));
+        problems.push(tr(`Teks lama masih terbaca di halaman ${p + 1}. Gunakan Sensor PDF untuk menyembunyikan data pribadi.`, `The original text is still readable on page ${p + 1}. Use Redact PDF for sensitive information.`));
         break;
       }
     }
@@ -54,7 +54,7 @@ export async function verifyTextEdits(before: ArrayBuffer, after: ArrayBuffer, e
       .filter((it) => !newText.some((t) => norm(it.text) && t.includes(norm(it.text))))
       .map((it) => it.text).join(''));
     if (outside(old.get(p)!) !== outside(now.get(p)!)) {
-      problems.push(tr(`Halaman ${p + 1}: teks lain di sekitar baris yang diedit ikut berubah — periksa hasilnya.`, `Page ${p + 1}: other text around the edited line changed too — check the result.`));
+      problems.push(tr(`Periksa halaman ${p + 1}. Teks di sekitar baris yang kamu edit juga berubah.`, `Check page ${p + 1}. Text around the edited line also changed.`));
     }
   }
   return problems;

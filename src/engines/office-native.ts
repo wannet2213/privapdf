@@ -11,14 +11,14 @@ let progressHandler: Progress | undefined;
 
 const PHASE_LABEL: Record<string, string> = {
   'download-wasm': tr('Mengunduh mesin konversi (WASM)', 'Downloading the conversion engine (WASM)'),
-  'download-data': tr('Mengunduh data sistem berkas', 'Downloading file system data'),
-  compile: tr('Mengompilasi mesin WASM', 'Compiling the WASM engine'),
-  filesystem: tr('Menyiapkan sistem berkas virtual', 'Preparing the virtual file system'),
+  'download-data': tr('Mengunduh file pendukung LibreOffice', 'Downloading LibreOffice support files'),
+  compile: tr('Menyiapkan kode WASM', 'Compiling WebAssembly'),
+  filesystem: tr('Menyiapkan ruang kerja sementara', 'Preparing the temporary workspace'),
   'lok-init': tr('Menyiapkan LibreOffice', 'Preparing LibreOffice'),
-  loading: tr('Memuat mesin WASM', 'Loading the WASM engine'),
-  initializing: tr('Inisialisasi', 'Initializing'),
+  loading: tr('Memuat LibreOffice', 'Loading LibreOffice'),
+  initializing: tr('Menyiapkan konversi', 'Preparing the conversion'),
   converting: tr('Mengonversi dokumen', 'Converting the document'),
-  complete: tr('Menyelesaikan', 'Finishing'),
+  complete: tr('Menyiapkan PDF', 'Finishing the PDF'),
 };
 
 /** Fase pustaka → kalimat aktivitas yang ditampilkan pengguna. */
@@ -70,7 +70,7 @@ export async function officeToPdf(input: ArrayBuffer, filename: string, onProgre
   // dan inisialisasi menggantung tanpa pesan (pernah tampak "macet di 55%").
   // Konteks tanpa isolasi: webview/pratinjau tersemat, atau situs tanpa COOP/COEP.
   if (typeof crossOriginIsolated !== 'boolean' || !crossOriginIsolated || typeof SharedArrayBuffer === 'undefined') {
-    throw new Error(tr('Browser ini tidak mengizinkan SharedArrayBuffer (crossOriginIsolated=false) — dibutuhkan LibreOffice WASM. Buka lewat browser biasa via HTTPS atau localhost, bukan webview/pratinjau tersemat.', 'This browser does not allow SharedArrayBuffer (crossOriginIsolated=false), which LibreOffice WASM needs. Open it in a regular browser over HTTPS or localhost, not an embedded webview/preview.'));
+    throw new Error(tr('LibreOffice memerlukan SharedArrayBuffer, tetapi browser memblokirnya (crossOriginIsolated=false). Buka PrivaPDF langsung di browser melalui HTTPS atau localhost. Hindari pratinjau di dalam aplikasi lain.', 'LibreOffice needs SharedArrayBuffer, which your browser has blocked (crossOriginIsolated=false). Open PrivaPDF directly in a browser over HTTPS or localhost. Embedded previews don\'t support this feature.'));
   }
   const converter = await getConverter(onProgress);
   const result = await converter.convert(input, { outputFormat: 'pdf' }, filename);
@@ -85,4 +85,4 @@ export async function destroyOfficeConverter() {
   }
 }
 
-export function officeCapability() { const isolated = typeof crossOriginIsolated === 'boolean' && crossOriginIsolated; const wasm = typeof WebAssembly !== 'undefined'; const worker = typeof Worker !== 'undefined'; return { available: isolated && wasm && worker, reason: isolated && wasm && worker ? tr('Runtime Office WASM siap dimuat.', 'Office WASM runtime is ready to load.') : tr('Memerlukan COOP/COEP, WebAssembly, dan Worker.', 'Requires COOP/COEP, WebAssembly, and Worker.') }; }
+export function officeCapability() { const isolated = typeof crossOriginIsolated === 'boolean' && crossOriginIsolated; const wasm = typeof WebAssembly !== 'undefined'; const worker = typeof Worker !== 'undefined'; return { available: isolated && wasm && worker, reason: isolated && wasm && worker ? tr('LibreOffice WASM siap dimuat.', 'LibreOffice WASM is ready to load.') : tr('Fitur ini memerlukan COOP/COEP, WebAssembly, dan Web Worker.', 'This feature requires COOP/COEP, WebAssembly, and Web Workers.') }; }

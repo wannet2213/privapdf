@@ -66,10 +66,10 @@ export function parseGroups(input: string): number[][] {
  * Mengembalikan error jika ada rentang yang keluar batas.
  */
 export function validateRanges(ranges: Range[], pageCount: number): string | undefined {
-  if (!ranges.length) return tr('Tidak ada rentang yang dimasukkan.', 'No ranges entered.');
+  if (!ranges.length) return tr('Masukkan rentang halaman, misalnya 1-5.', 'Enter a page range, such as 1-5.');
   for (const [start, end] of ranges) {
     if (start < 0 || end >= pageCount) {
-      return tr(`Rentang ${start + 1}-${end + 1} berada di luar jumlah halaman (${pageCount}).`, `Range ${start + 1}-${end + 1} is outside the page count (${pageCount}).`);
+      return tr(`Rentang ${start + 1}-${end + 1} tidak tersedia. Pilih halaman 1 sampai ${pageCount}.`, `The range ${start + 1}-${end + 1} is out of bounds. Choose pages from 1 to ${pageCount}.`);
     }
   }
   return undefined;
@@ -80,11 +80,11 @@ export function validateRanges(ranges: Range[], pageCount: number): string | und
  */
 export function validateGroups(groups: number[][], pageCount: number): string | undefined {
   const nonEmpty = groups.filter((g) => g.length);
-  if (!nonEmpty.length) return tr('Tidak ada kelompok halaman yang dimasukkan.', 'No page groups entered.');
+  if (!nonEmpty.length) return tr('Masukkan setidaknya satu kelompok halaman.', 'Enter at least one group of pages.');
   for (const group of nonEmpty) {
     for (const idx of group) {
       if (idx < 0 || idx >= pageCount) {
-        return tr(`Halaman ${idx + 1} berada di luar jumlah halaman (${pageCount}).`, `Page ${idx + 1} is outside the page count (${pageCount}).`);
+        return tr(`Halaman ${idx + 1} tidak tersedia. Pilih halaman 1 sampai ${pageCount}.`, `Page ${idx + 1} is out of range. Choose a page from 1 to ${pageCount}.`);
       }
     }
   }

@@ -47,7 +47,7 @@ export function ViewMenu({ view }: { view: View }) {
       setPreference(next);
       setMessage(tr('Tersimpan di browser ini.', 'Saved in this browser.'));
     } catch {
-      setMessage(tr('Browser tidak dapat menyimpan pilihan ini.', 'Your browser could not save this choice.'));
+      setMessage(tr('Browser tidak bisa menyimpan pilihanmu.', 'Your browser couldn\'t save this preference.'));
     }
   }
 
@@ -57,7 +57,7 @@ export function ViewMenu({ view }: { view: View }) {
       event.currentTarget.querySelector('summary')?.focus();
     }
   }}>
-    <summary aria-label={tr('Opsi tampilan dan bahasa', 'View and language options')}>
+    <summary aria-label={tr('Tampilan dan bahasa', 'View and language')}>
       <AppIcon name="more" />
     </summary>
     <div className="view-options" onClick={(event) => {
@@ -65,18 +65,18 @@ export function ViewMenu({ view }: { view: View }) {
     }}>
       <a href={switchUrl} className="view-switch">
         <AppIcon name={app ? 'web' : 'grid'} />
-        {app ? tr('Versi web', 'Web version') : tr('Versi aplikasi', 'App version')}
+        {app ? tr('Beralih ke web klasik', 'Switch to classic web') : tr('Beralih ke tampilan aplikasi', 'Switch to app view')}
         <AppIcon name="arrow" />
       </a>
       <fieldset>
-        <legend>{tr('Tampilan default', 'Default view')}</legend>
+        <legend>{tr('Tampilan bawaan', 'Default view')}</legend>
         <div className="view-choice">
           <label><input type="radio" name="default-view" checked={preference === 'app'}
             onChange={() => save('app')} />{tr('Aplikasi', 'App')}</label>
           <label><input type="radio" name="default-view" checked={preference === 'web'}
             onChange={() => save('web')} />{tr('Web klasik', 'Classic web')}</label>
         </div>
-        <small role="status">{message || tr('Saat membuka PrivaPDF di browser ini.', 'When you open PrivaPDF in this browser.')}</small>
+        <small role="status">{message || tr('Pilihan ini berlaku saat kamu membuka PrivaPDF di browser ini.', 'PrivaPDF will open in this view in this browser.')}</small>
       </fieldset>
       <a href={languageUrl} hrefLang={otherLanguage} lang={otherLanguage}>
         <AppIcon name="globe" />{otherLanguage === 'en' ? 'English' : 'Bahasa Indonesia'}

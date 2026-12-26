@@ -17,8 +17,8 @@ type ScanPage = ScanDraftPage & {
 type PageAppearance = Pick<ScanPage, 'quad' | 'filter'>;
 const filters: { value: ScanImage['filter']; label: string; description?: string }[] = [
   { value: 'color', label: tr('Warna', 'Color') },
-  { value: 'clean', label: tr('Dokumen Bersih', 'Clean Document'), description: tr('Meratakan pencahayaan kertas sambil mempertahankan warna.', 'Evens out the paper lighting while keeping colors.') },
-  { value: 'adaptive', label: tr('Hitam-putih adaptif', 'Adaptive Black and White'), description: tr('Untuk halaman teks. Gunakan Dokumen Bersih jika warna atau arsiran perlu dipertahankan.', 'For text pages. Use Clean Document to keep colors or shading.') },
+  { value: 'clean', label: tr('Dokumen Bersih', 'Clean Document'), description: tr('Meratakan pencahayaan tanpa menghilangkan warna dokumen.', 'Evens out the lighting and keeps the original colors.') },
+  { value: 'adaptive', label: tr('Hitam-putih adaptif', 'Adaptive Black and White'), description: tr('Cocok untuk halaman berisi teks. Pilih Dokumen Bersih untuk mempertahankan warna atau arsiran.', 'Best for text. Choose Clean Document to preserve colors and shading.') },
   { value: 'gray', label: tr('Abu-abu', 'Grayscale') },
   { value: 'contrast', label: tr('Kontras tinggi', 'High contrast') },
 ];
@@ -71,7 +71,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     } catch (cause) {
       if (mounted.current) {
         setStatus('');
-        setError(cause instanceof Error ? cause.message : tr('Pemrosesan gagal.', 'Processing failed.'));
+        setError(cause instanceof Error ? cause.message : tr('Foto tidak bisa diproses.', 'We couldn\'t process this photo.'));
       }
     } finally {
       processing.current = false;
@@ -131,7 +131,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
             if (mounted.current) setStorageError(true);
           }
         }
-        errors.push(cause instanceof Error ? cause.message : tr('Foto tidak bisa dibaca.', 'The photo could not be read.'));
+        errors.push(cause instanceof Error ? cause.message : tr('Foto ini tidak bisa dibuka.', 'We couldn\'t open this photo.'));
         continue;
       }
       if (!mounted.current) return;
@@ -164,7 +164,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     if (errors.length) setError(errors.join(' '));
     if (!recovering) setStatus(added
       ? tr(`${added} halaman ditambahkan.`, `${added} ${added === 1 ? 'page' : 'pages'} added.`)
-        + (originalKept ? tr(' Foto asli disimpan saat koreksi otomatis gagal.', ' Photos were retained when automatic correction failed.') : '')
+        + (originalKept ? tr(' Koreksi otomatis gagal untuk sebagian foto. Foto aslinya tetap ada di daftar.', ' Some photos couldn\'t be corrected automatically. The originals are still in the list.') : '')
       : '');
     return added;
   };
@@ -189,7 +189,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     return true;
   };
 
-  const changeFilter = (filter: ScanPage['filter']) => run(tr('Membuat pratinjau filter…', 'Rendering filter preview…'), async () => {
+  const changeFilter = (filter: ScanPage['filter']) => run(tr('Menyiapkan pratinjau filter…', 'Preparing filter preview…'), async () => {
     if (await updateAppearance({ filter })) {
       setStatus(tr(`Filter diterapkan pada halaman ${pageIndex + 1}.`, `Filter applied to page ${pageIndex + 1}.`));
     }
@@ -204,23 +204,23 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     const corners = await detectScanPhotoCorners(current.photo) ?? current.detectedQuad;
     if (!mounted.current) return;
     if (!corners) {
-      setStatus(tr('Tepi belum terdeteksi. Kamu bisa menyesuaikan penanda secara manual.', 'Edges were not detected. You can adjust the handles manually.'));
+      setStatus(tr('Tepi dokumen belum terdeteksi. Seret penanda ke tiap sudut.', 'We couldn\'t find the edges. Drag each marker to a corner.'));
       return;
     }
     if (!await commitPage({ ...current, detectedQuad: corners })) return;
     setDraft(corners);
-    setStatus(tr('Sudut terdeteksi. Periksa penanda, lalu pilih Terapkan sudut.', 'Corners detected. Review the handles, then choose Apply corners.'));
+    setStatus(tr('Periksa letak penanda, lalu pilih Terapkan sudut.', 'Check the markers, then select Apply corners.'));
   });
 
   const applyCorners = () => run(tr('Mengoreksi perspektif…', 'Correcting perspective…'), async () => {
     if (!draft || !current) return;
     if (!await updateAppearance({ quad: draft })) return;
     setDraft(null);
-    setStatus(tr('Perspektif dikoreksi.', 'Perspective corrected.'));
+    setStatus(tr('Perspektif sudah diperbaiki.', 'Perspective corrected.'));
   });
 
   const useOriginal = () => run(tr('Menyiapkan pratinjau…', 'Preparing preview…'), async () => {
-    if (await updateAppearance({ quad: null })) setStatus(tr('Perspektif asli digunakan untuk halaman ini.', 'Using the original perspective for this page.'));
+    if (await updateAppearance({ quad: null })) setStatus(tr('Halaman ini kembali ke sudut pandang foto asli.', 'This page now uses the original perspective.'));
   });
 
   const movePage = (target: number) => run('', async () => {
@@ -238,7 +238,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     try {
       await draftStore.current?.remove(current.position);
     } catch {
-      throw new Error(tr('Halaman gagal dihapus dari draf. Coba lagi.', 'Could not remove the page from the draft. Try again.'));
+      throw new Error(tr('Halaman belum terhapus dari draf. Coba lagi.', 'We couldn\'t remove this page from the draft. Try again.'));
     }
     if (!mounted.current) return;
     releaseUrl(selected);
@@ -329,7 +329,7 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
         setSelected(restored.at(-1)?.url ?? '');
         const pending = entries.filter((entry) => 'file' in entry);
         const resumed = pending.length ? await importPhotos(pending, true) : 0;
-        if (active && !discarded && (restored.length || resumed)) setStatus(tr('Draf scan dipulihkan.', 'Scan draft restored.'));
+        if (active && !discarded && (restored.length || resumed)) setStatus(tr('Draf terakhir sudah dipulihkan.', 'Your last scan has been restored.'));
       } catch {
         if (active && !discarded) setStorageError(true);
       } finally {
@@ -388,9 +388,9 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
     </div>
 
     {error && <p className="scan-error" role="alert">{error}</p>}
-    {storageError && <p className="scan-error" role="alert">{tr('Browser tidak dapat menyimpan perubahan draf. Unduh PDF sebelum memuat ulang halaman.', 'The browser could not save draft changes. Download the PDF before reloading.')}</p>}
-    {start ? <p className="app-scan-note">{restoring ? tr('Membuka draf scan…', 'Opening scan draft…')
-      : tr('Draf dihapus saat kamu meninggalkan pemindai.', 'The draft is cleared when you leave the scanner.')}</p>
+    {storageError && <p className="scan-error" role="alert">{tr('Browser tidak bisa menyimpan perubahan terakhir. Unduh PDF sebelum memuat ulang halaman.', 'Your browser couldn\'t save the latest changes. Download the PDF before reloading this page.')}</p>}
+    {start ? <p className="app-scan-note">{restoring ? tr('Membuka draf terakhir…', 'Opening your last scan…')
+      : tr('Unduh PDF sebelum keluar. Draf akan dihapus saat kamu meninggalkan pemindai.', 'Download your PDF before leaving the scanner. Leaving clears your draft.')}</p>
       : <div className="scan-body">
       <div className="scan-stage">
         {current && draft ? <ScanCornerEditor src={current.url} width={current.width} height={current.height}
@@ -400,9 +400,9 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
               style={{ transform: `rotate(${current.rotation}deg)` }} />
           </div> : <div className="scan-empty">
             <ToolIcon id="scan-document" />
-            <p>{restoring ? tr('Membuka draf scan…', 'Opening scan draft…')
-              : busy ? tr('Sedang menyiapkan foto…', 'Preparing your photo…')
-              : tr('Pratinjau akan muncul setelah foto ditambahkan.', 'Your preview will appear after you add a photo.')}</p>
+            <p>{restoring ? tr('Membuka draf terakhir…', 'Opening your last scan…')
+              : busy ? tr('Menyiapkan foto…', 'Preparing your photo…')
+              : tr('Tambahkan foto untuk melihat pratinjau.', 'Add a photo to see a preview.')}</p>
           </div>}
       </div>
 
@@ -421,17 +421,17 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
             </button>
           </li>)}</ol>
           {current && !draft && <p className="scan-source-resolution">
-            {tr('Foto sumber', 'Source photo')} · {current.width} × {current.height} px
+            {tr('Foto asli', 'Original photo')} · {current.width} × {current.height} px
             {(current.edited || current.rotation !== 0) && <><br />
               {tr('Hasil', 'Result')} · {current.rotation % 180 ? currentRaster.height : currentRaster.width} × {current.rotation % 180 ? currentRaster.width : currentRaster.height} px
             </>}
           </p>}
           {current && (draft ? <div className="scan-perspective">
             <h3>{tr('Atur sudut dokumen', 'Adjust document corners')}</h3>
-            <p id={cornerHelpId}>{tr('Seret keempat penanda ke sudut dokumen. Kamu juga bisa memilih penanda dan menyesuaikannya dengan tombol panah.', 'Drag the four handles to the document corners. You can also focus a handle and move it with the arrow keys.')}</p>
+            <p id={cornerHelpId}>{tr('Seret setiap penanda ke sudut dokumen. Kalau memakai keyboard, pilih penandanya lalu gunakan tombol panah.', 'Drag each marker to a corner of the document. You can also select a marker and move it with the arrow keys.')}</p>
             <div className="scan-edits">
               <button type="button" className="ghost-btn" disabled={busy} onClick={() => void detectCorners()}>{tr('Atur sudut otomatis', 'Detect corners automatically')}</button>
-              <button type="button" className="ghost-btn" disabled={busy} onClick={() => editCorners(initialDocumentQuad)}>{tr('Reset sudut', 'Reset corners')}</button>
+              <button type="button" className="ghost-btn" disabled={busy} onClick={() => editCorners(initialDocumentQuad)}>{tr('Atur ulang sudut', 'Reset corners')}</button>
               <button type="button" className="ghost-btn is-active" disabled={busy} onClick={() => void applyCorners()}>{tr('Terapkan sudut', 'Apply corners')}</button>
               <button type="button" className="ghost-btn" disabled={busy} onClick={() => editCorners(null)}>{tr('Batal', 'Cancel')}</button>
             </div>
@@ -439,9 +439,9 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
           </div> : <div className="scan-edit">
             <div className="scan-perspective">
               <h3>{tr('Perspektif', 'Perspective')}</h3>
-              <p>{current.quad ? tr('Koreksi perspektif diterapkan.', 'Perspective correction applied.')
-                : current.detectedQuad ? tr('Sudut terdeteksi. Gunakan Atur sudut untuk menerapkan koreksi.', 'Corners detected. Use Adjust corners to apply the correction.')
-                : tr('Tepi belum terdeteksi. Kamu bisa atur sudut secara manual.', 'Edges were not detected. You can adjust the corners manually.')}</p>
+              <p>{current.quad ? tr('Perspektif halaman ini sudah diperbaiki.', 'Perspective corrected for this page.')
+                : current.detectedQuad ? tr('Sudut sudah terdeteksi. Pilih Atur sudut untuk memeriksa dan menerapkannya.', 'Corners detected. Select Adjust corners to review and apply them.')
+                : tr('Tepi dokumen belum terdeteksi. Kamu bisa mengatur sudutnya sendiri.', 'We couldn\'t find the edges. You can set the corners yourself.')}</p>
               <div className="scan-edits">
                 <button type="button" className="ghost-btn" disabled={busy}
                   onClick={() => editCorners(current.quad ?? current.detectedQuad ?? initialDocumentQuad)}>{tr('Atur sudut', 'Adjust corners')}</button>
@@ -460,16 +460,16 @@ function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { rest
             {currentFilter?.description && <p className="scan-filter-hint">{currentFilter.description}</p>}
             <div className="scan-edits">
               <button type="button" className="ghost-btn" disabled={busy} onClick={() => void run('', async () => { await commitPage({ ...current, rotation: (current.rotation + 90) % 360 }); })}>{tr('Putar 90°', 'Rotate 90°')}</button>
-              <button type="button" className="ghost-btn" disabled={busy || pageIndex === 0} onClick={() => void movePage(pageIndex - 1)}>{tr('← Maju', '← Move earlier')}</button>
-              <button type="button" className="ghost-btn" disabled={busy || pageIndex === pages.length - 1} onClick={() => void movePage(pageIndex + 1)}>{tr('Mundur →', 'Move later →')}</button>
+              <button type="button" className="ghost-btn" disabled={busy || pageIndex === 0} onClick={() => void movePage(pageIndex - 1)}>{tr('← Geser ke kiri', '← Move left')}</button>
+              <button type="button" className="ghost-btn" disabled={busy || pageIndex === pages.length - 1} onClick={() => void movePage(pageIndex + 1)}>{tr('Geser ke kanan →', 'Move right →')}</button>
               <button type="button" className="ghost-btn scan-remove" disabled={busy} onClick={() => void remove()}>{tr('Hapus halaman', 'Remove page')}</button>
             </div>
           </div>)}
-        </> : <p>{tr(`Tambahkan hingga ${MAX_SESSION_FILES} foto dari kamera perangkat atau galeri.`, `Add up to ${MAX_SESSION_FILES} photos from the device camera or gallery.`)}</p>}
+        </> : <p>{tr(`Ambil foto atau pilih dari galeri. Kamu bisa menambahkan hingga ${MAX_SESSION_FILES} foto.`, `Take a photo or choose one from your gallery. You can add up to ${MAX_SESSION_FILES} photos.`)}</p>}
         <div className="scan-save">
           <button type="button" className="primary" disabled={busy || !!draft || !pages.length} onClick={() => void save()}>{tr('Unduh PDF', 'Download PDF')}</button>
-          <small>{tr('Ukuran A4 · Diproses di perangkatmu', 'A4 size · Processed on your device')}<br />
-            {tr('Draf dihapus saat kamu meninggalkan pemindai.', 'The draft is cleared when you leave the scanner.')}</small>
+          <small>{tr('PDF ukuran A4 · Diproses di perangkatmu', 'A4 PDF · Processed on your device')}<br />
+            {tr('Unduh PDF sebelum keluar. Draf akan dihapus saat kamu meninggalkan pemindai.', 'Download your PDF before leaving the scanner. Leaving clears your draft.')}</small>
         </div>
       </div>
     </div>}

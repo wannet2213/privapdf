@@ -260,7 +260,7 @@ function covers(file: Uint8Array, text: string): boolean {
   }
 }
 
-const OCR_ONLY = tr('Baris ini teks OCR tak terlihat di atas gambar scan: gambarnya tidak bisa diedit, jadi nilai lama tetap terlihat. Untuk menutup data di scan, pakai Sensor PDF.', 'This line is invisible OCR text over a scanned image: the image cannot be edited, so the old value stays visible. To cover data on a scan, use Redact PDF.');
+const OCR_ONLY = tr('Baris ini berasal dari lapisan OCR. Tulisan pada gambar akan tetap terlihat meski teks OCR diubah. Gunakan Sensor PDF untuk menutupi data pribadi.', 'This line comes from an invisible OCR layer. Editing it would leave the original text visible in the scan. Use Redact PDF to hide sensitive information.');
 // Pembawa teks pengganti yang tetap memuat teks lama setelah glyph-nya dihapus.
 const ALT_TEXT_KEYS = ['ActualText', 'Alt', 'E'];
 

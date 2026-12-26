@@ -52,13 +52,13 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
   useEffect(() => {
     let cancelled = false;
     setError(undefined);
-    if (bytes.byteLength > MAX_PREVIEW_BYTES) { setError(tr('PDF terlalu besar untuk pratinjau (maksimal 100 MB).', 'PDF is too large to preview (max 100 MB).')); return; }
+    if (bytes.byteLength > MAX_PREVIEW_BYTES) { setError(tr('Pratinjau hanya tersedia untuk PDF hingga 100 MB.', 'You can preview PDFs up to 100 MB.')); return; }
     getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise.then((pdf) => {
       if (cancelled) { void pdf.destroy(); return; }
-      if (pdf.numPages > MAX_PREVIEW_PAGES) { setError(tr(`Terlalu banyak halaman (${pdf.numPages}).`, `Too many pages (${pdf.numPages}).`)); void pdf.destroy(); return; }
+      if (pdf.numPages > MAX_PREVIEW_PAGES) { setError(tr(`PDF ini terlalu panjang untuk ditampilkan (${pdf.numPages} halaman).`, `This PDF has ${pdf.numPages} pages, too many to preview.`)); void pdf.destroy(); return; }
       docRef.current = pdf;
       setPageCount(pdf.numPages);
-    }).catch(() => { if (!cancelled) setError(tr('PDF tidak valid atau rusak.', 'The PDF is invalid or damaged.')); });
+    }).catch(() => { if (!cancelled) setError(tr('PDF ini tidak bisa dibuka. File mungkin rusak.', 'We couldn\'t open this PDF. The file may be damaged.')); });
     return () => {
       cancelled = true;
       renderTaskRef.current?.cancel();
@@ -81,7 +81,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
         if (cancelled) { page.cleanup(); return; }
         const viewport = page.getViewport({ scale: 2 });
         const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error(tr('Canvas 2D tidak tersedia di browser ini.', 'Canvas 2D is not available in this browser.'));
+        if (!ctx) throw new Error(tr('Browser ini tidak mendukung area gambar 2D.', 'Your browser doesn\'t support the 2D drawing canvas.'));
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         const task = page.render({ canvasContext: ctx, viewport });
@@ -90,7 +90,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
         if (!cancelled) setRendering(false);
       } catch (reason) {
         if (!cancelled && !(reason instanceof Error && reason.name === 'RenderingCancelledException')) {
-          setError(tr('Pratinjau gagal dirender.', 'Failed to render the preview.'));
+          setError(tr('Pratinjau tidak bisa ditampilkan.', 'We couldn\'t display the preview.'));
           setRendering(false);
         }
       }
@@ -150,7 +150,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
     const canvas = canvasRef.current;
     if (!canvas || !strokes.length) return;
     canvas.toBlob(async (blob) => {
-      if (!blob) { setError(tr('Gagal membuat gambar tanda tangan.', 'Failed to create the signature image.')); return; }
+      if (!blob) { setError(tr('Tanda tangan tidak bisa disimpan sebagai gambar.', 'We couldn\'t save the signature as an image.')); return; }
       setStamp({ bytes: await blob.arrayBuffer(), type: 'png', src: canvas.toDataURL('image/png') });
     }, 'image/png');
   };
@@ -164,12 +164,12 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
       const src = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(new Error(tr('Gagal membaca gambar.', 'Failed to read the image.')));
+        reader.onerror = () => reject(new Error(tr('Gambar ini tidak bisa dibaca.', 'We couldn\'t read this image.')));
         reader.readAsDataURL(file);
       });
       setStamp({ bytes: imageBytes, type: file.type === 'image/png' ? 'png' : 'jpg', src });
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('Gagal membaca gambar.', 'Failed to read the image.'));
+      setError(e instanceof Error ? e.message : tr('Gambar ini tidak bisa dibaca.', 'We couldn\'t read this image.'));
     }
   };
 
@@ -211,7 +211,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
     <div className="split-panel">
       <div className="preview-heading">
         <span>{tr('Tanda tangan / stempel', 'Signature / stamp')}</span>
-        <small>{stamp ? tr('Seret gambar untuk memindahkan, atur ukuran, lalu tempel', 'Drag the image to move it, set the size, then place it') : tr('Gambar tanda tangan dengan tangan atau unggah gambar stempel', 'Draw a signature by hand or upload a stamp image')}</small>
+        <small>{stamp ? tr('Seret gambar ke tempat yang kamu inginkan, atur ukurannya, lalu tempel.', 'Drag the image into position, resize it, then place it on the page.') : tr('Buat tanda tangan di kotak ini atau pilih gambar stempel.', 'Draw your signature here or choose a stamp image.')}</small>
       </div>
 
       {!stamp ? (
@@ -224,14 +224,14 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
             {WIDTHS.map((w) => (
               <button key={w.px} type="button" className={`sign-width ${thickness === w.px ? 'is-active' : ''}`} onClick={() => setThickness(w.px)}>{w.label}</button>
             ))}
-            <button type="button" className="ghost-btn" onClick={() => setStrokes((prev) => prev.slice(0, -1))} disabled={!strokes.length}>{tr('Batal goresan', 'Undo stroke')}</button>
+            <button type="button" className="ghost-btn" onClick={() => setStrokes((prev) => prev.slice(0, -1))} disabled={!strokes.length}>{tr('Urungkan goresan', 'Undo stroke')}</button>
             <button type="button" className="ghost-btn" onClick={() => setStrokes([])} disabled={!strokes.length}>{tr('Bersihkan', 'Clear')}</button>
           </div>
           <canvas ref={canvasRef} width={900} height={360} className="sign-canvas"
             onPointerDown={onDrawDown} onPointerMove={onDrawMove} onPointerUp={onDrawEnd} onPointerCancel={onDrawEnd} />
           <div className="sign-toolbar">
             <button className="primary" onClick={useDrawing} disabled={!strokes.length}>{tr('Gunakan tanda tangan →', 'Use signature →')}</button>
-            <label className="ghost-btn sign-upload">{tr('Unggah gambar stempel (PNG/JPG)', 'Upload stamp image (PNG/JPG)')}
+            <label className="ghost-btn sign-upload">{tr('Pilih gambar stempel (PNG/JPG)', 'Choose stamp image (PNG/JPG)')}
               <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => { void onUpload(e.target.files); e.target.value = ''; }} />
             </label>
           </div>
@@ -257,7 +257,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
           </div>
           <div className="tool-form">
             <div className="tool-form-field">
-              <label className="tool-form-label" htmlFor="sign-size">{tr(`Ukuran: ${pos.widthPct}% lebar halaman`, `Size: ${pos.widthPct}% of page width`)}</label>
+              <label className="tool-form-label" htmlFor="sign-size">{tr(`Lebar gambar ${pos.widthPct}% dari lebar halaman`, `Image width is ${pos.widthPct}% of the page width`)}</label>
               <input id="sign-size" type="range" min={5} max={60} step={1} value={pos.widthPct} onChange={(e) => setPos((p) => ({ ...p, widthPct: Number(e.target.value) }))} />
             </div>
             <div className="tool-form-field">
@@ -266,7 +266,7 @@ export function SignPanel({ bytes, onProcess, busy }: SignPanelProps) {
             </div>
           </div>
           <button className="primary" onClick={apply} disabled={busy || rendering}>
-            {busy ? tr('Memproses…', 'Processing…') : allPages ? tr(`Tempel ke semua ${pageCount} halaman →`, `Place on all ${pageCount} pages →`) : tr(`Tempel ke halaman ${pageIndex + 1} →`, `Place on page ${pageIndex + 1} →`)}
+            {busy ? tr('Memproses…', 'Processing…') : allPages ? tr(`Tempel di semua halaman (${pageCount})`, `Place on every page (${pageCount})`) : tr(`Tempel di halaman ${pageIndex + 1} →`, `Place on page ${pageIndex + 1} →`)}
           </button>
         </>
       )}

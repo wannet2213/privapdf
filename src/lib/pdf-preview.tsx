@@ -33,12 +33,12 @@ export function PdfPreview({ bytes, pages, selected, onToggle, onMove }: PdfPrev
     let cancelled = false;
     setError(undefined); setLoaded(false); setRendered(new Set());
     const loading = bytes.byteLength <= MAX_PREVIEW_BYTES ? getDocument({ data: new Uint8Array(bytes.slice(0)) }) : undefined;
-    if (!loading) { setError(tr('PDF terlalu besar untuk preview (maksimal 100 MB).', 'PDF is too large to preview (max 100 MB).')); return; }
+    if (!loading) { setError(tr('Pratinjau hanya tersedia untuk PDF hingga 100 MB.', 'You can preview PDFs up to 100 MB.')); return; }
     loading.promise.then((pdf) => {
       if (cancelled) { void pdf.destroy(); return; }
-      if (pdf.numPages > MAX_PREVIEW_PAGES) { setError(tr('PDF memiliki terlalu banyak halaman untuk preview.', 'The PDF has too many pages to preview.')); void pdf.destroy(); return; }
+      if (pdf.numPages > MAX_PREVIEW_PAGES) { setError(tr('Jumlah halaman PDF ini melebihi batas pratinjau.', 'This PDF has too many pages to preview.')); void pdf.destroy(); return; }
       documentRef.current = pdf; setLoaded(true);
-    }).catch(() => { if (!cancelled) setError(tr('PDF tidak valid atau rusak.', 'The PDF is invalid or damaged.')); });
+    }).catch(() => { if (!cancelled) setError(tr('PDF ini tidak bisa dibuka. File mungkin rusak.', 'We couldn\'t open this PDF. The file may be damaged.')); });
     return () => { cancelled = true; tasks.current.forEach((task) => task.cancel()); tasks.current.clear(); documentRef.current?.destroy(); documentRef.current = undefined; canvases.current.forEach((canvas) => { canvas.width = 0; canvas.height = 0; }); canvases.current.clear(); cards.current.clear(); };
   }, [bytes]);
 
@@ -53,12 +53,12 @@ export function PdfPreview({ bytes, pages, selected, onToggle, onMove }: PdfPrev
         if (cancelled) { page.cleanup(); return; }
         const viewport = page.getViewport({ scale: PREVIEW_SCALE });
         const context = canvas.getContext('2d');
-        if (!context) throw new Error(tr('Canvas preview tidak tersedia di browser ini.', 'Preview canvas is not available in this browser.'));
+        if (!context) throw new Error(tr('Browser ini tidak bisa menampilkan pratinjau.', 'Your browser can\'t display the preview.'));
         canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
         const task = page.render({ canvasContext: context, viewport }); tasks.current.set(item.page, task);
         await task.promise; tasks.current.delete(item.page); page.cleanup();
         if (!cancelled) setRendered((current) => new Set(current).add(item.page));
-      } catch (reason) { tasks.current.delete(item.page); if (!cancelled && !(reason instanceof Error && reason.name === 'RenderingCancelledException')) setError(reason instanceof Error ? reason.message : tr('Preview PDF gagal dirender.', 'Failed to render the PDF preview.')); }
+      } catch (reason) { tasks.current.delete(item.page); if (!cancelled && !(reason instanceof Error && reason.name === 'RenderingCancelledException')) setError(reason instanceof Error ? reason.message : tr('Pratinjau PDF tidak bisa ditampilkan.', 'We couldn\'t display the PDF preview.')); }
     };
     const observer = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { const page = Number((entry.target as HTMLElement).dataset.pageNumber); const item = pages.find((candidate) => candidate.page === page); if (item) void render(item); } }), { rootMargin: '300px' });
     cards.current.forEach((card) => observer?.observe(card));

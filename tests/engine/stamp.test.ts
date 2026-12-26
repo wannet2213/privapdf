@@ -38,7 +38,7 @@ describe('stampImage', () => {
     const pdf = await makePdf(2);
     await expect(stampImage(pdf, {
       imageBytes: tinyPng(), imageType: 'png', pages: [5], xPct: 10, yPct: 10, widthPct: 20, opacity: 1,
-    })).rejects.toThrow('Tidak ada halaman valid');
+    })).rejects.toThrow('Tidak ada halaman yang bisa diberi gambar');
   });
 
   it('menempelkan ke semua halaman saat diminta', async () => {

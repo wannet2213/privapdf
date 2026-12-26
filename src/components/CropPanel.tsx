@@ -19,7 +19,7 @@ interface CropPanelProps {
 const PREVIEW_SCALE = 1.0;
 
 const PRESETS: { id: string; label: string; w?: number; h?: number }[] = [
-  { id: 'free', label: tr('Bebas', 'Free') },
+  { id: 'free', label: tr('Rasio bebas', 'Freeform') },
   { id: 'a4', label: 'A4', w: 595, h: 842 },
   { id: 'letter', label: 'Letter', w: 612, h: 792 },
 ];
@@ -180,7 +180,7 @@ export function CropPanel({ bytes, onProcess, busy }: CropPanelProps) {
           <button key={p.id} className={`ghost-btn ${activePreset === p.id ? 'is-active' : ''}`} onClick={() => applyPreset(p.id)}>{p.label}</button>
         ))}
         {pageCount > 1 && (
-          <button type="button" className="ghost-btn" onClick={applyToAll} title={tr('Salin pemotongan halaman ini ke semua halaman', 'Copy this page crop to every page')}>
+          <button type="button" className="ghost-btn" onClick={applyToAll} title={tr('Gunakan batas potong ini di semua halaman', 'Apply this crop to every page')}>
             {tr('Terapkan ke semua', 'Apply to all')}
           </button>
         )}
@@ -189,7 +189,7 @@ export function CropPanel({ bytes, onProcess, busy }: CropPanelProps) {
       <div className="annotate-preview-wrap">
         <div ref={wrapRef} className="crop-canvas-wrap" style={{ width: pageSize.width || 'auto' }}>
           <canvas ref={canvasRef} className="annotate-canvas-base" />
-          {!loading && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(currentPage)} aria-label={tr('Lihat halaman full', 'View full page')}>⤢</button>}
+          {!loading && <button type="button" className="page-thumb-zoom annotate-zoom-btn" onClick={() => setViewing(currentPage)} aria-label={tr('Lihat halaman penuh', 'View full page')}>⤢</button>}
           {!loading && pageSize.width > 0 && (
             <div
               className="crop-shade"
@@ -222,14 +222,14 @@ export function CropPanel({ bytes, onProcess, busy }: CropPanelProps) {
         )}
 
         <p className="annotate-caption">
-          {tr(`Halaman ${currentPage + 1} dari ${pageCount}`, `Page ${currentPage + 1} of ${pageCount}`)} · {isFull ? tr('Tanpa pemotongan', 'No crop') : `${Math.round(currentBox.w)} × ${Math.round(currentBox.h)} pt`}
-          {croppedCount > 0 && tr(` · ${croppedCount} halaman akan dipotong`, ` · ${croppedCount} page(s) will be cropped`)}
+          {tr(`Halaman ${currentPage + 1} dari ${pageCount}`, `Page ${currentPage + 1} of ${pageCount}`)} · {isFull ? tr('Belum ada halaman yang dipotong', 'No pages cropped') : `${Math.round(currentBox.w)} × ${Math.round(currentBox.h)} pt`}
+          {croppedCount > 0 && tr(` · ${croppedCount} halaman akan dipotong`, ` · ${croppedCount} ${croppedCount === 1 ? 'page' : 'pages'} to crop`)}
         </p>
       </div>
 
-      <p className="split-hint">{tr('Setiap halaman bisa dipotong berbeda, gunakan ‹ › untuk pindah halaman, atau "Terapkan ke semua" untuk menyalin pemotongan halaman ini. ', 'Each page can be cropped differently, use ‹ › to switch pages, or "Apply to all" to copy this page crop. ')}{ratio ? tr('Rasio preset dikunci saat mengubah ukuran. ', 'The preset ratio stays locked while resizing. ') : ''}{tr('Area gelap akan dipotong.', 'The dark area will be cut off.')}</p>
+      <p className="split-hint">{tr('Gunakan ‹ › untuk berpindah halaman. Kamu bisa mengatur batas potong tiap halaman atau memilih “Terapkan ke semua” agar potongannya sama. ', 'Use ‹ › to switch pages. Adjust each crop separately or choose “Apply to all” to use the same crop throughout. ')}{ratio ? tr('Saat ukurannya berubah, rasio yang kamu pilih tetap sama. ', 'Resizing keeps the proportions you chose. ') : ''}{tr('Bagian yang gelap akan terpotong.', 'The shaded area will be cropped out.')}</p>
       <button className="primary" onClick={submit} disabled={busy || loading || croppedCount === 0}>
-        {busy ? tr('Memproses…', 'Processing…') : croppedCount > 0 ? tr(`Potong ${croppedCount} halaman`, `Crop ${croppedCount} page(s)`) : tr('Potong halaman', 'Crop pages')}
+        {busy ? tr('Memproses…', 'Processing…') : croppedCount > 0 ? tr(`Potong ${croppedCount} halaman`, `Crop ${croppedCount} ${croppedCount === 1 ? 'page' : 'pages'}`) : tr('Potong halaman', 'Crop pages')}
       </button>
       {viewing !== null && (
         <PageViewer

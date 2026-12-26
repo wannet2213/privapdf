@@ -18,7 +18,7 @@ export interface OcrPage {
 }
 
 export async function ocrPdf(bytes: ArrayBuffer, onStatus: (status: string) => void): Promise<OcrPage[]> {
-  onStatus(tr('Memuat mesin OCR…', 'Loading the OCR engine…'));
+  onStatus(tr('Menyiapkan OCR…', 'Preparing OCR…'));
   let current = '';
   // Aset disajikan sendiri dari public/tesseract (npm run setup:ocr) — bukan CDN bawaan tesseract.js.
   const worker = await createWorker(['ind', 'eng'], OEM.LSTM_ONLY, {
@@ -27,7 +27,7 @@ export async function ocrPdf(bytes: ArrayBuffer, onStatus: (status: string) => v
     langPath: '/tesseract/lang',
     workerBlobURL: false,
     logger: (m) => { if (current && m.status === 'recognizing text') onStatus(`${current} ${Math.round(m.progress * 100)}%`); },
-  }).catch(() => { throw new Error(tr('Mesin OCR gagal dimuat. Aset OCR belum dipasang di server ini (npm run setup:ocr).', 'The OCR engine failed to load. OCR assets are not installed on this server (npm run setup:ocr).')); });
+  }).catch(() => { throw new Error(tr('Mesin OCR gagal dimuat. Pengelola situs perlu memeriksa file OCR di server (npm run setup:ocr).', 'OCR couldn\'t start. The site administrator should check that the OCR files are installed (npm run setup:ocr).')); });
 
   let doc: Awaited<ReturnType<typeof loadPdfDoc>> | undefined;
   try {
@@ -40,14 +40,14 @@ export async function ocrPdf(bytes: ArrayBuffer, onStatus: (status: string) => v
         pages.push({ words: [], text: existing, skipped: true });
         continue;
       }
-      current = tr(`OCR halaman ${i}/${doc.numPages}…`, `OCR page ${i}/${doc.numPages}…`);
+      current = tr(`Membaca teks di halaman ${i} dari ${doc.numPages}…`, `Reading text on page ${i} of ${doc.numPages}…`);
       onStatus(current);
       const viewport = page.getViewport({ scale: OCR_SCALE });
       const canvas = document.createElement('canvas');
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error(tr('Canvas 2D context tidak tersedia di browser ini.', 'Canvas 2D context is not available in this browser.'));
+      if (!ctx) throw new Error(tr('Browser ini tidak mendukung pengolahan gambar 2D.', 'Your browser doesn\'t support the 2D canvas needed to process images.'));
       // intent 'print' tidak memakai requestAnimationFrame, yang berhenti di tab latar belakang —
       // OCR banyak halaman tetap jalan walau pengguna pindah tab sambil menunggu.
       await page.render({ canvasContext: ctx, viewport, intent: 'print' }).promise;

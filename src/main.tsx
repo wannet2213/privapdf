@@ -7,6 +7,9 @@ import { lang } from './lib/i18n';
 import { defaultView, resolveView } from './lib/app-path';
 
 document.documentElement.lang = lang;
+if (lang === 'en' && import.meta.env.DEV) {
+  document.querySelector('link[rel="manifest"]')?.setAttribute('href', '/manifest.en.webmanifest');
+}
 const root = document.getElementById('root')!;
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
 const { view, basename } = resolveView(path, defaultView());

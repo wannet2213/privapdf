@@ -43,10 +43,10 @@ export function AttachmentPanel({ source, extract, busy, setBusy, setStatus, dow
         if (cancelled) return;
         setEntries(outputs.map((bytes, i) => ({ bytes, name: names[i] })));
         setStatus(outputs.length
-          ? tr('Hanya buka lampiran dari sumber tepercaya.', 'Only open attachments from trusted sources.')
-          : tr('Tidak ada lampiran di PDF ini.', 'This PDF has no attachments.'));
+          ? tr('Buka lampiran hanya jika kamu percaya pada sumbernya.', 'Only open attachments from sources you trust.')
+          : tr('PDF ini tidak punya lampiran.', 'This PDF has no attachments.'));
       } catch (error) {
-        if (!cancelled) setStatus(error instanceof Error ? error.message : tr('Gagal membaca lampiran.', 'Failed to read attachments.'));
+        if (!cancelled) setStatus(error instanceof Error ? error.message : tr('Lampiran di PDF ini tidak bisa dibaca.', 'We couldn\'t read the attachments in this PDF.'));
       } finally {
         if (!cancelled) setBusy(false);
       }
@@ -60,10 +60,10 @@ export function AttachmentPanel({ source, extract, busy, setBusy, setStatus, dow
     try {
       validateCount([source, ...pending, ...files]);
       if (files.some(file => file.size > MAX_FILE_SIZE)) {
-        throw new Error(tr('Ukuran maksimal 50 MB per lampiran.', 'Each attachment must be 50 MB or smaller.'));
+        throw new Error(tr('Ukuran tiap lampiran maksimal 50 MB.', 'Each attachment can be up to 50 MB.'));
       }
       setPending([...pending, ...files]);
-      setStatus(tr('Lampiran dengan nama yang sama akan diberi nomor.', 'Files with the same name will be numbered.'));
+      setStatus(tr('Nama file yang sama akan diberi nomor.', 'PrivaPDF adds a number to duplicate filenames.'));
     } catch (error) {
       if (error instanceof Error) setStatus(error.message);
     }
@@ -73,11 +73,11 @@ export function AttachmentPanel({ source, extract, busy, setBusy, setStatus, dow
     setBusy(true);
     try {
       if (entries) {
-        setStatus(tr('Mengemas ZIP…', 'Packing ZIP…'));
+        setStatus(tr('Membuat file ZIP…', 'Creating ZIP file…'));
         const zip = await createZip(entries);
         if (active.current) download([zip], [base + '.zip'], 'application/zip');
       } else {
-        setStatus(tr('Menyematkan lampiran…', 'Embedding attachments…'));
+        setStatus(tr('Menambahkan lampiran ke PDF…', 'Adding attachments to the PDF…'));
         const buffers = await Promise.all(pending.map(file => file.arrayBuffer()));
         if (!active.current) return;
         const [output] = await runJob({
@@ -88,7 +88,7 @@ export function AttachmentPanel({ source, extract, busy, setBusy, setStatus, dow
       }
       if (active.current) setStatus(tr('Unduhan dimulai.', 'Download started.'));
     } catch (error) {
-      if (active.current) setStatus(error instanceof Error ? error.message : tr('Pemrosesan gagal.', 'Processing failed.'));
+      if (active.current) setStatus(error instanceof Error ? error.message : tr('File tidak bisa diproses.', 'We couldn\'t process the file.'));
     } finally {
       if (active.current) setBusy(false);
     }
@@ -119,13 +119,13 @@ export function AttachmentPanel({ source, extract, busy, setBusy, setStatus, dow
           ? <button className="ghost-btn" disabled={busy} aria-label={tr(`Unduh ${item.name}`, `Download ${item.name}`)}
               onClick={() => download([new Blob([item.bytes])], [item.name], 'application/octet-stream')}>{tr('Unduh', 'Download')}</button>
           : <button className="ghost-btn" disabled={busy} aria-label={tr(`Hapus ${item.name}`, `Remove ${item.name}`)}
-              onClick={() => { setPending(pending.filter((_, index) => index !== i)); setStatus(tr('Lampiran dihapus dari daftar.', 'Attachment removed from the list.')); }}>{tr('Hapus', 'Remove')}</button>}
+              onClick={() => { setPending(pending.filter((_, index) => index !== i)); setStatus(tr('Lampiran sudah dihapus dari daftar.', 'Attachment removed from the list.')); }}>{tr('Hapus', 'Remove')}</button>}
       </li>)}
     </ul>}
-    <p className="split-hint">{items.length ? tr(`Total lampiran ${sizeLabel(total)}`, `Total attachment size ${sizeLabel(total)}`)
-      : tr('Pilih hingga 9 file dalam format apa pun. Maksimal 50 MB per file dan 120 MB termasuk PDF utama.', 'Choose up to 9 files in any format. Limit of 50 MB per file and 120 MB including the main PDF.')}</p>
+    <p className="split-hint">{items.length ? tr(`Ukuran total ${sizeLabel(total)}`, `Total size ${sizeLabel(total)}`)
+      : tr('Pilih hingga 9 file dalam format apa pun. Batasnya 50 MB per file dan 120 MB untuk semua file, termasuk PDF utama.', 'Choose up to 9 files in any format. Each file can be up to 50 MB, with a 120 MB total including the main PDF.')}</p>
     {items.length > 0 && <button className="primary" disabled={busy} onClick={save}>
-      {extract ? tr('Unduh semua sebagai ZIP', 'Download all as ZIP') : tr('Sematkan dan unduh PDF', 'Attach and download PDF')}
+      {extract ? tr('Unduh semua dalam ZIP', 'Download all as ZIP') : tr('Sematkan dan unduh PDF', 'Attach and download PDF')}
     </button>}
   </section>;
 }

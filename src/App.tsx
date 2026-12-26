@@ -15,7 +15,7 @@ import { tr } from './lib/i18n';
 export function NotFound() {
   return <div className="page">
     <h1>{tr('Halaman tidak ditemukan', 'Page not found')}</h1>
-    <Link to="/tools">{tr('Lihat semua alat PDF', 'See all PDF tools')}</Link>
+    <Link to="/tools">{tr('Lihat semua alat', 'Browse all tools')}</Link>
   </div>;
 }
 

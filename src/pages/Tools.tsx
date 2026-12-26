@@ -14,7 +14,7 @@ export function WebToolList({ home = false }: { home?: boolean }) {
     <p className="web-search-status" role="status">
       {query.trim() && (results.length
         ? tr(`${results.length} alat ditemukan`, `${results.length} ${results.length === 1 ? 'tool' : 'tools'} found`)
-        : tr('Tidak ada alat yang cocok. Coba kata kunci lain.', 'No matching tools. Try another keyword.'))}
+        : tr('Alat tidak ditemukan. Coba kata kunci lain.', 'No tools found. Try another search.'))}
     </p>
     <div className={home ? 'tool-grid' : 'tool-list'}>
       {results.map((tool, index) => {
@@ -40,8 +40,8 @@ export function WebToolList({ home = false }: { home?: boolean }) {
 
 export function Tools() {
   return <div className="page tools-page">
-    <div className="eyebrow">WORKBENCH / ALL TOOLS</div>
-    <h1>{tr('Alat PDF dan gambar', 'PDF and image tools')}<br /><em>{tr('tanpa upload.', 'without uploading.')}</em></h1>
+    <div className="eyebrow">{tr('Semua alat', 'All tools')}</div>
+    <h1>{tr('Alat PDF dan gambar', 'PDF and image tools')}<br /><em>{tr('tanpa unggah file', 'without uploads')}</em></h1>
     <WebToolList />
   </div>;
 }

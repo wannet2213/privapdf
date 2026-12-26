@@ -17,7 +17,7 @@ export function AppLayout() {
   }, [pathname, hash, navigationType]);
 
   return <div className="app-mode">
-    <a className="app-skip" href="#app-content">{tr('Langsung ke konten', 'Skip to content')}</a>
+    <a className="app-skip" href="#app-content">{tr('Langsung ke isi halaman', 'Skip to content')}</a>
     <header className="app-header">
       <Link to="/" className="app-brand"><i aria-hidden="true" />Priva<span>PDF</span></Link>
       <nav aria-label={tr('Navigasi aplikasi', 'App navigation')}>

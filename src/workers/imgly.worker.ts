@@ -44,7 +44,7 @@ self.onmessage = async (e: MessageEvent) => {
           const pct = total > 0 ? Math.round((current / total) * 100) : 0;
           post({ type: 'status', message: `${tr('Mengunduh', 'Downloading')} ${name}… ${pct}%` });
         } else if (key.startsWith('compute:')) {
-          post({ type: 'status', message: tr('Menghitung segmentasi dengan model imgly…', 'Computing segmentation with the imgly model…') });
+          post({ type: 'status', message: tr('Memisahkan objek dari latar…', 'Separating the subject from the background…') });
         }
       },
     });

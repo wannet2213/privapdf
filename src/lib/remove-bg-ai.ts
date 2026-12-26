@@ -23,7 +23,7 @@ export async function removeBackgroundAI(
     const worker = new Worker(new URL('../workers/bg-removal.worker.ts', import.meta.url), { type: 'module', name: lang });
     const timer = setTimeout(() => {
       worker.terminate();
-      reject(new Error(tr('Pemrosesan melebihi 10 menit — dibatalkan.', 'Processing took over 10 minutes — cancelled.')));
+      reject(new Error(tr('Proses dihentikan karena sudah berjalan lebih dari 10 menit.', 'Processing stopped after 10 minutes.')));
     }, TIMEOUT_MS);
     const fail = (message: string) => {
       clearTimeout(timer);
@@ -38,10 +38,10 @@ export async function removeBackgroundAI(
         worker.terminate();
         resolve(m.blob);
       } else if (m.type === 'error') {
-        fail(m.error || tr('Konversi gagal.', 'Conversion failed.'));
+        fail(m.error || tr('Latar foto tidak bisa dihapus.', 'We couldn\'t remove the background.'));
       }
     };
-    worker.onerror = () => fail(tr('Komponen AI gagal dimuat. Fitur ini mungkin belum aktif di situs ini.', 'The AI component failed to load. This feature may not be enabled on this site.'));
+    worker.onerror = () => fail(tr('AI tidak bisa dimuat. Fitur ini mungkin belum tersedia di situs ini.', 'We couldn\'t load the AI model. This site may not have it installed yet.'));
     worker.postMessage({ type: 'convert', data: copy, model: 'u2netp.onnx' }, [copy]);
   });
 }
