@@ -2,7 +2,7 @@ import { WorkerBrowserConverter, createWasmPaths } from '@matbee/libreoffice-con
 import { tr } from '../lib/i18n';
 
 type LoadProgress = { phase: string; percent: number; message: string; bytesLoaded?: number; bytesTotal?: number };
-type Progress = (percent: number, status: string) => void;
+type Progress = (percent: number, status: string, converting: boolean) => void;
 let converterPromise: Promise<WorkerBrowserConverter> | undefined;
 // Handler progres disimpan di modul, bukan ditangkap sekali saat pembuatan:
 // pramuat() membuat konverter tanpa handler, dan convert() sesudahnya harus
@@ -35,12 +35,21 @@ export function officeStatus(info: LoadProgress): string {
 function getConverter(onProgress?: Progress) {
   if (onProgress) progressHandler = onProgress;
   if (!converterPromise) {
+    let ready = false;
     converterPromise = Promise.resolve(new WorkerBrowserConverter({
       ...createWasmPaths('/wasm/office/'),
+      // Muat ulang hanya loader yang berubah, tanpa mengunduh ulang WASM dan data.
+      sofficeJs: '/wasm/office/soffice.js?v=2',
       browserWorkerJs: '/wasm/office/browser.worker.js',
-      onProgress: (info) => progressHandler?.(info.percent, officeStatus(info)),
+      onProgress: (info) => {
+        // WorkerBrowserConverter juga memberi label "converting" pada progres
+        // unduhan. Persentase itu belum menunjukkan proses buka/simpan dokumen.
+        const phase = !ready && (info.phase === 'converting' || info.phase === 'complete') ? 'initializing' : info.phase;
+        progressHandler?.(info.percent, officeStatus({ ...info, phase }), phase === 'converting');
+      },
     })).then(async (instance) => {
       await instance.initialize();
+      ready = true;
       return instance;
     }).catch((error) => {
       converterPromise = undefined;

@@ -70,9 +70,9 @@ Buka [localhost:5173](http://localhost:5173). Sebagian besar alat sudah bisa dip
 npm run setup:office
 ```
 
-Perintah ini aman dijalankan berulang kali. Skrip menyalin lima file LibreOffice WASM dari `node_modules` ke `public/wasm/office/` dan memperpanjang waktu tunggu awal dari 2 menit menjadi 10 menit. Setelah itu, skrip membuat salinan gzip (`.gz`) dan Brotli (`.br`) untuk setiap file. Dari ukuran awal 237 MB, unduhannya menjadi sekitar 75 MB dengan gzip atau 50 MB dengan Brotli.
+Jalankan kembali perintah ini sebelum build jika kamu memperbarui instalasi lama. Skrip menyiapkan delapan thread untuk LibreOffice, mengatur pemrosesan gambar, dan memperpanjang waktu tunggu awal dari 2 menit menjadi 10 menit. File yang sudah ada di `public/wasm/office/` diperbarui sesuai kebutuhan, termasuk salinan gzip (`.gz`) dan Brotli (`.br`). Dari ukuran awal 237 MB, unduhannya menjadi sekitar 75 MB dengan gzip atau 50 MB dengan Brotli.
 
-Mulai ulang server pengembangan. Saat pertama dipakai, browser mengunduh LibreOffice dan mengompilasi WASM. Kemajuannya terlihat di layar. Penggunaan berikutnya bisa lebih cepat karena browser menyimpan salinan file dan mesin konversi tetap aktif selama sesi berlangsung.
+Mulai ulang server pengembangan. Saat kamu memilih file, browser mulai memuat LibreOffice. PrivaPDF memakai mesin yang sama untuk mengonversi file itu, lalu menutupnya setelah selesai. Jika proses macet saat membuka dokumen atau menyimpan PDF, PrivaPDF mencoba lagi secara otomatis dari file asli.
 
 ### Hapus latar dengan AI
 

@@ -3,7 +3,7 @@ import {
   deletePages, reorderPages, addPageNumbers, addWatermark, updateMetadata, cropPages, compressPdf, unlockPdf, protectPdf, flattenForm, sanitizePdf, redactPdf, nUpPdf, type NupLayout,
 } from '../engines/pdf-native';
 import { attachFiles, extractAttachments } from '../engines/attachments';
-import { officeToPdf } from '../engines/office-native';
+import { officeToPdf, preloadOfficeConverter } from '../engines/office-native';
 import { editText, type TextEdit } from '../engines/edit-text';
 import { isJobRequest, errorEvent } from './protocol';
 import { validateMagicBytes } from '../lib/validation';
@@ -15,6 +15,10 @@ const PDF_OPS =new Set(['merge', 'merge-pages', 'split', 'rotate', 'delete-pages
 
 self.onmessage = async (e: MessageEvent) => {
   const req = e.data;
+  if (req?.type === 'preload-office') {
+    preloadOfficeConverter();
+    return;
+  }
   if (!isJobRequest(req)) return;
   const send = (x: unknown, transfer: Transferable[] = []) => self.postMessage(x, { transfer });
   try {
@@ -89,7 +93,10 @@ self.onmessage = async (e: MessageEvent) => {
     } else if (req.operation === 'image-to-pdf') {
       outputs = [await imageToPdf(req.inputs[0], (req.options?.type as 'png' | 'jpg') || 'png')];
     } else if (req.operation === 'office-to-pdf') {
-      const result = await officeToPdf(req.inputs[0], String(req.options?.filename || 'document.docx'), (percent, status) => send({ jobId: req.jobId, type: 'progress', phase: 'process', progress: percent / 100, status }));
+      const result = await officeToPdf(req.inputs[0], String(req.options?.filename || 'document.docx'), (percent, status, converting) => send({
+        jobId: req.jobId, type: 'progress', phase: converting ? 'process' : 'load engine',
+        progress: percent / 100, status,
+      }));
       outputs = [result.data as ArrayBuffer];
       outputNames = [result.filename];
     } else if (req.operation === 'delete-pages') {

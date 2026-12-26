@@ -3,7 +3,7 @@ import { tools, type Tool } from '../tools/registry';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { readSessionFiles, clearSession, type SessionFile } from '../lib/file-session';
 import { PDFDocument } from 'pdf-lib';
-import { runJob } from '../engine/engine-client';
+import { preloadOfficeWorker, runJob } from '../engine/engine-client';
 import type { Phase, SplitOptions } from '../engine/types';
 import { filterSupportedFiles, MAX_TOTAL_SIZE, validateCount } from '../lib/validation';
 import { uid } from '../lib/uid';
@@ -28,7 +28,6 @@ import { RedactPanel, type Redactions } from '../components/RedactPanel';
 import { EditTextPanel } from '../components/EditTextPanel';
 import type { TextEdit } from '../engines/edit-text';
 import { verifyTextEdits } from '../lib/edit-verify';
-import { preloadOfficeConverter } from '../engines/office-native';
 import { locale, tr } from '../lib/i18n';
 import { ToolGuide } from '../components/ToolGuide';
 import { AppWorkspace } from '../components/AppWorkspace';
@@ -146,6 +145,9 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   const [protectPassword, setProtectPassword] = useState('');
   const [protectOwner, setProtectOwner] = useState('');
   useEffect(() => { filesRef.current = files; }, [files]);
+  useEffect(() => {
+    if (toolId === 'office-to-pdf' && files.length) return preloadOfficeWorker();
+  }, [toolId, files]);
   useEffect(() => { const cleanup = () => clearSession(filesRef.current); window.addEventListener('pagehide', cleanup); window.addEventListener('beforeunload', cleanup); return () => { window.removeEventListener('pagehide', cleanup); window.removeEventListener('beforeunload', cleanup); cleanup(); }; }, []);
 
   // Identitas stabil untuk prop MergePanel — tanpa ini parent re-render akan me-reload dokumen dan mereset urutan user.
@@ -171,9 +173,6 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     // Drop bisa membawa banyak file walau input-nya single — alat satu-file hanya ambil yang pertama.
     const accepted = filterSupportedFiles([...list], tool.accept).slice(0, singleFile ? 1 : undefined);
     if (!accepted.length) { setDropRejected(true); setStatus(tr('Format file ini belum didukung.', 'This file format isn\'t supported.')); return; }
-    // Mulai unduh aset LibreOffice WASM (~74 MB setelah gzip) sekarang, berbarengan
-    // dengan pembacaan berkas — bukan menunggu tombol konversi ditekan.
-    if (toolId === 'office-to-pdf') preloadOfficeConverter();
     setPhase(undefined);
     if (attachments) setBusy(true);
     setStatus(tr('Membaca file…', 'Reading files…'));
@@ -630,7 +629,9 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     )}
 
     <div className="status" role="status" aria-live="polite" hidden={appMode && status === INITIAL_STATUS}>
-      <span className={phase ? 'pulse' : ''} />{status}{stalled ? STALL_HINT : ''}
+      <span className={phase ? 'pulse' : ''} />{status}{stalled && (toolId === 'office-to-pdf'
+        ? tr(' Biarkan halaman ini terbuka selama proses berlangsung.', ' Keep this page open while the conversion runs.')
+        : STALL_HINT)}
     </div>
   </>;
 }

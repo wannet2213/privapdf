@@ -70,9 +70,9 @@ Open [localhost:5173](http://localhost:5173). Most tools work right away. Office
 npm run setup:office
 ```
 
-You can run this command more than once. It copies five LibreOffice WASM files from `node_modules` to `public/wasm/office/` and increases the worker startup timeout from 2 to 10 minutes. It then creates gzip and Brotli copies of each file. Compression reduces the 237 MB download to about 75 MB with gzip or 50 MB with Brotli.
+If you’re upgrading an existing installation, run this command again before building. It sets up eight threads for LibreOffice, configures image processing, and increases the worker startup timeout from 2 to 10 minutes. It updates the files in `public/wasm/office/` as needed, including their gzip and Brotli copies. Compression reduces the 237 MB download to about 75 MB with gzip or 50 MB with Brotli.
 
-Restart the development server. The first time you choose an Office file, the browser downloads LibreOffice and compiles the WASM code. You can follow the progress on screen. Subsequent conversions can use cached files and the running converter for the rest of the session.
+Restart the development server. When you select a file, the browser starts loading LibreOffice. PrivaPDF uses that same instance to convert the file, then closes it. If opening the document or saving the PDF stalls, PrivaPDF automatically retries with the original file.
 
 ### AI background removal
 

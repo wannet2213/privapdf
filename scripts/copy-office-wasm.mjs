@@ -35,6 +35,27 @@ for (const [from, to] of files) {
 }
 if (!copied) console.log('aset sudah ada, dilewati.');
 
+// Impor gambar dan ekspor PDF kadang meminta thread kelima. Jika pool habis,
+// Emscripten harus memuat worker baru saat LibreOffice sedang menunggu hasilnya
+// secara sinkron. Siapkan cadangan sebelum dokumen dibuka, termasuk saat upgrade.
+const loaderPath = join(dest, 'soffice.js');
+const loader = readFileSync(loaderPath, 'utf8');
+const oldPool = 'var pthreadPoolSize=4;';
+const newPool = 'var pthreadPoolSize=8;';
+// Proses impor dan penskalaan gambar di thread pemanggil. ENV harus disetel
+// saat preRun, sebelum LibreOffice membaca variabel lingkungan untuk pertama kali.
+const preRun = 'ENV.SAL_LOG="+WARN"';
+const imageConfig = preRun + ';ENV.VCL_NO_THREAD_IMPORT="1";ENV.VCL_NO_THREAD_SCALE="1"';
+let updated = loader.replace(oldPool, newPool);
+if (!updated.includes(imageConfig)) updated = updated.replace(preRun, imageConfig);
+if (!updated.includes(newPool) || !updated.includes(imageConfig)) {
+  throw new Error('Konfigurasi thread di soffice.js tidak dikenali. Periksa versi LibreOffice WASM.');
+}
+if (loader !== updated) {
+  writeFileSync(loaderPath, updated);
+  console.log('patch: siapkan 8 thread dan proses gambar tanpa thread tambahan');
+}
+
 // Patch batas waktu inisialisasi WASM di salinan browser.worker.js.
 // Vendor meng-hardcode 12e4 (2 menit) — mustahil muat saat aset 246 MB diambil
 // melalui tunnel/home server dengan upload terbatas. Naikkan ke 6e5 (10 menit).
