@@ -9,6 +9,7 @@ export type Field =
   | { name: string; label: string; type: 'range'; default?: number; min?: number; max?: number; step?: number; unit?: string };
 
 interface ToolOptionsFormProps {
+  expandChoices?: boolean;
   fields: Field[];
   onProcess: (values: Record<string, string | number>) => void;
   busy: boolean;
@@ -19,7 +20,7 @@ interface ToolOptionsFormProps {
   children?: ReactNode;
 }
 
-export function ToolOptionsForm({ fields, onProcess, busy, submitLabel, secondaryLabel, onSecondary, children }: ToolOptionsFormProps) {
+export function ToolOptionsForm({ fields, onProcess, busy, submitLabel, secondaryLabel, onSecondary, children, expandChoices }: ToolOptionsFormProps) {
   const [values, setValues] = useState<Record<string, string | number>>(() => {
     const init: Record<string, string | number> = {};
     for (const f of fields) {
@@ -34,7 +35,16 @@ export function ToolOptionsForm({ fields, onProcess, busy, submitLabel, secondar
   return (
     <div className="split-panel">
       <div className="tool-form">
-        {fields.map((field) => (
+        {fields.map((field) => expandChoices && field.type === 'select' ? (
+          <fieldset className="app-choices" key={field.name} disabled={busy}>
+            <legend>{field.label}</legend>
+            {field.options.map((option) => <label key={option.value}>
+              <input type="radio" name={field.name} value={option.value} checked={values[field.name] === option.value}
+                onChange={() => set(field.name, option.value)} />
+              {option.label}
+            </label>)}
+          </fieldset>
+        ) : (
           <div key={field.name} className="tool-form-field">
             {field.type !== 'range' && <label className="tool-form-label" htmlFor={`field-${field.name}`}>{field.label}</label>}
             {field.type === 'text' && (

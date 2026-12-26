@@ -6,6 +6,7 @@ import { AppRoutes } from './App';
 import { lang } from './lib/i18n';
 import { localizedPath } from './lib/page-language';
 import { getSeo, pagePaths, siteOrigin } from './lib/seo';
+import { viewPath, type View } from './lib/app-path';
 
 const dist = 'dist';
 const template = readFileSync(0, 'utf8');
@@ -21,10 +22,11 @@ const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char]!);
 
-const basename = localizedPath('/', lang);
-for (const path of [...pagePaths, '/404']) {
-  const location = localizedPath(path, lang);
-  const { title, canonical, alternates, meta, structuredData } = getSeo(location);
+function renderPage(path: string, prefix?: View) {
+  const view = prefix ?? 'app';
+  const basename = localizedPath(viewPath('/', prefix), lang);
+  const location = localizedPath(viewPath(path, prefix), lang);
+  const { title, canonical, alternates, meta, structuredData } = getSeo(path);
   const tags = [`<title>${escape(title)}</title>`];
   for (const [key, value] of Object.entries(meta)) {
     const attribute = key.startsWith('og:') ? 'property' : 'name';
@@ -41,14 +43,20 @@ for (const path of [...pagePaths, '/404']) {
     tags.push(`<script data-page-seo type="application/ld+json">${json}</script>`);
   }
 
-  const markup = renderToString(<StaticRouter basename={basename} location={location}><AppRoutes /></StaticRouter>);
+  const markup = renderToString(<StaticRouter basename={basename} location={location}><AppRoutes appMode={view === 'app'} /></StaticRouter>);
   const html = template
     .replace(/<html lang="[^"]*"/, `<html lang="${lang}"`)
     .replace(/<title>.*?<\/title>/, () => tags.join('\n'))
-    .replace(root, () => `<div id="root" data-prerendered-path="${escape(location)}">${markup}</div>`);
+    .replace(root, () => `<div id="root" data-prerendered-path="${escape(location)}" data-view="${view}">${markup}</div>`);
   const file = join(dist, location === '/' ? 'index.html' : `${location.slice(1)}.html`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, html);
+}
+
+for (const path of [...pagePaths, '/404']) {
+  renderPage(path);
+  renderPage(path, 'app');
+  renderPage(path, 'web');
 }
 
 if (lang === 'id') {

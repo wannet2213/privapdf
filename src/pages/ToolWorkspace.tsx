@@ -30,8 +30,10 @@ import { verifyTextEdits } from '../lib/edit-verify';
 import { preloadOfficeConverter } from '../engines/office-native';
 import { locale, tr } from '../lib/i18n';
 import { ToolGuide } from '../components/ToolGuide';
-import { toolSearchNames } from '../lib/seo';
+import { AppWorkspace } from '../components/AppWorkspace';
+import { AppIcon } from '../components/AppIcon';
 
+const INITIAL_STATUS = tr('Pilih file dari perangkatmu.', 'Choose files from your device.');
 const STALL_AFTER_MS = 20000;
 const STALL_HINT = tr(' — tidak ada kemajuan ±20 detik. Bila terus berhenti, muat ulang halaman (refresh) lalu ulangi proses.', ' — no progress for ±20 seconds. If it stays stuck, reload the page (refresh) and run it again.');
 
@@ -85,32 +87,52 @@ const formatSize = (n: number) => n < 1024 * 1024 ? `${Math.round(n / 1024)} KB`
 
 const SIMPLE_BUTTON_TOOLS = new Set(['image-to-pdf', 'office-to-pdf', 'sanitize']);
 
-export function ToolWorkspace() {
+function AppSourceLabel({ files }: { files: SessionFile[] }) {
+  if (!files.length) return <>
+    <span className="app-paper"><UploadIcon /></span>
+    <span className="app-button"><AppIcon name="folder" />{tr('Pilih file', 'Choose files')}</span>
+    <small>{tr('atau letakkan file di sini', 'or drop files here')}</small>
+  </>;
+  return <>
+    <AppIcon name="document" />
+    <span>{files.length === 1 ? files[0].name : tr(`${files.length} file dipilih`, `${files.length} files selected`)}
+      <small>{formatSize(files.reduce((total, file) => total + file.size, 0))}</small>
+    </span>
+    <strong>{tr('Ganti file', 'Replace files')}</strong>
+  </>;
+}
+
+export function ToolWorkspace({ appMode = false }: { appMode?: boolean }) {
   const { toolId } = useParams();
   const tool = tools.find((item) => item.id === toolId);
   if (!tool) return <div className="page">
     <h1>{tr('Alat tidak ditemukan', 'Tool not found')}</h1>
     <Link to="/tools">{tr('Lihat semua alat PDF', 'See all PDF tools')}</Link>
   </div>;
+  const title = tool.searchName || tool.label;
+  const panel = tool.id === 'scan-document'
+    ? <ScanDocumentPanel accept={tool.accept} appMode={appMode} />
+    : <Workspace key={tool.id} tool={tool} appMode={appMode} />;
+
+  if (appMode) return <AppWorkspace tool={tool}>{panel}</AppWorkspace>;
+
   return <div className="workspace page">
     <Link className="back" to="/tools">← {tr('semua tools', 'all tools')}</Link>
     <div className="eyebrow">WORKSPACE / {tool.id.toUpperCase()}</div>
-    <h1>{toolSearchNames[tool.id] || tool.label}</h1>
+    <h1>{title}</h1>
     <p className="lead">{tool.description}</p>
-    {tool.id === 'scan-document'
-      ? <ScanDocumentPanel accept={tool.accept} />
-      : <Workspace key={tool.id} tool={tool} />}
+    {panel}
     <ToolGuide toolId={tool.id} />
   </div>;
 }
 
-function Workspace({ tool }: { tool: Tool }) {
+function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   const toolId = tool.id;
   const ref = useRef<HTMLInputElement>(null);
   const addMoreRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<SessionFile[]>([]);
   const filesRef = useRef<SessionFile[]>([]);
-  const [status, setStatus] = useState(tr('Pilih file dari perangkatmu.', 'Choose files from your device.'));
+  const [status, setStatus] = useState(INITIAL_STATUS);
   const [phase, setPhase] = useState<Phase>();
   const [pageCount, setPageCount] = useState(0);
   const [reorderOrder, setReorderOrder] = useState<number[]>([]);
@@ -182,7 +204,7 @@ function Workspace({ tool }: { tool: Tool }) {
   const removeFile = (index: number) => {
     setFiles((prev) => {
       const next = prev.filter((_, i) => i !== index);
-      setStatus(next.length ? tr(`${next.length} file tersisa.`, `${next.length} file(s) left.`) : tr('Pilih file dari perangkatmu.', 'Choose files from your device.'));
+      setStatus(next.length ? tr(`${next.length} file tersisa.`, `${next.length} file(s) left.`) : INITIAL_STATUS);
       return next;
     });
   };
@@ -422,13 +444,24 @@ function Workspace({ tool }: { tool: Tool }) {
     runWorker('protect', [files[0].bytes], opts);
   };
 
-  const handleDrop = (event: DragEvent<HTMLButtonElement>) => { event.preventDefault(); setDragOver(false); choose(event.dataTransfer.files); };
+  const handleDrop = (event: DragEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    setDragOver(false);
+    if (!appMode || !busy) void choose(event.dataTransfer.files);
+  };
+  const appPickerClass = files.length ? 'app-source' : 'app-drop';
 
   return <>
-    <button className={`drop compact ${dragOver ? 'is-drag-over' : ''} ${dropRejected ? 'drop-rejected' : ''}`} onClick={() => ref.current?.click()} onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }} onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
-      <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
-      <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
-      <small>{tr('Tidak ada upload ke server', 'Nothing is uploaded to a server')}</small>
+    <button className={`${appMode ? appPickerClass : 'drop compact'} ${dragOver ? 'is-drag-over' : ''} ${dropRejected ? 'drop-rejected' : ''}`}
+      disabled={appMode && busy} onClick={() => ref.current?.click()}
+      onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }}
+      onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
+      onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
+      {appMode ? <AppSourceLabel files={files} /> : <>
+        <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
+        <span>{dropRejected ? tr('Format file tidak didukung', 'File format not supported') : files.length ? tr(`${files.length} file dipilih`, `${files.length} file(s) selected`) : tr('Pilih atau jatuhkan file lokal', 'Choose or drop local files')}</span>
+        <small>{tr('Tidak ada upload ke server', 'Nothing is uploaded to a server')}</small>
+      </>}
     </button>
     <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => choose(e.target.files)} />
 
@@ -465,11 +498,11 @@ function Workspace({ tool }: { tool: Tool }) {
     )}
 
     {files.length > 0 && toolId === 'pdf-to-image' && (
-      <ToolOptionsForm fields={PDF_TO_IMAGE_FIELDS} onProcess={handlePdfToImage} onSecondary={handlePdfToImageZip} secondaryLabel={tr('Konversi halaman → ZIP', 'Convert pages → ZIP')} busy={busy} submitLabel={pageCount ? tr(`Konversi ${pageCount} halaman →`, `Convert ${pageCount} pages →`) : tr('Konversi semua halaman →', 'Convert all pages →')} />
+      <ToolOptionsForm expandChoices={appMode} fields={PDF_TO_IMAGE_FIELDS} onProcess={handlePdfToImage} onSecondary={handlePdfToImageZip} secondaryLabel={tr('Konversi halaman → ZIP', 'Convert pages → ZIP')} busy={busy} submitLabel={pageCount ? tr(`Konversi ${pageCount} halaman →`, `Convert ${pageCount} pages →`) : tr('Konversi semua halaman →', 'Convert all pages →')} />
     )}
 
     {files.length > 0 && toolId === 'compress' && (
-      <ToolOptionsForm fields={COMPRESS_FIELDS} onProcess={handleCompress} busy={busy} submitLabel={tr('Kompres PDF →', 'Compress PDF →')}>
+      <ToolOptionsForm expandChoices={appMode} fields={COMPRESS_FIELDS} onProcess={handleCompress} busy={busy} submitLabel={tr('Kompres PDF →', 'Compress PDF →')}>
         <p className="split-hint">{tr('Ringan hampir tidak mengecilkan PDF hasil scan atau yang penuh foto. Untuk itu pilih Sedang atau Kuat, tapi teks di hasilnya tidak bisa dipilih atau dicari lagi.', 'Light barely shrinks scanned or photo-heavy PDFs. For those pick Medium or Strong, but the text in the result can no longer be selected or searched.')}</p>
       </ToolOptionsForm>
     )}
@@ -483,7 +516,7 @@ function Workspace({ tool }: { tool: Tool }) {
     )}
 
     {files.length > 0 && toolId === 'n-up' && (
-      <ToolOptionsForm fields={NUP_FIELDS} onProcess={(values) => runWorker('n-up', [files[0].bytes], { layout: values.layout, filename: files[0].name })} busy={busy} submitLabel={tr('Susun halaman →', 'Arrange pages →')}>
+      <ToolOptionsForm expandChoices={appMode} fields={NUP_FIELDS} onProcess={(values) => runWorker('n-up', [files[0].bytes], { layout: values.layout, filename: files[0].name })} busy={busy} submitLabel={tr('Susun halaman →', 'Arrange pages →')}>
         <p className="split-hint">{tr('Buklet: cetak bolak-balik dengan balik di sisi pendek (short edge), tumpuk, lalu lipat di tengah. Jumlah halaman dilengkapi halaman kosong sampai kelipatan 4.', 'Booklet: print double-sided flipping on the short edge, stack, then fold in the middle. Blank pages are added up to a multiple of 4.')}</p>
       </ToolOptionsForm>
     )}
@@ -581,7 +614,7 @@ function Workspace({ tool }: { tool: Tool }) {
       }} disabled={busy}>{busy ? tr('Memproses…', 'Processing…') : tr('Jalankan proses →', 'Run →')}</button>
     )}
 
-    <div className="status" role="status" aria-live="polite">
+    <div className="status" role="status" aria-live="polite" hidden={appMode && status === INITIAL_STATUS}>
       <span className={phase ? 'pulse' : ''} />{status}{stalled ? STALL_HINT : ''}
     </div>
   </>;

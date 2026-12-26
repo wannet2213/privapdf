@@ -1,0 +1,88 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { defaultView, viewKey, viewPath, type View } from '../lib/app-path';
+import { lang, tr } from '../lib/i18n';
+import { localizedPath } from '../lib/page-language';
+import { AppIcon } from './AppIcon';
+
+export function ViewMenu({ view }: { view: View }) {
+  const { pathname, search, hash } = useLocation();
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [preference, setPreference] = useState<View>('app');
+  const [message, setMessage] = useState('');
+  const app = view === 'app';
+  const otherLanguage = lang === 'id' ? 'en' : 'id';
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const switchUrl = localizedPath(viewPath(path, app ? 'web' : 'app'), lang) + search + hash;
+  const languageUrl = localizedPath(viewPath(path, view), otherLanguage) + search + hash;
+
+  useEffect(() => {
+    if (menu.current) menu.current.open = false;
+  }, [pathname, search, hash]);
+
+  useEffect(() => {
+    function dismiss(event: Event) {
+      if (menu.current && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    }
+    function refresh() {
+      setPreference(defaultView());
+      setMessage('');
+    }
+    refresh();
+    window.addEventListener('storage', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('pageshow', refresh);
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, []);
+
+  function save(next: View) {
+    try {
+      localStorage.setItem(viewKey, next);
+      setPreference(next);
+      setMessage(tr('Tersimpan di browser ini.', 'Saved in this browser.'));
+    } catch {
+      setMessage(tr('Browser tidak dapat menyimpan pilihan ini.', 'Your browser could not save this choice.'));
+    }
+  }
+
+  return <details className="view-menu" ref={menu} onKeyDown={(event) => {
+    if (event.key === 'Escape') {
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector('summary')?.focus();
+    }
+  }}>
+    <summary aria-label={tr('Opsi tampilan dan bahasa', 'View and language options')}>
+      <AppIcon name="more" />
+    </summary>
+    <div className="view-options" onClick={(event) => {
+      if ((event.target as Element).closest('a') && menu.current) menu.current.open = false;
+    }}>
+      <a href={switchUrl} className="view-switch">
+        <AppIcon name={app ? 'web' : 'grid'} />
+        {app ? tr('Versi web', 'Web version') : tr('Versi aplikasi', 'App version')}
+        <AppIcon name="arrow" />
+      </a>
+      <fieldset>
+        <legend>{tr('Tampilan default', 'Default view')}</legend>
+        <div className="view-choice">
+          <label><input type="radio" name="default-view" checked={preference === 'app'}
+            onChange={() => save('app')} />{tr('Aplikasi', 'App')}</label>
+          <label><input type="radio" name="default-view" checked={preference === 'web'}
+            onChange={() => save('web')} />{tr('Web klasik', 'Classic web')}</label>
+        </div>
+        <small role="status">{message || tr('Saat membuka PrivaPDF di browser ini.', 'When you open PrivaPDF in this browser.')}</small>
+      </fieldset>
+      <a href={languageUrl} hrefLang={otherLanguage} lang={otherLanguage}>
+        <AppIcon name="globe" />{otherLanguage === 'en' ? 'English' : 'Bahasa Indonesia'}
+      </a>
+      <Link to="/privacy"><AppIcon name="shield" />{tr('Privasi', 'Privacy')}</Link>
+      <Link to="/credits"><AppIcon name="info" />{tr('Kredit dan lisensi', 'Credits and licenses')}</Link>
+    </div>
+  </details>;
+}

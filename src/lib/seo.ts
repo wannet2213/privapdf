@@ -33,27 +33,6 @@ const sections: Record<string, [string, string]> = {
   ],
 };
 
-export const toolSearchNames: Record<string, string> = {
-  merge: tr('Gabung PDF', 'Merge PDF'),
-  'delete-pages': tr('Hapus Halaman PDF', 'Delete PDF Pages'),
-  'reorder-pages': tr('Urutkan Halaman PDF', 'Reorder PDF Pages'),
-  rotate: tr('Putar Halaman PDF', 'Rotate PDF Pages'),
-  'page-numbers': tr('Tambah Nomor Halaman PDF', 'Add PDF Page Numbers'),
-  watermark: tr('Tambah Watermark PDF', 'Watermark PDF'),
-  'n-up': tr('Cetak Beberapa Halaman PDF per Lembar', 'Print PDF Pages per Sheet'),
-  crop: tr('Potong Halaman PDF', 'Crop PDF Pages'),
-  unlock: tr('Buka Proteksi PDF', 'Unlock PDF'),
-  protect: tr('Beri Password pada PDF', 'Password Protect PDF'),
-  metadata: tr('Edit Metadata PDF', 'Edit PDF Metadata'),
-  'pdf-to-image': tr('Ubah PDF ke JPG atau PNG', 'Convert PDF to JPG or PNG'),
-  'extract-text': tr('Ekstrak Teks dari PDF', 'Extract Text from PDF'),
-  sign: tr('Tanda Tangan PDF', 'Sign PDF'),
-  'fill-form': tr('Isi Formulir PDF', 'Fill PDF Forms'),
-  flatten: tr('Ratakan Formulir PDF', 'Flatten PDF Forms'),
-  'image-to-pdf': tr('Ubah JPG atau PNG ke PDF', 'Convert JPG or PNG to PDF'),
-  'scan-document': tr('Scan Dokumen ke PDF', 'Scan Documents to PDF'),
-};
-
 const priorityTools: Record<string, [string, string]> = {
   merge: [
     tr('Gabung PDF Tanpa Upload', 'Merge PDF Without Uploading'),
@@ -83,7 +62,7 @@ const priorityTools: Record<string, [string, string]> = {
 };
 
 for (const tool of tools) {
-  const name = toolSearchNames[tool.id] || tool.label;
+  const name = tool.searchName || tool.label;
   sections[`/tools/${tool.id}`] = priorityTools[tool.id] || [name, tool.description];
 }
 

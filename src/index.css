@@ -354,8 +354,62 @@ footer a:hover, .prose a:hover { color: var(--accent-hover); }
 .tools-page .eyebrow, .tools-page h1 { text-align: center; }
 .tools-page .lead { text-align: center; }
 
+.tool-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 11px;
+  min-height: 42px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--ink-faint);
+}
+.tool-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.tool-search svg { width: 19px; height: 19px; flex: none; }
+.tool-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 600 16px var(--font-sans);
+}
+.tool-search input:focus { outline: none; }
+.tool-search input::-webkit-search-cancel-button { appearance: none; }
+.tool-search button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border: 0;
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border-radius: 50%;
+  color: inherit;
+}
+.tool-search button:hover { background: var(--band); color: var(--accent); }
+.web-search {
+  margin: 24px auto 0;
+  max-width: 520px;
+  min-height: 48px;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+.web-search-status {
+  margin: 10px auto 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.web-search-status:empty { margin: 0 0 24px; }
+.web-search-status:not(:empty) + .tool-grid .tool-card { animation: none; }
+
 .tool-list {
-  margin-top: 44px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
   gap: 14px;
@@ -2156,4 +2210,91 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 .tool-guide a {
   color: var(--accent-hover);
   text-decoration: underline;
+}
+
+/* Menu tampilan bersama untuk mode aplikasi dan web klasik. */
+.view-menu { position: relative; }
+.view-menu summary {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--band);
+  list-style: none;
+  cursor: pointer;
+}
+.view-menu summary::-webkit-details-marker { display: none; }
+.view-menu[open] summary, .view-options a:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.view-options {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: min(285px, calc(100vw - 32px));
+  max-height: calc(100dvh - 84px);
+  overflow-y: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  font-size: 14px;
+  font-weight: 700;
+}
+.view-options a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.view-options svg { width: 19px; height: 19px; }
+.view-switch { color: var(--accent-hover); }
+.view-switch svg:last-child { margin-left: auto; }
+.view-options fieldset {
+  min-width: 0;
+  margin: 8px 0;
+  padding: 12px;
+  border: 0;
+  border-block: 1px solid var(--border);
+}
+.view-options legend { float: left; width: 100%; padding: 0 0 9px; }
+.view-choice {
+  clear: both;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--band);
+}
+.view-choice label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.view-choice input { margin: 0; cursor: pointer; }
+.view-choice label:has(:checked) {
+  color: var(--accent-hover);
+  background: var(--surface);
+  box-shadow: var(--shadow-xs);
+}
+.view-options small { display: block; margin-top: 8px; font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+
+@media (max-width: 700px) {
+  .web-header .view-menu { margin-left: auto; }
+  .web-header { padding-inline: 14px; gap: 10px; }
+  .web-header nav { margin: 0; }
+}
+@media (max-width: 435px) {
+  .web-header nav a[href$="/privacy"] { display: none; }
+  .web-header nav { gap: 10px; font-size: 13px; }
+  .web-header .brand { font-size: 19px; }
 }

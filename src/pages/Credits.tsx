@@ -1,6 +1,6 @@
 import { tr } from '../lib/i18n';
 
-const LIBS: [name: string, url: string, license: string, role: [string, string]][] = [
+export const LIBS: [name: string, url: string, license: string, role: [string, string]][] = [
   ['pdf-lib', 'https://github.com/Hopding/pdf-lib', 'MIT', ['Menyusun & menyunting PDF', 'Building & editing PDFs']],
   ['@pdf-lib/fontkit', 'https://github.com/Hopding/fontkit', 'MIT', ['Font kustom TTF/OTF', 'Custom TTF/OTF fonts']],
   ['PDF.js', 'https://github.com/mozilla/pdf.js', 'Apache-2.0', ['Pratinjau, render & ekstrak teks', 'Preview, rendering & text extraction']],

@@ -25,4 +25,20 @@ describe('i18n', () => {
     }
     expect((await load('/english')).lang).toBe('id');
   });
+
+  it.each(['/app/tools', '/en/app/tools'])('mencari alat dalam kedua bahasa di %s', async (path) => {
+    const { lang } = await load(path);
+    const { searchTools, tools } = await import('../../src/tools/registry');
+    expect(searchTools('gabung PDF')[0].label).toBe(lang === 'id' ? 'Gabungkan PDF' : 'Merge PDF');
+    for (const [query, id] of [
+      ['merge PDF', 'merge'], ['tanda tangan', 'sign'], ['remove background', 'remove-bg'],
+      ['hapus latar', 'remove-bg'], ['buka proteksi', 'unlock'], ['shrink', 'compress'],
+      ['perkecil ukuran', 'compress'], ['PUTAR  pages', 'rotate'],
+      ['gambar ke PDF', 'image-to-pdf'], ['PDF to image', 'pdf-to-image'],
+    ]) {
+      expect(searchTools(query)[0]?.id, query).toBe(id);
+    }
+    expect(searchTools('gabung', ['split'])).toEqual([]);
+    expect(searchTools('  ')).toEqual(tools);
+  });
 });

@@ -27,12 +27,14 @@ function toDraftPage({ url: _url, originalThumbnailUrl: _original, previewUrl: _
   return page;
 }
 
-export function ScanDocumentPanel({ accept }: { accept?: string }) {
+type ScannerProps = { accept?: string; appMode?: boolean };
+
+export function ScanDocumentPanel({ accept, appMode }: ScannerProps) {
   const [session, setSession] = useState(0);
-  return <ScanDocumentSession key={session} accept={accept} restart={() => setSession((value) => value + 1)} />;
+  return <ScanDocumentSession key={session} accept={accept} appMode={appMode} restart={() => setSession((value) => value + 1)} />;
 }
 
-function ScanDocumentSession({ accept, restart }: { accept?: string; restart: () => void }) {
+function ScanDocumentSession({ accept, appMode, restart }: ScannerProps & { restart: () => void }) {
   const input = useRef<HTMLInputElement>(null);
   const cameraInput = useRef<HTMLInputElement>(null);
   const picker = useRef<'open' | 'returning' | null>(null);
@@ -360,7 +362,9 @@ function ScanDocumentSession({ accept, restart }: { accept?: string; restart: ()
     };
   }, []);
 
-  return <section className="scan-panel" aria-label={tr('Pemindai dokumen', 'Document scanner')}>
+  const start = appMode && !pages.length;
+  return <section className={start ? 'scan-panel app-scan-start' : 'scan-panel'} aria-label={tr('Pemindai dokumen', 'Document scanner')}>
+    {start && <img src="/scan-illustration.webp" alt="" />}
     <div className="scan-sources">
       <label className={`primary scan-device-camera${busy || draft || full ? ' is-disabled' : ''}`}>
         <ToolIcon id="scan-document" />
@@ -385,7 +389,9 @@ function ScanDocumentSession({ accept, restart }: { accept?: string; restart: ()
 
     {error && <p className="scan-error" role="alert">{error}</p>}
     {storageError && <p className="scan-error" role="alert">{tr('Browser tidak dapat menyimpan perubahan draf. Unduh PDF sebelum memuat ulang halaman.', 'The browser could not save draft changes. Download the PDF before reloading.')}</p>}
-    <div className="scan-body">
+    {start ? <p className="app-scan-note">{restoring ? tr('Membuka draf scan…', 'Opening scan draft…')
+      : tr('Draf dihapus saat kamu meninggalkan pemindai.', 'The draft is cleared when you leave the scanner.')}</p>
+      : <div className="scan-body">
       <div className="scan-stage">
         {current && draft ? <ScanCornerEditor src={current.url} width={current.width} height={current.height}
           quad={draft} onChange={editCorners} controlsId={cornerHelpId} disabled={busy} />
@@ -442,11 +448,15 @@ function ScanDocumentSession({ accept, restart }: { accept?: string; restart: ()
                 {current.quad && <button type="button" className="ghost-btn" disabled={busy} onClick={() => void useOriginal()}>{tr('Pakai foto asli', 'Use original photo')}</button>}
               </div>
             </div>
-            <label>{tr('Filter halaman', 'Page filter')}
+            {appMode ? <fieldset className="app-filters-scan">
+              <legend>{tr('Filter halaman', 'Page filter')}</legend>
+              {filters.map(({ value, label }) => <button key={value} type="button" className="ghost-btn"
+                aria-pressed={current.filter === value} disabled={busy} onClick={() => void changeFilter(value)}>{label}</button>)}
+            </fieldset> : <label>{tr('Filter halaman', 'Page filter')}
               <select value={current.filter} disabled={busy} onChange={(event) => void changeFilter(event.target.value as ScanPage['filter'])}>
                 {filters.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
               </select>
-            </label>
+            </label>}
             {currentFilter?.description && <p className="scan-filter-hint">{currentFilter.description}</p>}
             <div className="scan-edits">
               <button type="button" className="ghost-btn" disabled={busy} onClick={() => void run('', async () => { await commitPage({ ...current, rotation: (current.rotation + 90) % 360 }); })}>{tr('Putar 90°', 'Rotate 90°')}</button>
@@ -462,7 +472,7 @@ function ScanDocumentSession({ accept, restart }: { accept?: string; restart: ()
             {tr('Draf dihapus saat kamu meninggalkan pemindai.', 'The draft is cleared when you leave the scanner.')}</small>
         </div>
       </div>
-    </div>
+    </div>}
     <p className="scan-status" role="status">{draft ? '' : status}</p>
   </section>;
 }

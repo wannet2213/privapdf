@@ -89,7 +89,7 @@ createServer((req, res) => {
   const isPage = !extname(pathname) && !/^\/(assets|wasm|models|imgly|tesseract)\//.test(pathname);
   let file = pathname === '/' ? join(ROOT, 'index.html') : target;
   let fileStat = statFile(file);
-  let status = /^\/(?:en\/)?404\/?$/.test(pathname) ? 404 : 200;
+  let status = /^\/(?:en\/)?(?:(?:app|web)\/)?404\/?$/.test(pathname) ? 404 : 200;
 
   if (!fileStat && isPage) {
     file = `${target}.html`;
@@ -100,7 +100,9 @@ createServer((req, res) => {
     }
     if (!fileStat) {
       status = 404;
-      file = join(ROOT, /^\/en(?:\/|$)/.test(pathname) ? 'en/404.html' : '404.html');
+      const language = /^\/en(?:\/|$)/.test(pathname) ? 'en/' : '';
+      const mode = pathname.match(/^\/(?:en\/)?(app\/|web\/)/)?.[1] ?? '';
+      file = join(ROOT, `${language}${mode}404.html`);
       fileStat = statFile(file);
     }
   }

@@ -2,13 +2,18 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
+import './app-mode.css';
 import { lang } from './lib/i18n';
+import { defaultView, resolveView } from './lib/app-path';
 
 document.documentElement.lang = lang;
 const root = document.getElementById('root')!;
-const app = <StrictMode><App /></StrictMode>;
 const path = window.location.pathname.replace(/\/+$/, '') || '/';
-if (root.dataset.prerenderedPath === path) {
+const { view, basename } = resolveView(path, defaultView());
+const app = <StrictMode><App basename={basename} appMode={view === 'app'} /></StrictMode>;
+// Static HTML has no query or fragment. Rebuild links that need either on first load.
+const matchesPage = root.dataset.prerenderedPath === path && root.dataset.view === view;
+if (matchesPage && !window.location.search && !window.location.hash) {
   hydrateRoot(root, app);
 } else {
   createRoot(root).render(app);

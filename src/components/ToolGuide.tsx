@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { tr } from '../lib/i18n';
-import { toolSearchNames } from '../lib/seo';
 import { tools } from '../tools/registry';
 
-const guides: Record<string, { steps: string[]; detail: string; related: string[] }> = {
+export const guides: Record<string, { steps: string[]; detail: string; related: string[] }> = {
   merge: {
     steps: [
       tr('Pilih dua atau lebih file PDF.', 'Choose two or more PDF files.'),
@@ -96,8 +95,9 @@ export function ToolGuide({ toolId }: { toolId: string }) {
     <ol>{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
     <p>{guide.detail}</p>
     <h3>{tr('Alat terkait', 'Related tools')}</h3>
-    <ul>{guide.related.map((id) => <li key={id}>
-      <Link to={`/tools/${id}`}>{toolSearchNames[id] || tools.find((tool) => tool.id === id)?.label}</Link>
-    </li>)}</ul>
+    <ul>{guide.related.map((id) => {
+      const tool = tools.find((item) => item.id === id);
+      return <li key={id}><Link to={`/tools/${id}`}>{tool?.searchName || tool?.label}</Link></li>;
+    })}</ul>
   </section>;
 }
