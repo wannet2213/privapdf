@@ -1,59 +1,59 @@
 # PrivaPDF
 
-[Buka PrivaPDF](https://privapdf.my.id/) · [English](./README.en.md)
+[Open PrivaPDF](https://privapdf.my.id/en) · [Bahasa Indonesia](./README.id.md)
 
-Dengan PrivaPDF, kamu bisa memindai beberapa lembar dokumen, menggabungkannya menjadi satu PDF, lalu menandatangani dan mengunduh salinannya. Semua file diproses di browser. Kamu tidak perlu membuat akun atau mengunggah dokumen ke server.
+Scan a stack of paper, put the pages in order, and sign the finished PDF in your browser. PrivaPDF processes your files on your device. You don’t need an account, and your documents stay on your device.
 
-PrivaPDF memakai React, Vite, dan WebAssembly (WASM). Kode sumbernya menggunakan lisensi **AGPL-3.0-or-later**. Fitur Hapus latar menjalankan model ISNet dari IMG.LY langsung di browser dengan ONNX Runtime Web. Model U²-Net dan ISNet dari rembg menggunakan Apache-2.0. Untuk pengenalan teks, PrivaPDF memakai `tesseract.js` (Apache-2.0) dan data bahasa dari `@tesseract.js-data` (MIT).
+PrivaPDF uses React, Vite, and WebAssembly (WASM). The source code is licensed under **AGPL-3.0-or-later**. The background removal tool runs IMG.LY’s ISNet models directly in the browser with ONNX Runtime Web. The U²-Net and ISNet models from rembg use Apache-2.0. Text recognition uses `tesseract.js` (Apache-2.0) and language data from `@tesseract.js-data` (MIT).
 
-## Memilih tampilan dan bahasa
+## Choosing a view and language
 
-Saat pertama kali membuka situs, kamu akan melihat tampilan aplikasi. Dari menu tiga titik di kanan atas, kamu bisa beralih ke web klasik atau memilih tampilan bawaan untuk browser itu. Untuk langsung membuka tampilan tertentu, gunakan [mode aplikasi](https://privapdf.my.id/app) atau [web klasik](https://privapdf.my.id/web).
+PrivaPDF opens in app view on your first visit. Use the three-dot menu in the top right to switch views or set the default for this browser. You can also open [app view](https://privapdf.my.id/en/app) or [classic web](https://privapdf.my.id/en/web) directly.
 
-Kedua tampilan mendukung bahasa Indonesia dan Inggris. Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” terlepas dari bahasa tampilan. Di beranda aplikasi, pilih **Atur** untuk menyimpan hingga enam alat di Akses cepat.
+Both views support English and Indonesian. Search for “merge PDF” or “gabung PDF” in either language. To keep your most frequently used tools handy, go to Home in app view and select **Customize**. You can add up to six tools to Quick access.
 
-## 30 alat yang tersedia
+## All 30 tools
 
-| Alat | Yang bisa kamu lakukan |
+| Tool | What you can do |
 | --- | --- |
-| Gabungkan PDF | Satukan beberapa PDF, atur urutan file atau halaman, dan hapus halaman yang tidak perlu. |
-| Pisahkan PDF | Simpan halaman, rentang, atau kelompok halaman sebagai PDF terpisah atau dalam satu ZIP. |
-| Hapus halaman | Pilih halaman yang ingin dibuang dari salinan PDF. |
-| Susun ulang halaman | Seret halaman ke urutan yang kamu inginkan. |
-| Putar halaman | Atur arah setiap halaman secara terpisah. |
-| Nomor halaman | Pilih posisi, jenis huruf, nomor awal, dan angka biasa atau Romawi. |
-| Tanda air | Tambahkan teks atau gambar di tengah, di posisi pilihanmu, atau berulang di seluruh halaman. Kamu juga bisa memilih font TTF atau OTF. |
-| Halaman per lembar | Susun dua atau empat halaman per lembar, atau buat buklet lipat tengah. Rotasi dan potongan tiap halaman tetap berlaku. Untuk buklet, PrivaPDF menambahkan halaman kosong jika perlu agar jumlahnya kelipatan empat. |
-| Potong halaman | Atur batas potong tiap halaman atau gunakan batas yang sama untuk semua halaman. |
-| Kompres PDF | Pilih Ringan untuk mempertahankan teks. Sedang dan Kuat mengubah halaman menjadi JPEG pada 144 dan 108 dpi. Kedua pilihan ini hanya memulai unduhan jika file baru lebih kecil. |
-| Hapus proteksi | Gunakan qpdf untuk membuka PDF dengan kata sandi pengguna atau menghapus batasan pemilik. |
-| Lindungi PDF | Buat kata sandi untuk membuka PDF dengan enkripsi AES-256. Kamu juga bisa membuat kata sandi pemilik. |
-| Sematkan file | Tambahkan hingga sembilan lampiran dalam format apa pun tanpa menambah halaman PDF. Lampiran lama tetap ada. |
-| Ekstrak lampiran | Periksa nama dan ukuran file di dalam PDF. Unduh satu per satu atau sekaligus dalam ZIP. |
-| Edit metadata | Ubah judul, penulis, subjek, kata kunci, dan aplikasi pembuat PDF. PrivaPDF menulis ulang XMP, mempertahankan identitas PDF/A, dan membuang informasi revisi lama. |
-| Edit teks PDF | Ubah baris teks atau tambahkan teks baru, termasuk dalam mode layar penuh. PrivaPDF memeriksa hasilnya setelah menyimpan. |
-| Sensor PDF | Tutupi data pribadi dengan kotak hitam. Halaman yang disensor berubah menjadi gambar 144 dpi. Teks di halaman lain tetap bisa dipilih. |
-| Bersihkan PDF | Hapus metadata, lampiran, JavaScript, tindakan otomatis, dan riwayat revisi sebelum membagikan dokumen. |
-| PDF ke gambar | Simpan tiap halaman sebagai PNG atau JPEG. Unduh terpisah atau dalam satu ZIP. |
-| Scan dokumen | Ambil foto dengan kamera ponsel atau pilih JPG, PNG, WebP, maupun HEIC jika browser mendukungnya. Periksa sudut, perspektif, dan filter tiap halaman sebelum mengunduh satu PDF A4 berisi hingga 10 halaman. |
-| OCR hasil scan | Kenali tulisan bahasa Indonesia dan Inggris. Simpan PDF dengan lapisan teks yang bisa dicari dan disalin, atau unduh teks saja sebagai TXT. |
-| Ekstrak teks | Salin teks yang sudah ada di PDF ke satu file TXT. |
-| Tanda tangan / stempel | Buat tanda tangan dengan jari atau mouse, atau pilih PNG atau JPG. Tempatkan di halaman pilihanmu. Ini tanda tangan visual, tanpa sertifikat digital. |
-| Isi formulir | Isi kolom teks, kotak centang, dan daftar pilihan pada AcroForm. Periksa pratinjau sebelum mengunduh. |
-| Ratakan formulir | Jadikan isian dan anotasi bagian dari halaman. Anotasi tanpa tampilan yang tidak bisa diratakan akan dibuang. Tautan tetap ada. Buka proteksi PDF terlebih dahulu jika terkunci. |
-| Gambar ke PDF | Simpan satu PNG atau JPEG sebagai PDF. |
-| Olah gambar | Kompres, ubah ukuran, atau konversi beberapa gambar PNG, JPEG, dan WebP sekaligus. File baru tidak menyertakan data EXIF seperti lokasi dan informasi kamera. |
-| Tanda air gambar | Tambahkan teks atau logo ke foto PNG, JPEG, atau WebP. Pilihannya sama dengan tanda air PDF. Beberapa hasil dikemas dalam ZIP. |
-| Hapus latar | Gunakan salah satu dari empat model AI atau hapus satu warna latar. Simpan PNG transparan atau pilih warna baru, misalnya merah atau biru untuk pas foto. |
-| Office ke PDF | Ubah DOCX, DOC, XLSX, XLS, PPTX, PPT, ODT, ODS, ODP, RTF, CSV, atau HTML menjadi PDF. |
+| Merge PDF | Combine PDFs, rearrange files or pages, and remove pages you don't need. |
+| Split PDF | Split a PDF into separate files by page, range, or group. |
+| Delete pages | Choose which pages to remove and save a new PDF. |
+| Reorder pages | Drag pages into the order you want. |
+| Rotate pages | Rotate one or more PDF pages left, right, or upside down. |
+| Page numbers | Choose the position, font, starting number, and Arabic or Roman numerals. |
+| Watermark | Place text or an image at the center, in a custom position, or in a repeating pattern. You can use your own TTF or OTF fonts. |
+| Pages per sheet | Fit two or four pages on a sheet, or make a folded booklet. The layout respects page rotation and cropping. Booklets get blank pages as needed to make the page count a multiple of four. |
+| Crop pages | Trim each page separately or apply the same crop to the entire PDF. |
+| Compress PDF | Choose Light to keep text selectable. Medium and Strong turn pages into 144 or 108 dpi JPEGs and download the new file only if it is smaller. |
+| Unlock PDF | Use qpdf to unlock a PDF with its user password or remove owner restrictions. |
+| Protect PDF | Protect the PDF with AES-256 encryption. Set a password for opening it and optionally a separate owner password. |
+| Attach files | Embed up to nine files of any type, keeping existing attachments and the original pages. |
+| Extract attachments | Check the names and sizes of embedded files. Download them individually or together in a ZIP file. |
+| Edit metadata | Change the title, author, subject, keywords, and creator. PrivaPDF rewrites XMP, keeps PDF/A identification, and discards old revision information. |
+| Edit PDF text | Edit a line or add text, including in full screen. PrivaPDF checks the saved PDF for unintended changes. |
+| Redact PDF | Black out sensitive details. Marked pages become 144 dpi images. Other pages keep their selectable text. |
+| Sanitize PDF | Remove metadata, attachments, JavaScript, and revision history before sharing a PDF. |
+| PDF to image | Save each page as a PNG or JPEG. Download the images separately or in one ZIP file. |
+| Scan documents | Use your phone camera or choose JPG, PNG, WebP, or HEIC files if supported. Check corners, perspective, and filters before saving up to 10 pages in one A4 PDF. |
+| OCR for scans | Recognize Indonesian and English text. Save a searchable PDF with a text layer or download a TXT file. |
+| Extract text | Save the text from every page of a PDF in one TXT file. |
+| Sign / stamp | Draw a signature or use a PNG or JPG. Place it on the pages you choose. This adds a visible mark without a digital certificate. |
+| Fill out forms | Type in fields, tick checkboxes, and choose options from dropdowns in a PDF form. |
+| Flatten forms | Make form entries and annotations part of the page. Annotations without a usable appearance are discarded, while links remain. Unlock protected files first. |
+| Image to PDF | Save a PNG or JPEG image as a PDF. |
+| Image tools | Resize, compress, or convert PNG, JPEG, and WebP images in batches. This also removes EXIF data such as GPS coordinates. |
+| Image watermark | Add text or a logo to PNG, JPEG, or WebP photos. Use the same controls as for PDFs. Multiple outputs are bundled in a ZIP file. |
+| Remove background | Remove the background with AI or pick a color to erase. Save a transparent PNG or choose a new background color. |
+| Office to PDF | Convert DOCX, DOC, XLSX, XLS, PPTX, PPT, ODT, ODS, ODP, RTF, CSV, or HTML to PDF. |
 
-**Batas ukuran.** Sebagian besar alat menerima hingga 50 MB per file. Untuk alat yang mendukung banyak file, batasnya 10 file dengan total 120 MB per sesi. Hitungan ini mencakup file yang ditambahkan belakangan maupun PDF utama saat menyematkan lampiran. Ekstrak lampiran bisa membuka satu PDF hingga 120 MB. Ukuran total lampiran setelah diekstrak juga dibatasi 120 MB.
+**File limits.** Most tools accept files up to 50 MB each. When a tool accepts multiple files, you can choose up to 10 files totaling 120 MB. This includes files added later to a merge and the main PDF when adding up to nine attachments. Extract attachments accepts a PDF of up to 120 MB and allows up to 120 MB of extracted files in total.
 
-Jika kamu menyeret beberapa file ke alat yang hanya menerima satu file, PrivaPDF memakai file pertama yang formatnya sesuai. Di layar sentuh, tahan kartu atau baris sekitar 0,25 detik sebelum menyeretnya. Jika langsung digeser, halaman akan bergulir. Dengan mouse, kamu bisa langsung menyeretnya.
+If you drop several files on a tool that accepts only one, PrivaPDF uses the first supported file. On a touchscreen, hold a card or row for about a quarter of a second before dragging it. Swiping immediately scrolls the page. With a mouse, drag right away.
 
-## Menjalankan PrivaPDF di komputer sendiri
+## Running PrivaPDF locally
 
-Siapkan npm dan Node.js `^20.19.0` atau `>=22.12.0` sesuai persyaratan Vite 8.
+Install npm and Node.js `^20.19.0` or `>=22.12.0` for Vite 8.
 
 ```bash
 git clone https://github.com/wannet2213/privapdf.git privapdf
@@ -62,96 +62,96 @@ npm ci
 npm run dev
 ```
 
-Buka [localhost:5173](http://localhost:5173). Sebagian besar alat sudah bisa dipakai. Untuk mencoba Office ke PDF, OCR, atau Hapus latar dengan AI sebelum build pertama, jalankan perintah di bawah sesuai kebutuhan, lalu mulai ulang server pengembangan.
+Open [localhost:5173](http://localhost:5173). Most tools work right away. To try Office conversion, OCR, or AI background removal before your first build, run the relevant commands below and restart the development server.
 
-Setiap kali kamu menjalankan `npm run build`, npm menjalankan `setup:office`, `setup:ocr`, `setup:models`, dan `setup:imgly` secara berurutan sebelum TypeScript dan Vite. Build pertama membutuhkan koneksi internet untuk mengunduh model AI. Build berikutnya memakai kembali aset yang sudah tersedia.
+Every `npm run build` runs `setup:office`, `setup:ocr`, `setup:models`, and `setup:imgly` in that order before TypeScript and Vite. The first build needs internet access to download the AI models. Later builds reuse the local files.
 
-### Office ke PDF
+### Office to PDF
 
 ```bash
 npm run setup:office
 ```
 
-Skrip menyiapkan delapan thread untuk LibreOffice, mengatur pemrosesan gambar, dan memperpanjang waktu tunggu awal dari 2 menit menjadi 10 menit. File yang sudah ada di `public/wasm/office/` diperbarui sesuai kebutuhan, termasuk salinan gzip (`.gz`) dan Brotli (`.br`). Dari ukuran awal 237 MB, unduhannya menjadi sekitar 75 MB dengan gzip atau 50 MB dengan Brotli.
+The script sets up eight threads for LibreOffice, configures image processing, and increases the worker startup timeout from 2 to 10 minutes. It updates the files in `public/wasm/office/` as needed, including their gzip and Brotli copies. Compression reduces the 237 MB download to about 75 MB with gzip or 50 MB with Brotli.
 
-Mulai ulang server pengembangan. Saat kamu memilih file, browser mulai memuat LibreOffice. PrivaPDF memakai mesin yang sama untuk mengonversi file itu, lalu menutupnya setelah selesai. Jika proses macet saat membuka dokumen atau menyimpan PDF, PrivaPDF mencoba lagi secara otomatis dari file asli.
+Restart the development server. When you select a file, the browser starts loading LibreOffice. PrivaPDF uses that same instance to convert the file, then closes it. If opening the document or saving the PDF stalls, PrivaPDF automatically retries with the original file.
 
-### Hapus latar dengan AI
+### AI background removal
 
 ```bash
-npm run setup:models   # u2netp (Apache-2.0, ±4 MB) + runtime ONNX → public/models/bg/ (±40 MB)
-npm run setup:imgly    # aset @imgly/background-removal-data (AGPL-3.0) → public/imgly/ (±330 MB, 3 varian ISNet)
+npm run setup:models
+npm run setup:imgly
 ```
 
-| Pilihan | Model | Perkiraan unduhan |
+| Option | Model | Approximate download |
 | --- | --- | --- |
-| Maksimal | imgly ISNet fp32 | 168 MB |
-| Seimbang (bawaan) | imgly ISNet fp16 | 84 MB |
-| Ringan | imgly ISNet quint8 | 42 MB |
-| Cepat | u2netp melalui `onnxruntime-web` | 4 MB |
+| Maximum | imgly ISNet fp32 | 168 MB |
+| Balanced (default) | imgly ISNet fp16 | 84 MB |
+| Light | imgly ISNet quint8 | 42 MB |
+| Fast | u2netp via `onnxruntime-web` | 4 MB |
 
-Saat pertama kali menghapus latar dengan AI, browser mengunduh model yang kamu pilih dan satu versi ONNX. Ukurannya sekitar 11 MB untuk `ort-wasm-simd-threaded.wasm` atau 22 MB jika memakai WebGPU. Browser bisa memakai kembali file tersebut melalui Cache API. Pilihan **Satu warna** tetap bisa dipakai tanpa model AI.
+The first time you use AI, your browser downloads the selected model and one ONNX runtime. The runtime is about 11 MB for `ort-wasm-simd-threaded.wasm` or 22 MB with WebGPU. The browser can reuse the files through the Cache API. **Solid color** works without an AI model.
 
-### OCR bahasa Indonesia dan Inggris
+### English and Indonesian OCR
 
 ```bash
-npm run setup:ocr      # tesseract.js + data bahasa Indonesia & Inggris → public/tesseract/
+npm run setup:ocr
 ```
 
-Skrip menyalin sekitar 16 MB dari `node_modules` tanpa unduhan tambahan. Isinya mencakup worker, tiga versi WASM LSTM, serta data bahasa `best_int`. Browser hanya mengunduh satu versi WASM (sekitar 3,9 MB), data bahasa Indonesia (1,2 MB), dan Inggris (2,9 MB). Totalnya sekitar 8 MB saat pertama digunakan. Tesseract menyimpan data bahasa di IndexedDB.
+This command copies about 16 MB from `node_modules` without downloading anything else. It includes the worker, three WASM LSTM cores, and `best_int` language data. The browser downloads one core (about 3.9 MB), Indonesian data (1.2 MB), and English data (2.9 MB). The first download totals about 8 MB. Tesseract stores language data in IndexedDB.
 
-Setiap build menyalin ulang file OCR dari paket yang terpasang agar versi worker dan berkas inti tetap sesuai dengan `tesseract.js`.
+Each build copies the OCR files from the installed packages to keep the worker and core files in sync with `tesseract.js`.
 
-## Memasang PrivaPDF di server
+## Hosting PrivaPDF
 
-Hasil `npm run build` berupa situs statis di `dist/`. Kamu bisa menyajikannya tanpa server aplikasi atau basis data. Apa pun pilihan hostingnya, periksa tiga hal berikut.
+`npm run build` creates a static site in `dist/`. You can serve it without an application server or a database. Check these settings on any host.
 
-1. **Header untuk Office ke PDF.** Kirim `Cross-Origin-Opener-Policy: same-origin` dan `Cross-Origin-Embedder-Policy: require-corp`. LibreOffice memerlukan `SharedArrayBuffer` yang bergantung pada kedua header ini.
-2. **Alamat halaman.** Sajikan `/tools/merge` dari `tools/merge.html` dan gunakan pola yang sama untuk rute lain. Halaman dan aset yang tidak ada harus mengembalikan HTTP 404. Jika memungkinkan, kirim `Cache-Control: no-cache` untuk HTML.
-3. **Tipe file.** Sajikan `.wasm` sebagai `application/wasm`. Pastikan tidak ada berkas sumber `.ts` di hasil build.
+1. **Headers for Office conversion.** Send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. LibreOffice needs both headers for access to `SharedArrayBuffer`.
+2. **Extensionless URLs.** Serve `/tools/merge` from `tools/merge.html` and follow the same pattern for the other routes. Return HTTP 404 for missing pages and assets. Use `Cache-Control: no-cache` for HTML where possible.
+3. **File types.** Serve `.wasm` as `application/wasm`. Check that the build contains no raw `.ts` source files.
 
-Build menghasilkan `sitemap.xml`, `robots.txt`, dan halaman HTML dalam dua bahasa. Rute utama memakai bahasa Indonesia. Tambahkan `/en` di depan rute untuk bahasa Inggris, misalnya `/en/web/tools/merge`. Alamat kanonis dan sitemap memakai `https://privapdf.my.id`. Untuk domain sendiri, jalankan `VITE_SITE_URL=https://pdf.example.com npm run build`.
+The build generates `sitemap.xml`, `robots.txt`, and HTML in both languages. The main routes use Indonesian. Prefix a route with `/en` for English, as in `/en/web/tools/merge`. Canonical links and the sitemap use `https://privapdf.my.id` by default. For your own domain, run `VITE_SITE_URL=https://pdf.example.com npm run build`.
 
-Setelah situs produksi tersedia, kirim alamat sitemap ke Google Search Console, misalnya `https://privapdf.my.id/sitemap.xml`. Gunakan URL Inspection untuk memeriksa beranda dan halaman alat yang paling sering dipakai.
+After deployment, submit the sitemap URL to Google Search Console, for example `https://privapdf.my.id/sitemap.xml`. Use URL Inspection to check the home page and your most visited tools.
 
-### 1. Server bawaan
+### 1. Built-in server
 
 ```bash
 npm run build
-npm run serve                  # mendengarkan di http://0.0.0.0:8080
-PORT=9000 npm run serve        # port lain
-HOST=127.0.0.1 npm run serve   # hanya lokal
+npm run serve
+PORT=9000 npm run serve
+HOST=127.0.0.1 npm run serve
 ```
 
-Skrip `scripts/serve-dist.mjs` berjalan tanpa dependensi tambahan. Server ini mengirim header keamanan dan COOP/COEP, menangani URL tanpa ekstensi serta respons 404, dan mengatur tipe MIME untuk WASM. Aset dengan hash memakai `immutable`, sementara `index.html` memakai `no-cache`. Jika browser mendukungnya, server memilih Brotli, kemudian gzip, lalu file asli.
+`scripts/serve-dist.mjs` needs no extra dependencies. It handles security headers, COOP/COEP, extensionless URLs, 404 responses, and the WASM MIME type. Hashed assets use `immutable` and `index.html` uses `no-cache`. The server prefers Brotli, then gzip, then the original file, depending on what the browser supports.
 
-Server bawaan menggunakan HTTP. Untuk akses publik, pasang HTTPS melalui reverse proxy atau Cloudflare Tunnel. Office ke PDF hanya berjalan melalui HTTPS atau `localhost`.
+The server uses plain HTTP. For public access, set up HTTPS through a reverse proxy or Cloudflare Tunnel. Office to PDF requires HTTPS or `localhost`.
 
-Untuk menjalankannya sebagai layanan systemd, salin [contoh unit](./systemd/privapdf.service) ke `/etc/systemd/system/`. Sesuaikan `WorkingDirectory`, `ExecStart`, dan `PORT` sebelum menjalankan perintah berikut.
+For systemd, copy the [sample unit](./systemd/privapdf.service) to `/etc/systemd/system/` and adjust `WorkingDirectory`, `ExecStart`, and `PORT`. Then run the following command.
 
 ```bash
 sudo systemctl daemon-reload && sudo systemctl enable --now privapdf
 ```
 
-Setelah memperbarui kode, jalankan `npm run build && sudo systemctl restart privapdf`. Server langsung membaca `dist/` dari disk. File pendukung di `public/` tetap ada setelah `git pull`.
+After updating the source, run `npm run build && sudo systemctl restart privapdf`. The server reads `dist/` directly from disk. The files installed in `public/` survive a `git pull`.
 
-Jika proxy atau tunnel berjalan di komputer yang sama, atur `HOST=127.0.0.1` agar port hanya terbuka secara lokal. Arahkan proxy ke `http://127.0.0.1:<PORT>`. Server bawaan sudah mengirim header keamanan, jadi pastikan proxy tidak menggandakan COOP/COEP. Header ganda bisa membuat browser menolaknya.
+If the proxy or tunnel runs on the same machine, set `HOST=127.0.0.1` to keep the port local and forward requests to `http://127.0.0.1:<PORT>`. The server already sends security headers. Make sure the proxy doesn't duplicate COOP or COEP, since browsers can reject duplicate headers.
 
-### 2. nginx atau Caddy di VPS
+### 2. nginx or Caddy on a VPS
 
-Buat build lalu salin isi `dist/` ke server, misalnya ke `/var/www/privapdf`. Periksa direktori tujuan sebelum menjalankan `rsync --delete` karena file di tujuan yang tidak ada di sumber akan ikut terhapus.
+Build the site and copy `dist/` to a directory such as `/var/www/privapdf`. Check the destination before running `rsync --delete`. It removes files from the destination if they don't exist in the source.
 
 ```bash
 npm run build
 rsync -a --delete dist/ user@server:/var/www/privapdf/
 ```
 
-Contoh konfigurasi nginx untuk `/etc/nginx/conf.d/privapdf.conf`
+Example nginx configuration for `/etc/nginx/conf.d/privapdf.conf`
 
 ```nginx
 server {
     listen 80;
-    server_name contoh-domain-anda.com;      # ganti dengan domainmu
+    server_name your-domain.example;
     root /var/www/privapdf;
     index index.html;
 
@@ -162,26 +162,26 @@ server {
     add_header X-Frame-Options DENY always;
     add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;
 
-    gzip_static on;                          # menyajikan .gz hasil setup:office
+    gzip_static on;
 
     location / {
         try_files $uri $uri.html $uri/ =404;
-        expires epoch;                       # Cache-Control: no-cache
+        expires epoch;
     }
 
     location ~ ^/(assets|wasm|models|imgly|tesseract)/ {
-        try_files $uri =404;                 # aset hilang → 404, bukan index.html
+        try_files $uri =404;
     }
 }
 ```
 
-Contoh konfigurasi Caddy di `Caddyfile`
+Example `Caddyfile`
 
 ```caddyfile
-contoh-domain-anda.com {
+your-domain.example {
     root * /var/www/privapdf
     @page not path /assets/* /wasm/* /models/* /imgly/* /tesseract/*
-    try_files @page {path} {path}.html       # rute atau aset yang hilang tetap 404
+    try_files @page {path} {path}.html
     header {
         Cross-Origin-Opener-Policy same-origin
         Cross-Origin-Embedder-Policy require-corp
@@ -196,128 +196,130 @@ contoh-domain-anda.com {
 }
 ```
 
-Caddy mengurus HTTPS secara otomatis. Untuk nginx, pasang sertifikat TLS, misalnya dengan Certbot. Jika tersedia, aktifkan `brotli_static on;` pada nginx atau `precompressed br` pada Caddy agar unduhan Office sekitar 50 MB dengan Brotli, dibandingkan 75 MB dengan gzip.
+Caddy sets up HTTPS automatically. For nginx, install a TLS certificate with a tool such as Certbot. With `brotli_static on;` in nginx or `precompressed br` in Caddy, the Office download takes about 50 MB with Brotli compared with 75 MB with gzip.
 
-### 3. Cloudflare Pages, Vercel, atau Netlify
+### 3. Cloudflare Pages, Vercel, or Netlify
 
-Repositori ini menyertakan `public/_headers` dan `vercel.json` untuk COOP/COEP dan header keamanan lain. Atur perintah build ke `npm run build` dan direktori hasil ke `dist`. Pastikan layanan hosting bisa menyajikan halaman HTML tanpa ekstensi di URL.
+The repository includes `public/_headers` and `vercel.json` for COOP/COEP and other security headers. Set the build command to `npm run build` and the output directory to `dist`. Check that the host serves HTML pages at extensionless URLs.
 
-Jika layanan hosting mendukung cache build, simpan `public/models/` dan `public/imgly/` agar model AI tidak diunduh ulang setiap kali situs diterbitkan.
+If your host supports build caching, cache `public/models/` and `public/imgly/` to avoid downloading the AI models on every deployment.
 
-Jika layanan hosting membatasi ukuran tiap file hingga 25 MB, sebagian berkas LibreOffice tidak akan muat. Untuk menerbitkan situs tanpa Office, kecualikan folder `dist/wasm/office/` saat mengunggah hasil build.
+If the host limits individual files to 25 MB, some LibreOffice files won't fit. To deploy without Office, exclude `dist/wasm/office/` when uploading the build.
 
-Office ke PDF tidak tersedia pada instalasi tersebut. Alat lain tetap berjalan selama file pendukungnya tersedia. Untuk menyajikan aset Office dari server terpisah, kamu juga perlu menyesuaikan kode pemuatnya.
+Office to PDF will be unavailable on that deployment. Other tools work as long as their own files are present. Serving the Office files separately would also require changes to the loader.
 
-### Kebutuhan tiap fitur
+### Hosting requirements by feature
 
-| Fitur | Yang perlu tersedia di server atau perangkat |
+| Feature | Requirements |
 | --- | --- |
-| 26 alat PDF dan gambar, termasuk kedua alat lampiran | Hosting statis biasa sudah cukup. |
-| Scan dokumen | Hosting statis biasa. Kamera perangkat membuka aplikasi kamera bawaan di ponsel yang mendukungnya. |
-| OCR hasil scan | Sajikan folder `dist/tesseract/` yang dihasilkan saat build. Tidak perlu header khusus. |
-| Hapus latar dengan AI | Sajikan file model dan ONNX. Cache API memerlukan koneksi aman. Jika penyimpanan tidak tersedia, browser mungkin mengunduh ulang model setiap sesi. |
-| Office ke PDF | Sajikan WASM melalui HTTPS atau localhost dengan header COOP/COEP. Buka langsung di Chrome, Edge, atau Firefox versi baru. Pratinjau dalam aplikasi lain dan WebView tidak didukung. |
+| 26 PDF and image tools, including both attachment tools | Standard static hosting. |
+| Scan documents | Standard static hosting. Device camera opens the native camera app on supported phones. |
+| OCR for scans | Serve the `dist/tesseract/` directory generated by the build. No special headers required. |
+| AI background removal | Serve the model files and ONNX. The Cache API needs a secure context. Without it, the browser may need to download the model again each session. |
+| Office to PDF | Serve the WASM files over HTTPS or localhost with COOP/COEP. Open the site directly in a current version of Chrome, Edge, or Firefox. Embedded previews and WebViews aren't supported. |
 
-### Pemeriksaan build dan situs
+### Checking the build and deployment
 
-`npm run build` menjalankan `scripts/check-dist.mjs`. Pemeriksaan ini mencari file `.ts` atau `.tsx` mentah di `dist/`, referensi ke `assets/*.ts`, URL `data:` yang masuk ke `new Worker(<var>)`, dan berkas worker yang hilang. Kesalahan seperti ini pernah lolos pemeriksaan TypeScript dan pengujian lokal, tetapi membuat worker gagal di produksi. Jalankan `npm run check:dist` jika hanya ingin memeriksa hasil build yang sudah ada.
+`npm run build` runs `scripts/check-dist.mjs`. It checks for raw `.ts` and `.tsx` files in `dist/`, references to `assets/*.ts`, `data:` URLs passed to `new Worker(<var>)`, and missing worker bundles. These issues can pass type checks and local tests, then break workers in production. Run `npm run check:dist` to inspect an existing build.
 
-Setelah memasang situs, ganti domain pada contoh berikut dan periksa respons server.
+Replace the example domain with your own and check the server responses after deployment.
 
 ```bash
-curl -sI https://domain-anda.com/ | grep -i cross-origin                 # COOP/COEP tampil
+curl -sI https://your-domain.example/ | grep -i cross-origin
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' \
-  https://domain-anda.com/wasm/office/soffice.wasm                       # 200 application/wasm
+  https://your-domain.example/wasm/office/soffice.wasm
 curl -s -o /dev/null -w '%{http_code}\n' \
-  https://domain-anda.com/assets/tidak-ada.js                            # 404 (bukan 200)
+  https://your-domain.example/assets/tidak-ada.js
 curl -s -o /dev/null -w '%{http_code}\n' \
-  https://domain-anda.com/tesseract/worker.min.js                        # 200 bila OCR dipasang
-curl -s https://domain-anda.com/ | grep -c googleapis                    # harus 0
+  https://your-domain.example/tesseract/worker.min.js
+curl -s https://your-domain.example/ | grep -c googleapis
 ```
 
-## Pengembangan
+Look for both cross-origin headers, a 200 response with `application/wasm`, a 404 for the missing script, and a 200 for the OCR worker if installed. The last command should print 0.
 
-| Perintah | Kegunaan |
+## Development
+
+| Command | Purpose |
 | --- | --- |
-| `npm run dev` | Menjalankan server pengembangan dengan COOP/COEP. |
-| `npm run serve` | Menyajikan isi `dist/` di satu port. |
-| `npm run setup:office` | Menyalin LibreOffice WASM, memperpanjang waktu tunggu, dan membuat salinan gzip serta Brotli. |
-| `npm run setup:models` | Mengunduh u2netp dan ONNX. |
-| `npm run setup:imgly` | Mengunduh model imgly. Skrip memeriksa SHA-256 manifes dan tiap potongan file sebelum menyimpannya. Saat memperbarui versi, tinjau manifes baru lalu perbarui `MANIFEST_SHA256`. |
-| `npm run setup:ocr` | Menyalin Tesseract dan data bahasa. |
-| `npm run check` | Memeriksa tipe TypeScript. |
-| `npm run check:dist` | Memeriksa hasil build tanpa membuat build baru. |
-| `npm test` | Menjalankan seluruh tes Vitest. |
-| `npm run build` | Menyiapkan Office, OCR, dan model AI, lalu membuat dan memeriksa build produksi di `dist/`. |
-| `npm audit` | Memeriksa kerentanan dependensi. |
+| `npm run dev` | Start the development server with COOP/COEP. |
+| `npm run serve` | Serve the production build on one port. |
+| `npm run setup:office` | Copy LibreOffice WASM, extend the timeout, and create gzip and Brotli files. |
+| `npm run setup:models` | Download u2netp and ONNX. |
+| `npm run setup:imgly` | Download the imgly models. The script verifies the manifest SHA-256 and checks each chunk before writing it. Review the new manifest and update `MANIFEST_SHA256` when upgrading. |
+| `npm run setup:ocr` | Copy Tesseract and the language data. |
+| `npm run check` | Check TypeScript types. |
+| `npm run check:dist` | Inspect the current build without rebuilding. |
+| `npm test` | Run all Vitest tests. |
+| `npm run build` | Set up Office, OCR, and the AI models, then build and check the production site in `dist/`. |
+| `npm audit` | Check dependencies for known vulnerabilities. |
 
-Sebelum melakukan push, jalankan `npm run check`, `npm test`, dan `npm audit`. Pastikan semua tes lulus dan audit melaporkan nol kerentanan.
+Before pushing, run `npm run check`, `npm test`, and `npm audit`. Check that all tests pass and the audit reports zero vulnerabilities.
 
-Jika kamu menggunakan tunnel atau domain sendiri, tambahkan nama host ke `VITE_ALLOWED_HOSTS`. Pisahkan beberapa nama dengan koma. Contoh untuk satu domain adalah `VITE_ALLOWED_HOSTS=dev.domainku.com npm run dev`. Hindari `allowedHosts: true` karena Vite memeriksa header `Host` untuk mencegah DNS rebinding.
+For a tunnel or custom development domain, set `VITE_ALLOWED_HOSTS` to a comma-separated list of hostnames. For example, run `VITE_ALLOWED_HOSTS=dev.example.com npm run dev`. Avoid `allowedHosts: true` because Vite checks the `Host` header to prevent DNS rebinding.
 
-Saat membuat worker, tulis `new URL(...)` langsung di dalam `new Worker(...)`. Jika URL disimpan dalam variabel lebih dulu, Vite bisa menyalin file TypeScript mentah sebagai aset biasa. Worker itu kemudian gagal dimuat di produksi.
+Keep `new URL(...)` inside `new Worker(...)`. If you store the URL in a variable first, Vite can treat the TypeScript source as a regular asset and the worker will fail in production.
 
 ```ts
-// benar — Vite membundelnya jadi chunk worker ter-hash
+// Vite bundles this worker with a hashed filename.
 new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 
-// salah — Vite memperlakukannya sebagai aset biasa; .ts mentah ikut ke dist
+// Avoid this pattern. Vite may copy the raw .ts file into dist.
 const url = new URL('./worker.ts', import.meta.url);
 new Worker(url, { type: 'module' });
 ```
 
-### File yang perlu disiapkan setelah menyalin repositori
+### Files omitted from the repository
 
-| Lokasi | Isi | Perintah |
+| Location | Contents | Command |
 | --- | --- | --- |
-| `public/wasm/office/` | LibreOffice WASM sekitar 237 MB beserta salinan gzip dan Brotli. Sebagian file melebihi batas 100 MB untuk file di GitHub. | `npm run setup:office` |
-| `public/models/bg/` | u2netp dan ONNX, sekitar 40 MB | `npm run setup:models` |
-| `public/imgly/` | Tiga varian ISNet, sekitar 330 MB | `npm run setup:imgly` |
-| `public/tesseract/` | Tesseract dan data bahasa, sekitar 16 MB | `npm run setup:ocr` |
-| `dist/` | Situs siap dipasang | `npm run build` |
+| `public/wasm/office/` | LibreOffice WASM, about 237 MB plus gzip and Brotli copies. Some files exceed GitHub's 100 MB file limit. | `npm run setup:office` |
+| `public/models/bg/` | u2netp and ONNX, about 40 MB | `npm run setup:models` |
+| `public/imgly/` | Three ISNet variants, about 330 MB | `npm run setup:imgly` |
+| `public/tesseract/` | Tesseract and language data, about 16 MB | `npm run setup:ocr` |
+| `dist/` | The production site | `npm run build` |
 
-## Privasi dan keamanan
+## Privacy and security
 
-PrivaPDF memproses dokumen dan kata sandi di memori tab browser. Aplikasi tidak mengumpulkan telemetri atau mengirim file ke server. PrivaPDF membersihkan sesi alat PDF saat kamu berpindah alat atau saat browser mengirim `pagehide` atau `beforeunload`. Browser dan sistem operasi tidak menjamin setiap salinan di memori langsung terhapus. Untuk dokumen yang memerlukan kontrol pencegahan kebocoran data (DLP) atau penghapusan forensik, ikuti prosedur keamanan organisasi.
+PrivaPDF processes documents and passwords in browser memory. It doesn't collect telemetry or send documents to a server. PDF tools clear session data when you leave the tool or the browser sends `pagehide` or `beforeunload`. Browsers and operating systems can't guarantee immediate erasure of every copy in memory. Follow your organization's procedures for documents that require data loss prevention (DLP) controls or forensic erasure.
 
-Pemindai menyimpan draf sementara di IndexedDB agar foto bisa dipulihkan jika tab dimuat ulang. Draf dihapus saat kamu meninggalkan pemindai atau ketika browser memberi tahu bahwa sesi berakhir. Jika browser berhenti mendadak, draf yang tertinggal kedaluwarsa setelah 24 jam dan akan dibersihkan ketika kamu kembali membuka pemindai setelah masa itu lewat.
+The scanner keeps a temporary draft in IndexedDB so you can recover photos after a reload. It clears the draft when you leave the scanner or the browser signals the end of the session. If the browser closes unexpectedly, leftover drafts expire after 24 hours. The scanner clears expired drafts the next time it opens.
 
-Browser juga menyimpan pilihan tampilan, daftar Akses cepat, dan file pendukung alat. File yang sudah diunduh tetap ada di perangkat sampai kamu menghapusnya. Buka lampiran hanya jika kamu percaya pada sumbernya.
+Your browser also saves your default view, Quick access shortcuts, and supporting files for the tools. Downloads stay on your device until you delete them. Only open attachments from sources you trust.
 
-[Laporan audit keamanan](./SECURITY-AUDIT.md) mencakup versi pada tanggal audit. Perubahan setelah tanggal itu belum diperiksa dalam laporan tersebut.
+The [security audit](./SECURITY-AUDIT.md) covers the version available on the audit date. It doesn't cover later changes.
 
-### Apa yang berubah di dalam PDF?
+### What changes inside a PDF?
 
-- **Edit teks PDF** mengganti operator teks asli dengan `TJ` kosong selebar teks lama agar tulisan lain tetap di tempatnya. PrivaPDF mencoba memakai kembali font, ukuran, warna, sudut, dan ketebalan asli. Nama font, `FontDescriptor`, serta mode gambar garis tepi (*stroke*) membantu mengenali huruf tebal atau miring. Teks pengganti di `/ActualText`, `/Alt`, dan `/E` serta elemen struktur terkait ikut dibersihkan. qpdf menulis ulang dokumen, lalu PDF.js memeriksa hasilnya.
-- **Sensor PDF** membuat ulang halaman yang kamu tandai sebagai gambar. PrivaPDF membuang anotasi, tautan, formulir, penanda buku, dan metadata dari dokumen hasil karena bagian tersebut bisa menyimpan informasi yang ingin kamu tutupi. qpdf membuang sumber daya bersama yang tidak lagi dipakai.
-- **Bersihkan PDF** menghapus informasi dokumen, XMP, `PieceInfo`, lampiran termasuk yang dirujuk komentar atau struktur, paket XFA, JavaScript dalam Rendition, 3D, dan RichMedia, serta tindakan otomatis. qpdf menulis ulang file untuk membuang revisi lama. Isi halaman, tautan, formulir biasa, dan penanda buku tetap ada. PrivaPDF menolak formulir XFA dinamis karena menghapus XFA juga akan menghapus isi formulir.
+- **Edit PDF text** replaces original text operators with empty `TJ` operations of the same width so other text stays in place. It tries to match the original font, size, color, angle, and weight. Font names, `FontDescriptor`, and stroke rendering help identify bold or italic text. PrivaPDF also removes corresponding replacement text in `/ActualText`, `/Alt`, and `/E` and cleans related structure elements. qpdf rewrites the file and PDF.js checks the result.
+- **Redact PDF** turns marked pages into 144 dpi images. It removes annotations, links, forms, bookmarks, and metadata throughout the output because they can carry sensitive information. qpdf prunes unused shared resources.
+- **Sanitize PDF** removes document information, XMP, `PieceInfo`, attachments including those referenced by comments or structure elements, XFA packets, automatic actions, and JavaScript in Rendition, 3D, and RichMedia. qpdf rewrites the file to discard past revisions. Page content, links, ordinary forms, and bookmarks remain. PrivaPDF rejects dynamic XFA forms because removing XFA would erase the form contents.
 
-## Mengatasi masalah
+## Troubleshooting
 
-### File dan hasil scan
+### Files and scans
 
-- **File ditolak.** Periksa format, ekstensi, dan ukurannya. PrivaPDF membandingkan penanda awal file dengan format yang diharapkan. Untuk Excel, gunakan ekstensi `.xls` atau `.xlsx`. Jika nama file tidak punya ekstensi dan browser tidak memberi tahu tipe MIME, PrivaPDF tidak bisa mengenalinya.
-- **Foto belum muncul.** Konfirmasi foto di kamera bawaan. Setelah foto masuk ke daftar, kamu bisa memeriksa penanda di **Atur sudut**. Kalau koreksi otomatis gagal, foto asli tetap ada di sesi. PrivaPDF membuang lokasi dari JPEG dan memakai resolusi sumber untuk koreksi serta filter selama perangkat dan browser mampu memprosesnya.
-- **Halaman sulit dipindahkan di ponsel.** Tahan kartu sekitar seperempat detik sampai terlihat terangkat, lalu seret.
-- **OCR gagal dimuat.** Jalankan `npm run build` dan pastikan server menyajikan isi `dist/tesseract/`. Jika teks keliru, periksa apakah foto buram, miring, atau terlalu kecil. OCR mengenali bahasa Indonesia dan Inggris.
-- **OCR melewati halaman.** PrivaPDF melewati halaman yang sudah berisi setidaknya 100 karakter selain spasi agar teks tidak muncul dua kali.
+- **A file was rejected.** Check the format, extension, and size. PrivaPDF compares the file signature with the expected format. For Excel, use `.xls` or `.xlsx`. Without a file extension or a MIME type from the browser, PrivaPDF can't identify the file.
+- **A photo is missing.** Confirm the photo in the camera app. Once it appears in the list, check the markers in **Adjust corners**. If automatic correction fails, the original stays in the session. PrivaPDF strips location data from JPEGs and uses the source resolution for corrections and filters when the browser and device can handle it.
+- **Dragging on a phone scrolls the page.** Hold the card for about a quarter of a second until it lifts, then drag it.
+- **OCR won't load.** Run `npm run build` and check that the server serves the files in `dist/tesseract/`. For recognition errors, check for blur, tilted pages, or low resolution. OCR supports Indonesian and English.
+- **OCR skips a page.** To avoid duplicate text, OCR skips pages with at least 100 non-whitespace characters.
 
-### Hasil PDF
+### PDF output
 
-- **Anotasi berbeda dari pratinjau biasa.** Kompresi Sedang dan Kuat, PDF ke gambar, serta Sensor PDF mengikuti tampilan cetak. Hanya anotasi dengan penanda `Print` yang ikut, termasuk anotasi khusus cetak. Cara ini memungkinkan proses berlanjut saat tab tidak aktif. Pratinjau sensor memakai tampilan cetak yang sama.
-- **Tidak ada unduhan setelah kompresi.** Jika hasil Sedang atau Kuat sama besar atau lebih besar dari file asli, coba Ringan. Ini sering terjadi pada PDF berisi teks atau grafik vektor.
-- **Jenis huruf berubah setelah diedit.** Font di PDF sering hanya memuat huruf yang dipakai di dokumen asli. Untuk huruf yang hilang, PrivaPDF mencoba Helvetica, Times, atau Courier dengan gaya serupa berdasarkan nama font, `/FontWeight`, `ForceBold`, dan `Italic`. Karakter di luar WinAnsi bisa berubah menjadi `?`.
-- **Tulisan di hasil scan tidak bisa diedit.** Baris yang bisa dipilih mungkin berasal dari lapisan OCR. Mengubahnya tidak mengubah tulisan pada foto. Gunakan Sensor PDF untuk menutupi data pribadi.
-- **Teks lama masih terbaca atau teks di sekitarnya ikut berubah.** PDF.js memeriksa hasil setelah penyimpanan. Periksa halaman yang disebutkan, terutama jika teks berada di dalam Form XObject atau satu operator mencakup beberapa baris. Untuk data sensitif, gunakan Sensor PDF.
-- **Halaman terlalu besar untuk dijadikan gambar.** Pilih resolusi Standar (1x) atau Tinggi (2x) agar ukuran gambar tidak melebihi batas kanvas browser.
-- **Formulir tidak menampilkan kolom.** Pastikan PDF berisi AcroForm. Untuk halaman biasa, gunakan Edit teks PDF atau Tanda tangan / stempel. Gunakan Ratakan formulir jika ingin menyatukan anotasi dengan halaman.
+- **Annotations look different.** Medium and Strong compression, PDF to image, and Redact PDF use the print view. Only annotations with the `Print` flag appear, including print-only annotations. This lets processing continue in an inactive tab. The redaction preview uses the same print view.
+- **Compression didn't start a download.** If Medium or Strong produces a file at least as large as the original, try Light. This is common with text and vector graphics.
+- **The font changed.** Embedded fonts often contain only the original characters. For missing letters, PrivaPDF tries Helvetica, Times, or Courier in a similar style using the font name, `/FontWeight`, `ForceBold`, and `Italic`. Characters outside WinAnsi may appear as `?`.
+- **Text in a scan can't be edited.** Selectable text may be an invisible OCR layer. Editing it would leave the image unchanged. Use Redact PDF to cover sensitive information.
+- **Original text remains or nearby text changed.** PDF.js checks each edit after saving. Inspect the page in the warning, especially if a Form XObject contains the text or a single text operator spans multiple lines. Use Redact PDF for sensitive information.
+- **A page is too large to convert.** Choose Standard (1x) or High (2x) to stay within the browser's canvas limits.
+- **No form fields appear.** Check that the PDF has AcroForm fields. On a regular page, use Edit PDF text or Sign / stamp. Use Flatten forms to make annotations part of the page.
 
-### Server dan browser
+### Server and browser
 
-- **Office ke PDF menampilkan pesan `SharedArrayBuffer` atau `crossOriginIsolated`.** Buka situs langsung di browser melalui HTTPS atau `localhost`. Periksa apakah server mengirim COOP dan COEP masing-masing satu kali.
-- **Konversi Office lambat atau gagal.** Jalankan `npm run setup:office` dan mulai ulang server pengembangan. Unduhan pertama dimulai begitu kamu memilih file. Dengan Brotli, browser mengunduh sekitar 50 MB lalu mengompilasi WASM. Batas waktu konversi 10 menit.
-- **Proses terhenti.** Setelah sekitar 20 detik tanpa kemajuan, periksa petunjuk di baris status. Jika masih terhenti, muat ulang halaman dan coba lagi.
-- **Build gagal di `scripts/check-dist.mjs` atau server mengirim `.ts` sebagai `video/mp2t`.** Periksa cara membuat worker di bagian Pengembangan. Perbaiki referensi ke berkas TypeScript mentah lalu buat build baru sebelum memasangnya di server.
-- **“Blocked request. This host is not allowed”.** Mulai ulang server dengan `VITE_ALLOWED_HOSTS=domainmu npm run dev`.
-- **Tautan langsung menghasilkan 404.** Periksa apakah file HTML untuk rute itu tersedia di `dist/`. Untuk nginx, periksa aturan `try_files $uri $uri.html $uri/ =404`.
-- **Tampilan lama masih muncul.** Server bawaan dan konfigurasi di atas mengembalikan 404 untuk aset lama yang sudah dihapus. Jika browser masih memakai versi lama, batalkan pendaftaran service worker lalu muat ulang halaman.
+- **Office reports `SharedArrayBuffer` or `crossOriginIsolated` errors.** Open the site directly in a browser over HTTPS or `localhost`. Check that the server sends exactly one COOP and one COEP header.
+- **Office conversion is slow or fails.** Run `npm run setup:office` and restart the development server. The first download starts when you select a document. With Brotli, the browser downloads about 50 MB and compiles the WASM code. Conversions time out after 10 minutes.
+- **Processing stalls.** After about 20 seconds without progress, check the status message. If processing doesn't resume, reload the page and try again.
+- **The build fails in `scripts/check-dist.mjs` or the server returns `video/mp2t` for `.ts`.** Check the worker example under Development. Fix the reference to the TypeScript source and rebuild before deploying.
+- **“Blocked request. This host is not allowed”.** Restart the server with `VITE_ALLOWED_HOSTS=yourdomain.example npm run dev`.
+- **A direct link returns 404.** Check for the route's HTML file in `dist/`. For nginx, check `try_files $uri $uri.html $uri/ =404`.
+- **An old version still appears.** The built-in server and the configurations above return 404 for deleted assets. If the browser still shows the old version, unregister the service worker and reload.
