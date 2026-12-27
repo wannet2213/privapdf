@@ -51,18 +51,27 @@ async function download(url, file, hash, attempts = 4) {
   }
 }
 
-const manifestUrl = BASE + 'resources.json';
 const manifestFile = join(dest, 'resources.json');
-console.log('mengunduh: resources.json');
-const manifestRes = await fetch(manifestUrl);
-if (!manifestRes.ok) throw new Error(`HTTP ${manifestRes.status} untuk ${manifestUrl}`);
-const manifest = await manifestRes.json();
-const manifestJson = JSON.stringify(manifest);
-if (sha256(manifestJson) !== MANIFEST_SHA256) {
-  throw new Error(`resources.json ${VERSION} tidak cocok dengan hash yang dipin (dapat ${sha256(manifestJson)}). Tinjau manifest-nya sebelum memperbarui MANIFEST_SHA256.`);
+async function loadManifest() {
+  if (existsSync(manifestFile)) {
+    const cached = readFileSync(manifestFile, 'utf8');
+    if (sha256(cached) === MANIFEST_SHA256) return JSON.parse(cached);
+  }
+  const url = BASE + 'resources.json';
+  console.log('mengunduh: resources.json');
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status} untuk ${url}`);
+  const manifest = await response.json();
+  const json = JSON.stringify(manifest);
+  const hash = sha256(json);
+  if (hash !== MANIFEST_SHA256) {
+    throw new Error(`resources.json ${VERSION} tidak cocok dengan hash yang dipin (dapat ${hash}). Tinjau manifest-nya sebelum memperbarui MANIFEST_SHA256.`);
+  }
+  writeFileSync(manifestFile, json);
+  return manifest;
 }
-writeFileSync(manifestFile, manifestJson);
 
+const manifest = await loadManifest();
 let total = 0;
 let skipped = 0;
 const pending = [];

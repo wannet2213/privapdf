@@ -62,11 +62,11 @@ npm ci
 npm run dev
 ```
 
-Buka [localhost:5173](http://localhost:5173). Sebagian besar alat sudah bisa dipakai. Untuk Office ke PDF, OCR, dan Hapus latar dengan AI, pasang file pendukung sesuai kebutuhan. Ketiganya langsung tersedia setelah file terpasang dan server pengembangan dimulai ulang.
+Buka [localhost:5173](http://localhost:5173). Sebagian besar alat sudah bisa dipakai. Untuk mencoba Office ke PDF, OCR, atau Hapus latar dengan AI sebelum build pertama, jalankan perintah di bawah sesuai kebutuhan, lalu mulai ulang server pengembangan.
+
+Setiap kali kamu menjalankan `npm run build`, npm menjalankan `setup:office`, `setup:ocr`, `setup:models`, dan `setup:imgly` secara berurutan sebelum TypeScript dan Vite. Build pertama membutuhkan koneksi internet untuk mengunduh model AI. Build berikutnya memakai kembali aset yang sudah tersedia.
 
 ### Office ke PDF
-
-`npm run build` otomatis menjalankan `npm run setup:office` sebelum TypeScript dan Vite. Untuk mencoba Office ke PDF dengan `npm run dev` sebelum build pertama, jalankan perintah berikut.
 
 ```bash
 npm run setup:office
@@ -100,7 +100,7 @@ npm run setup:ocr      # tesseract.js + data bahasa Indonesia & Inggris → publ
 
 Skrip menyalin sekitar 16 MB dari `node_modules` tanpa unduhan tambahan. Isinya mencakup worker, tiga versi WASM LSTM, serta data bahasa `best_int`. Browser hanya mengunduh satu versi WASM (sekitar 3,9 MB), data bahasa Indonesia (1,2 MB), dan Inggris (2,9 MB). Totalnya sekitar 8 MB saat pertama digunakan. Tesseract menyimpan data bahasa di IndexedDB.
 
-Jika versi `tesseract.js` berubah setelah `npm ci`, jalankan kembali `npm run setup:ocr` agar versi worker dan berkas inti di `public/tesseract/` sesuai dengan pustaka yang dipakai aplikasi.
+Setiap build menyalin ulang file OCR dari paket yang terpasang agar versi worker dan berkas inti tetap sesuai dengan `tesseract.js`.
 
 ## Memasang PrivaPDF di server
 
@@ -133,7 +133,7 @@ Untuk menjalankannya sebagai layanan systemd, salin [contoh unit](./systemd/priv
 sudo systemctl daemon-reload && sudo systemctl enable --now privapdf
 ```
 
-Setelah memperbarui kode, jalankan `npm run build && sudo systemctl restart privapdf`. Server langsung membaca `dist/` dari disk. File pendukung di `public/` tetap ada setelah `git pull`. Jalankan kembali perintah `setup:*` jika versi paket terkait berubah.
+Setelah memperbarui kode, jalankan `npm run build && sudo systemctl restart privapdf`. Server langsung membaca `dist/` dari disk. File pendukung di `public/` tetap ada setelah `git pull`.
 
 Jika proxy atau tunnel berjalan di komputer yang sama, atur `HOST=127.0.0.1` agar port hanya terbuka secara lokal. Arahkan proxy ke `http://127.0.0.1:<PORT>`. Server bawaan sudah mengirim header keamanan, jadi pastikan proxy tidak menggandakan COOP/COEP. Header ganda bisa membuat browser menolaknya.
 
@@ -142,8 +142,7 @@ Jika proxy atau tunnel berjalan di komputer yang sama, atur `HOST=127.0.0.1` aga
 Buat build lalu salin isi `dist/` ke server, misalnya ke `/var/www/privapdf`. Periksa direktori tujuan sebelum menjalankan `rsync --delete` karena file di tujuan yang tidak ada di sumber akan ikut terhapus.
 
 ```bash
-npm run setup:ocr      # aset OCR (public/tesseract gitignored)
-npm run build          # termasuk setup Office dan pemeriksaan dist
+npm run build
 rsync -a --delete dist/ user@server:/var/www/privapdf/
 ```
 
@@ -203,7 +202,7 @@ Caddy mengurus HTTPS secara otomatis. Untuk nginx, pasang sertifikat TLS, misaln
 
 Repositori ini menyertakan `public/_headers` dan `vercel.json` untuk COOP/COEP dan header keamanan lain. Atur perintah build ke `npm run build` dan direktori hasil ke `dist`. Pastikan layanan hosting bisa menyajikan halaman HTML tanpa ekstensi di URL.
 
-Hanya aset Office yang disiapkan otomatis. Untuk menyertakan OCR, gunakan `npm run setup:ocr && npm run build`. Setiap file OCR yang disalin dari `node_modules` berukuran di bawah 4 MB.
+Jika layanan hosting mendukung cache build, simpan `public/models/` dan `public/imgly/` agar model AI tidak diunduh ulang setiap kali situs diterbitkan.
 
 Jika layanan hosting membatasi ukuran tiap file hingga 25 MB, sebagian berkas LibreOffice tidak akan muat. Untuk menerbitkan situs tanpa Office, kecualikan folder `dist/wasm/office/` saat mengunggah hasil build.
 
@@ -215,7 +214,7 @@ Office ke PDF tidak tersedia pada instalasi tersebut. Alat lain tetap berjalan s
 | --- | --- |
 | 26 alat PDF dan gambar, termasuk kedua alat lampiran | Hosting statis biasa sudah cukup. |
 | Scan dokumen | Hosting statis biasa. Kamera perangkat membuka aplikasi kamera bawaan di ponsel yang mendukungnya. |
-| OCR hasil scan | Jalankan `npm run setup:ocr` dan sajikan `public/tesseract/`. Tidak perlu header khusus. |
+| OCR hasil scan | Sajikan folder `dist/tesseract/` yang dihasilkan saat build. Tidak perlu header khusus. |
 | Hapus latar dengan AI | Sajikan file model dan ONNX. Cache API memerlukan koneksi aman. Jika penyimpanan tidak tersedia, browser mungkin mengunduh ulang model setiap sesi. |
 | Office ke PDF | Sajikan WASM melalui HTTPS atau localhost dengan header COOP/COEP. Buka langsung di Chrome, Edge, atau Firefox versi baru. Pratinjau dalam aplikasi lain dan WebView tidak didukung. |
 
@@ -249,7 +248,7 @@ curl -s https://domain-anda.com/ | grep -c googleapis                    # harus
 | `npm run check` | Memeriksa tipe TypeScript. |
 | `npm run check:dist` | Memeriksa hasil build tanpa membuat build baru. |
 | `npm test` | Menjalankan seluruh tes Vitest. |
-| `npm run build` | Menjalankan `setup:office`, lalu membuat dan memeriksa build produksi di `dist/`. |
+| `npm run build` | Menyiapkan Office, OCR, dan model AI, lalu membuat dan memeriksa build produksi di `dist/`. |
 | `npm audit` | Memeriksa kerentanan dependensi. |
 
 Sebelum melakukan push, jalankan `npm run check`, `npm test`, dan `npm audit`. Pastikan semua tes lulus dan audit melaporkan nol kerentanan.
@@ -300,7 +299,7 @@ Browser juga menyimpan pilihan tampilan, daftar Akses cepat, dan file pendukung 
 - **File ditolak.** Periksa format, ekstensi, dan ukurannya. PrivaPDF membandingkan penanda awal file dengan format yang diharapkan. Untuk Excel, gunakan ekstensi `.xls` atau `.xlsx`. Jika nama file tidak punya ekstensi dan browser tidak memberi tahu tipe MIME, PrivaPDF tidak bisa mengenalinya.
 - **Foto belum muncul.** Konfirmasi foto di kamera bawaan. Setelah foto masuk ke daftar, kamu bisa memeriksa penanda di **Atur sudut**. Kalau koreksi otomatis gagal, foto asli tetap ada di sesi. PrivaPDF membuang lokasi dari JPEG dan memakai resolusi sumber untuk koreksi serta filter selama perangkat dan browser mampu memprosesnya.
 - **Halaman sulit dipindahkan di ponsel.** Tahan kartu sekitar seperempat detik sampai terlihat terangkat, lalu seret.
-- **OCR gagal dimuat.** Jalankan `npm run setup:ocr` dan buat ulang build. Jika teks keliru, periksa apakah foto buram, miring, atau terlalu kecil. OCR mengenali bahasa Indonesia dan Inggris.
+- **OCR gagal dimuat.** Jalankan `npm run build` dan pastikan server menyajikan isi `dist/tesseract/`. Jika teks keliru, periksa apakah foto buram, miring, atau terlalu kecil. OCR mengenali bahasa Indonesia dan Inggris.
 - **OCR melewati halaman.** PrivaPDF melewati halaman yang sudah berisi setidaknya 100 karakter selain spasi agar teks tidak muncul dua kali.
 
 ### Hasil PDF
