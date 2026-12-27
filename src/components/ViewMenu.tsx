@@ -1,9 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { defaultView, viewKey, viewPath, type View } from '../lib/app-path';
-import { lang, tr } from '../lib/i18n';
+import { lang, saveLanguage, tr } from '../lib/i18n';
 import { localizedPath } from '../lib/page-language';
 import { AppIcon } from './AppIcon';
+
+export function LanguageLink({ view, icon }: { view: View; icon?: boolean }) {
+  const { pathname, search, hash } = useLocation();
+  const target = lang === 'id' ? 'en' : 'id';
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const href = localizedPath(viewPath(path, view), target) + search + hash;
+
+  return <a href={href} hrefLang={target} lang={target} onClick={event => {
+    const link = event.currentTarget;
+    if (!saveLanguage(target) && target === 'id') {
+      // Without storage, make Indonesian explicit just as /en is for English.
+      const url = new URL(link.href);
+      url.searchParams.set('lang', 'id');
+      link.href = url.href;
+    }
+    // A same-page fragment link would only scroll, leaving the old language on screen.
+    if (link.href === window.location.href) {
+      event.preventDefault();
+      window.location.reload();
+    }
+  }}>
+    {icon && <AppIcon name="globe" />}{target === 'en' ? 'English' : 'Bahasa Indonesia'}
+  </a>;
+}
 
 export function ViewMenu({ view }: { view: View }) {
   const { pathname, search, hash } = useLocation();
@@ -11,10 +35,8 @@ export function ViewMenu({ view }: { view: View }) {
   const [preference, setPreference] = useState<View>('app');
   const [message, setMessage] = useState('');
   const app = view === 'app';
-  const otherLanguage = lang === 'id' ? 'en' : 'id';
   const path = pathname.replace(/\/+$/, '') || '/';
   const switchUrl = localizedPath(viewPath(path, app ? 'web' : 'app'), lang) + search + hash;
-  const languageUrl = localizedPath(viewPath(path, view), otherLanguage) + search + hash;
 
   useEffect(() => {
     if (menu.current) menu.current.open = false;
@@ -78,9 +100,7 @@ export function ViewMenu({ view }: { view: View }) {
         </div>
         <small role="status">{message || tr('Pilihan ini berlaku saat kamu membuka PrivaPDF di browser ini.', 'PrivaPDF will open in this view in this browser.')}</small>
       </fieldset>
-      <a href={languageUrl} hrefLang={otherLanguage} lang={otherLanguage}>
-        <AppIcon name="globe" />{otherLanguage === 'en' ? 'English' : 'Bahasa Indonesia'}
-      </a>
+      <LanguageLink view={view} icon />
       <Link to="/privacy"><AppIcon name="shield" />{tr('Privasi', 'Privacy')}</Link>
       <Link to="/credits"><AppIcon name="info" />{tr('Kredit dan lisensi', 'Credits and licenses')}</Link>
     </div>

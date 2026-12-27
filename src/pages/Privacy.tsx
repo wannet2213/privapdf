@@ -13,7 +13,7 @@ export function PrivacyContent() {
     </section>
     <section>
       <h2>{tr('Yang disimpan browser', 'What your browser saves')}</h2>
-      <p>{tr('Browser mengingat tampilan bawaan dan alat pilihanmu. Untuk mengganti tampilan bawaan, buka menu tiga titik di kanan atas. Untuk mengembalikan daftar Akses cepat seperti semula, buka Beranda di tampilan aplikasi, pilih Atur, lalu Atur ulang dan Simpan.', 'Your browser remembers your default view and Quick access tools. Use the three-dot menu at the top right to change the default view. To restore the original shortcuts, go to Home in app view, select Customize, then Reset and Save.')}</p>
+      <p>{tr('Browser mengingat pilihan bahasa, tampilan bawaan, dan alat pilihanmu. Untuk mengganti bahasa atau tampilan bawaan, buka menu tiga titik di kanan atas. Untuk mengembalikan daftar Akses cepat seperti semula, buka Beranda di tampilan aplikasi, pilih Atur, lalu Atur ulang dan Simpan.', 'Your browser remembers your language, default view, and Quick access tools. Use the three-dot menu at the top right to change the language or default view. To restore the original shortcuts, go to Home in app view, select Customize, then Reset and Save.')}</p>
       <p>{tr('Browser juga menyimpan file pendukung agar tidak perlu mengunduhnya setiap kali. Saat pertama dipakai, OCR mengunduh sekitar 8 MB. Office ke PDF dan Hapus latar dengan AI juga mengunduh program atau model yang diperlukan.', 'Your browser also caches the files these tools need. OCR downloads about 8 MB the first time you use it. Office to PDF and AI background removal download additional software or models as needed.')}</p>
     </section>
     <section>

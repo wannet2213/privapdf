@@ -10,7 +10,9 @@ PrivaPDF memakai React, Vite, dan WebAssembly (WASM). Kode sumbernya menggunakan
 
 Saat pertama kali membuka situs, kamu akan melihat tampilan aplikasi. Dari menu tiga titik di kanan atas, kamu bisa beralih ke web klasik atau memilih tampilan bawaan untuk browser itu. Untuk langsung membuka tampilan tertentu, gunakan [mode aplikasi](https://privapdf.my.id/app) atau [web klasik](https://privapdf.my.id/web).
 
-Kedua tampilan mendukung bahasa Indonesia dan Inggris. Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” terlepas dari bahasa tampilan. Di beranda aplikasi, pilih **Atur** untuk menyimpan hingga enam alat di Akses cepat.
+Kalau bahasa utama browser kamu bahasa Indonesia, PrivaPDF akan tampil dalam bahasa Indonesia. Untuk bahasa lain, PrivaPDF memakai bahasa Inggris. Kamu bisa mengganti bahasa lewat menu tiga titik. Browser akan mengingat pilihanmu.
+
+Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” terlepas dari bahasa tampilan. Di beranda aplikasi, pilih **Atur** untuk menyimpan hingga enam alat di Akses cepat.
 
 ## 30 alat yang tersedia
 
@@ -110,7 +112,7 @@ Hasil `npm run build` berupa situs statis di `dist/`. Kamu bisa menyajikannya ta
 2. **Alamat halaman.** Sajikan `/tools/merge` dari `tools/merge.html` dan gunakan pola yang sama untuk rute lain. Halaman dan aset yang tidak ada harus mengembalikan HTTP 404. Jika memungkinkan, kirim `Cache-Control: no-cache` untuk HTML.
 3. **Tipe file.** Sajikan `.wasm` sebagai `application/wasm`. Pastikan tidak ada berkas sumber `.ts` di hasil build.
 
-Build menghasilkan `sitemap.xml`, `robots.txt`, dan halaman HTML dalam dua bahasa. Rute utama memakai bahasa Indonesia. Tambahkan `/en` di depan rute untuk bahasa Inggris, misalnya `/en/web/tools/merge`. Alamat kanonis dan sitemap memakai `https://privapdf.my.id`. Untuk domain sendiri, jalankan `VITE_SITE_URL=https://pdf.example.com npm run build`.
+Build menghasilkan `sitemap.xml`, `robots.txt`, dan halaman HTML dalam dua bahasa. Rute tanpa awalan bahasa mengikuti pilihan yang tersimpan atau bahasa browser. Tautan berawalan `/en`, seperti `/en/web/tools/merge`, selalu terbuka dalam bahasa Inggris. Alamat kanonis dan sitemap memakai `https://privapdf.my.id`. Untuk domain sendiri, jalankan `VITE_SITE_URL=https://pdf.example.com npm run build`.
 
 Setelah situs produksi tersedia, kirim alamat sitemap ke Google Search Console, misalnya `https://privapdf.my.id/sitemap.xml`. Gunakan URL Inspection untuk memeriksa beranda dan halaman alat yang paling sering dipakai.
 

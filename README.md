@@ -10,7 +10,9 @@ PrivaPDF uses React, Vite, and WebAssembly (WASM). The source code is licensed u
 
 PrivaPDF opens in app view on your first visit. Use the three-dot menu in the top right to switch views or set the default for this browser. You can also open [app view](https://privapdf.my.id/en/app) or [classic web](https://privapdf.my.id/en/web) directly.
 
-Both views support English and Indonesian. Search for “merge PDF” or “gabung PDF” in either language. To keep your most frequently used tools handy, go to Home in app view and select **Customize**. You can add up to six tools to Quick access.
+PrivaPDF opens in Indonesian if it’s your browser’s primary language. Otherwise, it opens in English. You can switch languages from the three-dot menu. Your browser remembers your choice.
+
+Search for “merge PDF” or “gabung PDF” in either language. To keep your most frequently used tools handy, go to Home in app view and select **Customize**. You can add up to six tools to Quick access.
 
 ## All 30 tools
 
@@ -110,7 +112,7 @@ Each build copies the OCR files from the installed packages to keep the worker a
 2. **Extensionless URLs.** Serve `/tools/merge` from `tools/merge.html` and follow the same pattern for the other routes. Return HTTP 404 for missing pages and assets. Use `Cache-Control: no-cache` for HTML where possible.
 3. **File types.** Serve `.wasm` as `application/wasm`. Check that the build contains no raw `.ts` source files.
 
-The build generates `sitemap.xml`, `robots.txt`, and HTML in both languages. The main routes use Indonesian. Prefix a route with `/en` for English, as in `/en/web/tools/merge`. Canonical links and the sitemap use `https://privapdf.my.id` by default. For your own domain, run `VITE_SITE_URL=https://pdf.example.com npm run build`.
+The build generates `sitemap.xml`, `robots.txt`, and HTML in both languages. Routes without a language prefix follow your saved choice or browser language. Links starting with `/en`, such as `/en/web/tools/merge`, always open in English. Canonical links and the sitemap use `https://privapdf.my.id` by default. For your own domain, run `VITE_SITE_URL=https://pdf.example.com npm run build`.
 
 After deployment, submit the sitemap URL to Google Search Console, for example `https://privapdf.my.id/sitemap.xml`. Use URL Inspection to check the home page and your most visited tools.
 

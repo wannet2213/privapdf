@@ -1,12 +1,8 @@
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { lang, tr } from '../lib/i18n';
-import { localizedPath } from '../lib/page-language';
-import { viewPath } from '../lib/app-path';
-import { ViewMenu } from './ViewMenu';
+import { Link, Outlet } from 'react-router-dom';
+import { tr } from '../lib/i18n';
+import { LanguageLink, ViewMenu } from './ViewMenu';
 
 export function Layout() {
-  const { pathname, search, hash } = useLocation();
-  const otherLanguage = lang === 'id' ? 'en' : 'id';
   return <>
     <header className="web-header">
       <Link to="/" className="brand">Priva<span>PDF</span></Link>
@@ -24,9 +20,7 @@ export function Layout() {
       <span>
         {tr('Dibuat oleh', 'Made by')} <a href="https://github.com/wannet2213" target="_blank" rel="noreferrer">wannet2213</a>
         {' · '}<Link to="/credits">{tr('Kredit', 'Credits')}</Link>
-        {' · '}<a href={localizedPath(viewPath(pathname, 'web'), otherLanguage) + search + hash} hrefLang={otherLanguage} lang={otherLanguage}>
-          {tr('English', 'Bahasa Indonesia')}
-        </a>
+        {' · '}<LanguageLink view="web" />
       </span>
     </footer>
   </>;

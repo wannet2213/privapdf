@@ -7,9 +7,14 @@ const load = async (path: string) => {
 };
 
 describe('i18n', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
 
-  it('memakai bahasa Indonesia pada rute utama', async () => {
+  it('memakai bahasa Indonesia pada rute utama untuk browser id-ID', async () => {
     for (const path of ['/', '/tools/merge', '/tools?lang=en']) {
       const { lang, tr } = await load(path);
       expect(lang).toBe('id');
@@ -17,13 +22,53 @@ describe('i18n', () => {
     }
   });
 
-  it('memakai bahasa Inggris hanya pada /en dan subrutennya', async () => {
+  it.each([
+    ['id', 'id'], ['id-ID', 'id'], ['in-ID', 'id'], ['en-US', 'en'],
+    ['ms-MY', 'en'], ['ja-JP', 'en'], ['fr-FR', 'en'], ['idk', 'en'],
+  ])('mengikuti bahasa utama browser %s di kedua tampilan', async (language, expected) => {
+    vi.stubGlobal('navigator', { language, languages: [language, 'id-ID'] });
+    for (const path of ['/', '/app/tools', '/web/tools/merge']) {
+      expect((await load(path)).lang).toBe(expected);
+    }
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('memeriksa bahasa pertama jika navigator.language kosong, lalu memakai Inggris jika tidak diketahui', async () => {
+    vi.stubGlobal('navigator', { languages: ['id-ID', 'en'] });
+    expect((await load('/')).lang).toBe('id');
+    vi.stubGlobal('navigator', {});
+    expect((await load('/')).lang).toBe('en');
+  });
+
+  it('tetap membuka /en dan subrutennya dalam bahasa Inggris', async () => {
     for (const path of ['/en', '/en/', '/en/tools/merge']) {
       const { lang, tr } = await load(path);
       expect(lang).toBe('en');
       expect(tr('Halo', 'Hello')).toBe('Hello');
     }
     expect((await load('/english')).lang).toBe('id');
+  });
+
+  it('mengingat pilihan manual di kedua tampilan tanpa mengubahnya saat membuka /en', async () => {
+    vi.stubGlobal('navigator', { language: 'de-DE' });
+    const { saveLanguage } = await load('/');
+    saveLanguage('id');
+    expect((await load('/app')).lang).toBe('id');
+    expect((await load('/en/web')).lang).toBe('en');
+    expect((await load('/web/tools')).lang).toBe('id');
+    saveLanguage('en');
+    vi.stubGlobal('navigator', { language: 'id-ID' });
+    expect((await load('/')).lang).toBe('en');
+  });
+
+  it('tetap bisa memilih bahasa jika browser memblokir penyimpanan', async () => {
+    vi.stubGlobal('navigator', { language: 'ja-JP' });
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error(); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error(); });
+    const { lang, saveLanguage } = await load('/');
+    expect(lang).toBe('en');
+    expect(saveLanguage('id')).toBe(false);
+    expect((await load('/web/tools?q=pdf&lang=id#hasil')).lang).toBe('id');
   });
 
   it.each(['/app/tools', '/en/app/tools', '/web/tools', '/en/web/tools'])('mencari alat dalam kedua bahasa di %s', async (path) => {
