@@ -3,6 +3,86 @@ import { tr } from '../lib/i18n';
 import { tools } from '../tools/registry';
 
 export const guides: Record<string, { steps: string[]; detail: string; related: string[] }> = {
+  'extract-text': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih format lalu unduh teksnya.', 'Choose a format and download the text.')],
+    detail: tr('Untuk scan tanpa lapisan teks, jalankan OCR dahulu.', 'Run OCR first for scans without selectable text.'),
+    related: ['ocr', 'text-to-pdf', 'edit-text'],
+  },
+  'text-to-pdf': {
+    steps: [tr('Ketik, tempel, atau buka file teks.', 'Type, paste, or open a text file.'), tr('Pilih format, ukuran huruf, dan kertas.', 'Choose the format, type size, and paper.'), tr('Simpan PDF.', 'Save the PDF.')],
+    detail: tr('Markdown mendukung judul, daftar, kutipan, serta teks tebal dan miring. Gambar eksternal tidak dimuat.', 'Markdown supports headings, lists, quotes, bold and italics. External images are never fetched.'),
+    related: ['extract-text', 'office-to-pdf', 'header-footer'],
+  },
+  'grayscale': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih mode warna dan ketajaman cetak.', 'Choose a color mode and print resolution.'), tr('Simpan PDF.', 'Save the PDF.')],
+    detail: tr('Hasil berupa PDF gambar. Pada mode hitam putih, naikkan ambang untuk mempergelap cetakan.', 'This produces an image-only PDF. In black and white mode, raise the threshold for a darker print.'),
+    related: ['flatten-image', 'compress', 'ocr'],
+  },
+  'flatten-image': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih DPI, lalu unduh PDF baru.', 'Choose the DPI and download a new PDF.')],
+    detail: tr('Teks tidak bisa dipilih langsung, tetapi masih bisa dibaca dengan OCR. Ini bukan cara untuk menyensor data.', 'Text cannot be selected directly, but OCR can still read it. Use redaction for sensitive data.'),
+    related: ['pdf-to-image', 'grayscale', 'redact'],
+  },
+  'bookmarks': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Isi judul dan halaman tujuan. Gunakan panah untuk membuat subjudul.', 'Enter titles and page numbers. Use the arrows to nest entries.'), tr('Simpan PDF.', 'Save the PDF.')],
+    detail: tr('Daftar isi muncul di panel navigasi pembaca PDF tanpa menambah halaman cetak.', 'The outline appears in the PDF reader’s navigation panel without adding printed pages.'),
+    related: ['page-numbers', 'reorder-pages', 'metadata'],
+  },
+  'annotate': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih alat lalu seret di halaman. Untuk catatan, ketik isi lalu ketuk lokasinya.', 'Choose a tool and drag on the page. For a note, enter the text and tap its location.'), tr('Simpan PDF.', 'Save the PDF.')],
+    detail: tr('Anotasi tidak menghapus teks asli. Gunakan Sensor PDF untuk data pribadi.', 'Annotations leave the text intact. Use Redact PDF to remove private content.'),
+    related: ['edit-text', 'redact', 'compare'],
+  },
+  'verify-signature': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Lihat kecocokan tanda tangan dan versi dokumen yang dicakup.', 'Review each signature and the document revision it covers.')],
+    detail: tr('Pemeriksaan lokal tidak memvalidasi rantai kepercayaan atau pencabutan sertifikat.', 'This local check does not validate certificate trust chains or revocation.'),
+    related: ['sign', 'pdf-info', 'compare'],
+  },
+  'resize': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih ukuran kertas dan orientasi.', 'Choose a paper size and orientation.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Ruang yang tersisa menjadi margin putih di kedua sisi.', 'Any extra space becomes equal white margins.'),
+    related: ['crop', 'split-page', 'n-up'],
+  },
+  'split-page': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih potongan kiri–kanan, atas–bawah, atau empat bagian.', 'Choose left and right, top and bottom, or four quarters.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Potongan mengikuti arah baca. Bagian di luar batas tetap ada di dalam file. Gunakan Sensor PDF untuk menghapus data pribadi.', 'Tiles follow reading order. Content outside each tile remains in the file. Use Redact PDF to remove sensitive data.'),
+    related: ['resize', 'split', 'n-up'],
+  },
+  'insert-pages': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Pilih jenis sisipan dan nomor halaman baru.', 'Choose what to insert and where the new pages should start.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Halaman baru mengikuti ukuran halaman di posisi itu. PDF sisipan tetap memakai ukuran aslinya.', 'New sheets match the page at that position. An inserted PDF keeps its own page sizes.'),
+    related: ['merge', 'attach-files', 'reorder-pages'],
+  },
+  'header-footer': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Isi teks atas atau bawah, lalu pilih posisi dan ukuran huruf.', 'Enter a header or footer, then choose alignment and font size.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Teks ditambahkan di atas isi halaman. Pastikan margin dokumen cukup lebar.', 'Text is placed over the page. Check that the margins have enough space.'),
+    related: ['page-numbers', 'watermark', 'edit-text'],
+  },
+  'reverse': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Periksa jumlah halaman.', 'Check the page count.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Urutan berubah, tetapi arah tiap halaman tetap sama.', 'Each page keeps its original orientation.'),
+    related: ['reorder-pages', 'rotate', 'scan-document'],
+  },
+  'compare': {
+    steps: [tr('Pilih PDF asli lalu versi revisi.', 'Choose the original PDF, then the revision.'), tr('Pindah halaman atau aktifkan sorotan.', 'Browse pages or turn on highlights.')],
+    detail: tr('Sorotan menunjukkan perbedaan piksel, termasuk perubahan posisi dan tampilan huruf.', 'Highlights show pixel differences, including changes in position and type.'),
+    related: ['pdf-info', 'extract-text', 'edit-text'],
+  },
+  'repair': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Jalankan perbaikan dengan qpdf.', 'Run the repair with qpdf.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Periksa halaman setelah mengunduh. Data yang sudah hilang tidak selalu bisa dipulihkan.', 'Review the downloaded pages. Missing data may be unrecoverable.'),
+    related: ['pdf-info', 'compare', 'compress'],
+  },
+  'extract-images': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Mulai ekstraksi gambar.', 'Start extracting images.'), tr('Unduh hasilnya.', 'Download the result.')],
+    detail: tr('Gambar raster disimpan sebagai PNG. Teks dan ilustrasi vektor tidak ikut.', 'Raster images are saved as PNGs. Text and vector paths are excluded.'),
+    related: ['pdf-to-image', 'extract-attachments', 'image-toolkit'],
+  },
+  'pdf-info': {
+    steps: [tr('Pilih PDF.', 'Choose a PDF.'), tr('Lihat ringkasan teknis.', 'Review the technical summary.')],
+    detail: tr('Ukuran halaman mengikuti area yang terlihat setelah pemotongan dan rotasi.', 'Page sizes reflect the visible area after cropping and rotation.'),
+    related: ['metadata', 'extract-attachments', 'repair'],
+  },
   'attach-files': {
     steps: [
       tr('Pilih PDF utama.', 'Choose the main PDF.'),

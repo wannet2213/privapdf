@@ -1049,9 +1049,9 @@ export async function sanitizePdf(input: ArrayBuffer): Promise<ArrayBuffer> {
  * yang masih terjangkau, jadi sisa itu — dan revisi lama — ikut terbuang. Hanya jalan di worker:
  * CSP halaman memblokir kompilasi WASM.
  */
-export async function rewriteReachable(bytes: Uint8Array): Promise<ArrayBuffer> {
+export async function rewriteReachable(bytes: Uint8Array, objectStreams: 'generate' | 'disable' = 'generate'): Promise<ArrayBuffer> {
   const toolkit = await getUnlockToolkit();
-  return toArrayBuffer(await toolkit.raw([bytes], ['$in0', '--object-streams=generate', '$out']));
+  return toArrayBuffer(await toolkit.raw([bytes], ['$in0', '--object-streams=' + objectStreams, '$out']));
 }
 
 export type NupLayout = '2' | '4' | 'booklet';

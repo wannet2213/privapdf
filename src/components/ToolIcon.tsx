@@ -2,6 +2,21 @@ import type { ReactElement } from 'react';
 
 // Warna ikon per tool — konsisten di Home, Tools, dan warna file merge.
 export const TOOL_COLORS: Record<string, string> = {
+  'text-to-pdf': '#3065cb',
+  'grayscale': '#475467',
+  'flatten-image': '#107d81',
+  'bookmarks': '#8f53bc',
+  'annotate': '#bf6c1e',
+  'verify-signature': '#158461',
+  'resize': '#217cba',
+  'split-page': '#dd7132',
+  'insert-pages': '#0c947a',
+  'header-footer': '#9851bb',
+  'reverse': '#3476cd',
+  'compare': '#395fc1',
+  'repair': '#b26929',
+  'extract-images': '#118f89',
+  'pdf-info': '#517599',
   merge: '#E5322D',
   split: '#3B6FE0',
   'delete-pages': '#E84393',
@@ -35,6 +50,21 @@ export const TOOL_COLORS: Record<string, string> = {
 };
 
 const ICONS: Record<string, ReactElement> = {
+  'text-to-pdf': <path d="M4 3h16v18H4zM8 10V7h8v3M12 7v10m-3 0h6" />,
+  'grayscale': <path d="M12 3a9 9 0 0 0 0 18 9 9 0 0 0 0-18v18m3-16v14m3-12v10" />,
+  'flatten-image': <path d="M3 3h18v14H3zM3 14l6-6 5 5 3-3 4 4M4 21h16M16 7h.2" />,
+  'bookmarks': <path d="M5 3h14v18l-7-5-7 5zM9 8h6m-6 4h4" />,
+  'annotate': <path d="M4 16 16 4l4 4L8 20H4zM13 7l4 4M12 20h9" />,
+  'verify-signature': <path d="M12 3l8 3v6q0 6-8 10-8-4-8-10V6zM8 12l3 3 5-6" />,
+  'resize': <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M3 3l6 6m12 12-6-6M21 3l-6 6M3 21l6-6" />,
+  'split-page': <path d="M3 5h18v14H3zM12 3v4m0 3v4m0 3v4M8 12H5m2-2-2 2 2 2m9-2h3m-2-2 2 2-2 2" />,
+  'insert-pages': <path d="M14 3H5v18h14v-9M18 2v8m-4-4h8M8 13h7m-7 4h7" />,
+  'header-footer': <path d="M5 3h14v18H5zM5 8h14M5 16h14M8 5.5h6M10 18.5h6" />,
+  'reverse': <path d="M4 4h7M4 9h5M4 14h3m-3 5h1M17 20V4m-4 4 4-4 4 4" />,
+  'compare': <path d="M9 4H2v16h7M15 4h7v16h-7M12 2v20M5 9h3m8 0h3M5 13h2m9 0h3" />,
+  'repair': <path d="M20 4l-5 5-2-2 5-5a6 6 0 0 0-8 7L3 16a3 3 0 0 0 5 5l7-7a6 6 0 0 0 5-10Z" />,
+  'extract-images': <path d="M20 10V4H3v15h9M3 16l6-6 4 4 2-2M18 12v10m-4-4 4 4 4-4M15 7h1" />,
+  'pdf-info': <path d="M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18ZM12 11v6m-2-6h2m-2 6h4M12 7v.5" />,
   merge: (<><rect x="3" y="3" width="10" height="13" rx="1.6" /><rect x="11" y="8" width="10" height="13" rx="1.6" /><path d="M14 14.5h4" /></>),
   split: (<><path d="M12 3v18" strokeDasharray="2.4 2.4" /><rect x="3" y="3" width="6.5" height="18" rx="1.6" /><rect x="14.5" y="3" width="6.5" height="18" rx="1.6" /></>),
   'delete-pages': (<><path d="M6 3h8.5L19 7.5V21H6z" /><path d="M14.5 3v4.5H19" /><path d="M9.5 13.5h5" /></>),

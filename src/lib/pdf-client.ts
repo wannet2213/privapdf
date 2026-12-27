@@ -1,3 +1,4 @@
+import { readLines, formatText, type TextFormat } from './text-export';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import { PDFDocument, type PDFRef } from 'pdf-lib';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
@@ -111,23 +112,23 @@ export async function pdfToImages(
 export async function extractText(
   bytes: ArrayBuffer,
   onProgress?: (current: number, total: number) => void,
+  format: TextFormat = 'txt',
 ): Promise<ExtractTextResult> {
-  const doc = await loadPdfDoc(bytes);
-  const total = doc.numPages;
-  const parts: string[] = [];
-
-  for (let i = 1; i <= total; i++) {
-    const page = await doc.getPage(i);
-    const content = await page.getTextContent();
-    const text = content.items
-      .map((item) => ('str' in item ? item.str : ''))
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (text) parts.push(text);
-    onProgress?.(i, total);
+  const task = getDocument({ data: bytes.slice(0), isEvalSupported: false });
+  try {
+    const doc = await task.promise;
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      pages.push(readLines(content.items.filter(item => 'str' in item)));
+      page.cleanup();
+      onProgress?.(n, doc.numPages);
+    }
+    const text = formatText(pages, format);
+    if (!text) throw new Error(tr('Tidak ada teks yang bisa disalin. Coba OCR hasil scan.', 'No selectable text found. Try OCR for scans.'));
+    return { text, pages: doc.numPages };
+  } finally {
+    await task.destroy();
   }
-
-  await doc.destroy();
-  return { text: parts.join('\n\n'), pages: total };
 }

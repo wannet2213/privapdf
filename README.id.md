@@ -14,7 +14,7 @@ Kalau bahasa utama browser kamu bahasa Indonesia, PrivaPDF akan tampil dalam bah
 
 Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” terlepas dari bahasa tampilan. Di beranda aplikasi, pilih **Atur** untuk menyimpan hingga enam alat di Akses cepat.
 
-## 30 alat yang tersedia
+## 45 alat yang tersedia
 
 | Alat | Yang bisa kamu lakukan |
 | --- | --- |
@@ -26,6 +26,15 @@ Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” ter
 | Nomor halaman | Pilih posisi, jenis huruf, nomor awal, dan angka biasa atau Romawi. |
 | Tanda air | Tambahkan teks atau gambar di tengah, di posisi pilihanmu, atau berulang di seluruh halaman. Kamu juga bisa memilih font TTF atau OTF. |
 | Halaman per lembar | Susun dua atau empat halaman per lembar, atau buat buklet lipat tengah. Rotasi dan potongan tiap halaman tetap berlaku. Untuk buklet, PrivaPDF menambahkan halaman kosong jika perlu agar jumlahnya kelipatan empat. |
+| Ubah ukuran halaman | Sesuaikan halaman dengan A4, F4, Letter, atau Legal. Isi tetap utuh dan proporsional. |
+| Bagi halaman | Bagi setiap lembar menjadi dua atau empat halaman. Cocok untuk scan buku dan poster. |
+| Sisipkan halaman | Tambahkan halaman kosong, kertas bergaris, atau seluruh isi PDF lain di posisi pilihanmu. |
+| Header & footer | Tambahkan nama instansi, tanggal cetak, atau label khusus di atas dan bawah halaman. |
+| Balik urutan halaman | Mulai dari halaman terakhir dan akhiri dengan halaman pertama. Cocok untuk scan yang terbalik urutannya. |
+| Bandingkan PDF | Lihat dua versi berdampingan dan tandai bagian yang berubah pada setiap halaman. |
+| Perbaiki PDF | Coba pulihkan PDF yang sulit dibuka dengan membangun ulang struktur file dan tabel referensi. |
+| Ekstrak gambar | Ambil gambar yang tertanam di PDF pada resolusi aslinya dan unduh dalam satu ZIP. |
+| Info & inspeksi PDF | Periksa versi PDF, ukuran tiap halaman, objek, font, proteksi, dan lampiran. |
 | Potong halaman | Atur batas potong tiap halaman atau gunakan batas yang sama untuk semua halaman. |
 | Kompres PDF | Pilih Ringan untuk mempertahankan teks. Sedang dan Kuat mengubah halaman menjadi JPEG pada 144 dan 108 dpi. Kedua pilihan ini hanya memulai unduhan jika file baru lebih kecil. |
 | Hapus proteksi | Gunakan qpdf untuk membuka PDF dengan kata sandi pengguna atau menghapus batasan pemilik. |
@@ -39,7 +48,13 @@ Di kolom pencarian, kamu bisa mengetik “gabung PDF” atau “merge PDF” ter
 | PDF ke gambar | Simpan tiap halaman sebagai PNG atau JPEG. Unduh terpisah atau dalam satu ZIP. |
 | Scan dokumen | Ambil foto dengan kamera ponsel atau pilih JPG, PNG, WebP, maupun HEIC jika browser mendukungnya. Periksa sudut, perspektif, dan filter tiap halaman sebelum mengunduh satu PDF A4 berisi hingga 10 halaman. |
 | OCR hasil scan | Kenali tulisan bahasa Indonesia dan Inggris. Simpan PDF dengan lapisan teks yang bisa dicari dan disalin, atau unduh teks saja sebagai TXT. |
-| Ekstrak teks | Salin teks yang sudah ada di PDF ke satu file TXT. |
+| PDF ke teks, Markdown & HTML | Ekspor teks ke TXT, Markdown, atau HTML. Judul dan subjudul dikenali dari ukuran huruf. |
+| Teks & Markdown ke PDF | Ketik, tempel, atau buka teks dan Markdown. Atur kertas dan periksa pratinjau sebelum mengunduh. |
+| PDF hitam putih | Ubah halaman menjadi gambar abu-abu atau hitam putih kontras tinggi untuk dicetak. Teks pada hasilnya tidak bisa dipilih langsung. |
+| PDF menjadi PDF gambar | Ubah setiap halaman menjadi gambar dengan DPI pilihan dan simpan dalam satu PDF. OCR masih bisa membaca teksnya. Gunakan Sensor PDF untuk menghapus informasi pribadi. |
+| Penanda buku & daftar isi | Tambah, ubah, atau hapus penanda buku dan subjudul yang mengarah ke halaman tertentu. |
+| Sorot & anotasi | Sorot teks, beri garis bawah, coret, gambar kotak, atau tempel catatan langsung di halaman. |
+| Periksa tanda tangan digital | Periksa kecocokan tanda tangan PKCS#7/CMS dengan versi PDF yang ditandatangani dan lihat informasi sertifikat. Pemeriksaan lokal ini tidak memvalidasi rantai kepercayaan, pencabutan sertifikat, atau waktu penandatanganan. |
 | Tanda tangan / stempel | Buat tanda tangan dengan jari atau mouse, atau pilih PNG atau JPG. Tempatkan di halaman pilihanmu. Ini tanda tangan visual, tanpa sertifikat digital. |
 | Isi formulir | Isi kolom teks, kotak centang, dan daftar pilihan pada AcroForm. Periksa pratinjau sebelum mengunduh. |
 | Ratakan formulir | Jadikan isian dan anotasi bagian dari halaman. Anotasi tanpa tampilan yang tidak bisa diratakan akan dibuang. Tautan tetap ada. Buka proteksi PDF terlebih dahulu jika terkunci. |

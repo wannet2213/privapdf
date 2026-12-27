@@ -13,11 +13,12 @@ const byId = new Map(tools.map((tool) => [tool.id, tool]));
 
 const categories = [
   { label: tr('Semua', 'All'), ids: undefined },
-  { label: tr('Halaman PDF', 'PDF pages'), ids: ['merge', 'split', 'delete-pages', 'reorder-pages', 'rotate', 'crop', 'n-up'] },
-  { label: tr('Edit dan isi formulir', 'Edit and fill forms'), ids: ['page-numbers', 'watermark', 'metadata', 'edit-text', 'sign', 'fill-form', 'flatten'] },
-  { label: tr('Konversi dan pemindaian', 'Convert and scan'), ids: ['pdf-to-image', 'image-to-pdf', 'office-to-pdf', 'scan-document', 'ocr', 'extract-text'] },
+  { label: tr('Halaman PDF', 'PDF pages'), ids: ['merge', 'split', 'delete-pages', 'reorder-pages', 'rotate', 'crop', 'n-up', 'resize', 'split-page', 'insert-pages', 'reverse'] },
+  { label: tr('Edit dan isi formulir', 'Edit and fill forms'), ids: ['annotate', 'bookmarks', 'header-footer', 'page-numbers', 'watermark', 'metadata', 'edit-text', 'sign', 'fill-form', 'flatten'] },
+  { label: tr('Konversi dan pemindaian', 'Convert and scan'), ids: ['pdf-to-image', 'image-to-pdf', 'office-to-pdf', 'scan-document', 'ocr', 'extract-text', 'text-to-pdf', 'grayscale', 'flatten-image'] },
+  { label: tr('Periksa PDF', 'Review PDFs'), ids: ['compare', 'repair', 'pdf-info', 'verify-signature'] },
   { label: tr('Lampiran', 'Attachments'), ids: ['attach-files', 'extract-attachments'] },
-  { label: tr('Gambar', 'Images'), ids: ['image-toolkit', 'image-watermark', 'remove-bg'] },
+  { label: tr('Gambar', 'Images'), ids: ['extract-images', 'image-toolkit', 'image-watermark', 'remove-bg'] },
   { label: tr('Kompresi dan privasi', 'Compression and privacy'), ids: ['compress', 'unlock', 'protect', 'redact', 'sanitize'] },
 ];
 

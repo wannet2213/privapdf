@@ -35,7 +35,7 @@ export function AppWorkspace({ tool, children }: { tool: Tool; children: ReactNo
           <dt>{tr('Format yang didukung', 'Supported formats')}</dt>
           <dd>{inputTypes(tool)}</dd>
           <dt>{tr('Batas ukuran file', 'File size limit')}</dt>
-          <dd>{(tool.id === 'extract-attachments' ? MAX_TOTAL_SIZE : MAX_FILE_SIZE) / 1024 ** 2} MB per file
+          <dd>{tool.id === 'text-to-pdf' ? 1 : (tool.id === 'extract-attachments' ? MAX_TOTAL_SIZE : MAX_FILE_SIZE) / 1024 ** 2} MB per file
             {multiple && <><br />{MAX_SESSION_FILES} {tr('file', 'files')} · {MAX_TOTAL_SIZE / 1024 ** 2} MB total</>}
           </dd>
         </dl>

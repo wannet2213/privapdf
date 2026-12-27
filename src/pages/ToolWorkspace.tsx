@@ -1,10 +1,21 @@
+import { TextEditor } from '../components/TextEditor';
+import { ReviewPanel } from '../components/ReviewPanel';
+import { SignaturePanel } from '../components/SignaturePanel';
+import { BookmarkPanel } from '../components/BookmarkPanel';
+import { RasterPanel } from '../components/RasterPanel';
+import { imagePdf, type RasterMode } from '../lib/image-pdf';
+import type { TextFormat } from '../lib/text-export';
+import { ComparePanel } from '../components/ComparePanel';
+import { InspectPanel } from '../components/InspectPanel';
+import { PageToolsPanel } from '../components/PageToolsPanel';
+import { extractImages } from '../lib/embedded-images';
 import { useParams, Link } from 'react-router-dom';
 import { tools, type Tool } from '../tools/registry';
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { readSessionFiles, clearSession, type SessionFile } from '../lib/file-session';
 import { PDFDocument } from 'pdf-lib';
 import { preloadOfficeWorker, runJob } from '../engine/engine-client';
-import type { Phase, SplitOptions } from '../engine/types';
+import { pageOperations, type Phase, type SplitOptions } from '../engine/types';
 import { filterSupportedFiles, MAX_TOTAL_SIZE, validateCount } from '../lib/validation';
 import { uid } from '../lib/uid';
 import { createZip } from '../lib/zip';
@@ -34,6 +45,14 @@ import { AppWorkspace } from '../components/AppWorkspace';
 import { AppIcon } from '../components/AppIcon';
 
 const INITIAL_STATUS = tr('File asli tidak akan berubah.', 'Your original file stays unchanged.');
+
+function conversionError(error: unknown) {
+  if (!(error instanceof Error)) return tr('Konversi gagal.', 'Conversion failed.');
+  if (error.name === 'PasswordException') return tr('PDF ini terkunci. Buka proteksinya terlebih dahulu.', 'This PDF requires a password. Unlock it first.');
+  if (error.name === 'InvalidPDFException') return tr('PDF ini rusak atau tidak lengkap. Coba alat Perbaiki PDF.', 'Invalid or incomplete PDF. Try Repair PDF.');
+  return error.message;
+}
+
 const STALL_AFTER_MS = 20000;
 const STALL_HINT = tr(' Belum ada perubahan selama 20 detik. Kalau proses masih terhenti, muat ulang halaman dan coba lagi.', ' No progress for 20 seconds. If processing doesn\'t resume, reload the page and try again.');
 
@@ -110,7 +129,7 @@ export function ToolWorkspace({ appMode = false }: { appMode?: boolean }) {
     <Link to="/tools">{tr('Lihat semua alat', 'Browse all tools')}</Link>
   </div>;
   const title = tool.searchName || tool.label;
-  const panel = tool.id === 'scan-document'
+  const panel = tool.id === 'text-to-pdf' ? <TextEditor /> : tool.id === 'scan-document'
     ? <ScanDocumentPanel accept={tool.accept} appMode={appMode} />
     : <Workspace key={tool.id} tool={tool} appMode={appMode} />;
 
@@ -157,39 +176,48 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
   const pdfLabel = toolId === 'attach-files' ? tr('Pilih PDF utama', 'Choose main PDF')
     : toolId === 'extract-attachments' ? tr('Pilih PDF', 'Choose PDF') : undefined;
   const attachments = !!pdfLabel;
-  const pickerDisabled = busy && (appMode || attachments);
-  const singleFile = toolId !== 'merge' && toolId !== 'image-toolkit' && toolId !== 'image-watermark';
+  const pageOperation = pageOperations.find(id => id === toolId);
+  const compare = toolId === 'compare';
+  const pair = compare || toolId === 'insert-pages';
+  const raster = toolId === 'grayscale' || toolId === 'flatten-image';
+  const pickerDisabled = busy && (raster || toolId === 'extract-text' || appMode || attachments || pair || !!pageOperation || toolId === 'extract-images');
+  const singleFile = !compare && toolId !== 'merge' && toolId !== 'image-toolkit' && toolId !== 'image-watermark';
   const needsPageCount = toolId === 'split' || toolId === 'delete-pages' || toolId === 'reorder-pages' || toolId === 'rotate';
   // Alat yang mengirim indeks halaman dari preview (pdf.js) ke mesin (pdf-lib): keduanya harus sepakat soal halaman.
-  const pageIndexed = needsPageCount || ['redact', 'merge', 'edit-text', 'crop', 'sign', 'ocr'].includes(toolId ?? '');
+  const pageIndexed = needsPageCount || ['redact', 'annotate', 'merge', 'edit-text', 'crop', 'sign', 'ocr'].includes(toolId ?? '');
   const checkPageOrder = async (list: SessionFile[]) => {
     if (!pageIndexed) return;
     try { for (const f of list) await assertSamePageOrder(f.bytes); } catch (e) { clearSession(list); throw e; }
   };
 
   const choose = async (list: FileList | null) => {
-    if (!list) return;
+    if (!list?.length) return;
     setDropRejected(false);
     // Drop bisa membawa banyak file walau input-nya single — alat satu-file hanya ambil yang pertama.
     const accepted = filterSupportedFiles([...list], tool.accept).slice(0, singleFile ? 1 : undefined);
     if (!accepted.length) { setDropRejected(true); setStatus(tr('Format file ini belum didukung.', 'This file format isn\'t supported.')); return; }
     setPhase(undefined);
-    if (attachments) setBusy(true);
+    if (compare && accepted.length > 2) {
+      setStatus(tr('Pilih paling banyak dua PDF.', 'Choose up to two PDFs.'));
+      return;
+    }
+    if (attachments || pair || pageOperation) setBusy(true);
     setStatus(tr('Membaca file…', 'Reading files…'));
     try {
       const next = await readSessionFiles(accepted, toolId === 'extract-attachments' ? MAX_TOTAL_SIZE : undefined);
       await checkPageOrder(next);
       setFiles(next);
       setPageCount(0);
-      setStatus(attachments ? tr('PDF utama sudah siap.', 'Main PDF ready.') : tr('File siap diproses.', 'Ready to continue.'));
-      if (needsPageCount && next[0]) {
+      if (toolId === 'pdf-info' || toolId === 'verify-signature' || toolId === 'annotate' || toolId === 'bookmarks' || compare) setStatus(INITIAL_STATUS);
+      else setStatus(attachments ? tr('PDF utama sudah siap.', 'Main PDF ready.') : tr('File siap diproses.', 'Ready to continue.'));
+      if ((needsPageCount || toolId === 'reverse' || toolId === 'insert-pages') && next[0]) {
         const doc = await PDFDocument.load(next[0].bytes);
         const count = doc.getPageCount();
         setPageCount(count);
         if (toolId === 'reorder-pages') setReorderOrder(Array.from({ length: count }, (_, i) => i));
       }
     } catch (e) { setStatus(e instanceof Error ? e.message : tr('File ini tidak bisa dibaca.', 'We couldn\'t read this file.')); }
-    finally { if (attachments) setBusy(false); }
+    finally { if (attachments || pair || pageOperation) setBusy(false); }
   };
 
   const addFiles = async (list: FileList | null) => {
@@ -259,6 +287,22 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     setBusy(false); setStalled(false);
   };
 
+  const handleExtractImages = async () => {
+    setBusy(true);
+    setPhase(undefined);
+    try {
+      const { entries, skipped } = await extractImages(files[0].bytes, (n, total) =>
+        setStatus(tr(`Membaca halaman ${n} dari ${total}…`, `Reading page ${n} of ${total}…`)));
+      setStatus(tr('Membuat ZIP…', 'Creating ZIP…'));
+      const name = files[0].name.replace(/\.pdf$/i, '') + '-images.zip';
+      downloadBlobs([await createZip(entries)], [name], 'application/zip');
+      setStatus(tr(`${entries.length} gambar dalam ZIP.`, `${entries.length} ${entries.length === 1 ? 'image' : 'images'} in ZIP.`) +
+        (skipped ? tr(` ${skipped} gambar tidak bisa dibaca.`, ` Could not decode ${skipped} ${skipped === 1 ? 'image' : 'images'}.`) : ''));
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : tr('Gambar tidak bisa diambil.', 'Could not extract images.'));
+    } finally { setBusy(false); }
+  };
+
   const handleSplit = (options: SplitOptions) => runWorker('split', [files[0].bytes], { ...options }, 'application/pdf', 'pdf', options.asZip === true);
   const handleDeletePages = (indices: number[]) => runWorker('delete-pages', [files[0].bytes], { indices });
   const handleReorder = () => runWorker('reorder-pages', [files[0].bytes], { order: reorderOrder });
@@ -312,15 +356,26 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     setBusy(false);
   };
 
-  const handleExtractText = async () => {
+  const handleRaster = async (dpi: number, mode: RasterMode, threshold: number) => {
+    setBusy(true);
+    setStatus(tr('Menyiapkan halaman…', 'Preparing pages…'));
+    try {
+      const out = await imagePdf(files[0].bytes, dpi, mode, threshold, (n, total) =>
+        setStatus(tr(`Mengubah halaman ${n} dari ${total}…`, `Converting page ${n} of ${total}…`)));
+      downloadBuffer(out, `${mode}-${dpi}dpi`);
+    } catch (e) { setStatus(conversionError(e)); }
+    finally { setBusy(false); }
+  };
+
+  const handleExtractText = async (format: TextFormat) => {
     setBusy(true); setStatus(tr('Mengekstrak teks…', 'Extracting text…'));
     try {
-      const result = await extractText(files[0].bytes, (cur, total) => setStatus(tr(`Mengambil teks dari halaman ${cur} dari ${total}…`, `Extracting text from page ${cur} of ${total}…`)));
-      const blob = new Blob([result.text], { type: 'text/plain;charset=utf-8' });
-      const names = [`${files[0].name.replace(/\.pdf$/i, '')}.txt`];
-      downloadBlobs([blob], names, 'text/plain');
+      const result = await extractText(files[0].bytes, (cur, total) => setStatus(tr(`Mengambil teks dari halaman ${cur} dari ${total}…`, `Extracting text from page ${cur} of ${total}…`)), format);
+      const mime = { txt: 'text/plain', md: 'text/markdown', html: 'text/html' }[format] + ';charset=utf-8';
+      const name = files[0].name.replace(/\.pdf$/i, '') + '.' + format;
+      downloadBlobs([new Blob([result.text], { type: mime })], [name], mime);
       setStatus(tr(`Berhasil mengambil ${result.text.length} karakter dari ${result.pages} halaman.`, `Extracted ${result.text.length} ${result.text.length === 1 ? 'character' : 'characters'} from ${result.pages} ${result.pages === 1 ? 'page' : 'pages'}.`));
-    } catch (e) { setStatus(e instanceof Error ? e.message : tr('Teks di PDF ini tidak bisa diambil.', 'We couldn\'t extract text from this PDF.')); }
+    } catch (e) { setStatus(conversionError(e)); }
     setBusy(false);
   };
 
@@ -455,6 +510,27 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     setDragOver(false);
     if (!pickerDisabled) void choose(event.dataTransfer.files);
   };
+  const secondFile = pair && <div className="pdf-second">
+    <button type="button" className="ghost-btn" disabled={busy} onClick={() => addMoreRef.current?.click()}>
+      {compare ? tr('Pilih PDF revisi', 'Choose revised PDF') : tr('Pilih PDF sisipan', 'Choose PDF to insert')}
+    </button>
+    {files[1] && <span>{files[1].name}</span>}
+    <input ref={addMoreRef} type="file" hidden accept={tool.accept} onChange={async e => {
+      const selected = e.target.files?.[0];
+      e.target.value = '';
+      if (!selected) return;
+      setBusy(true);
+      try {
+        validateCount([files[0], selected]);
+        if (!filterSupportedFiles([selected], tool.accept).length) throw new Error(tr('Pilih file PDF.', 'Choose a PDF.'));
+        const [file] = await readSessionFiles([selected]);
+        setFiles([files[0], file]);
+        setStatus(INITIAL_STATUS);
+      } catch (error) { setStatus(error instanceof Error ? error.message : tr('Pilih PDF lain.', 'Choose another PDF.')); }
+      finally { setBusy(false); }
+    }} />
+  </div>;
+  const sourceLabel = pair ? (files[0]?.name ?? (compare ? tr('Pilih satu atau dua PDF', 'Choose one or two PDFs') : tr('Pilih PDF utama', 'Choose main PDF'))) : pdfLabel;
   const appPickerClass = files.length ? 'app-source' : 'app-drop';
 
   return <>
@@ -463,16 +539,28 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
       onDragEnter={(event) => { event.preventDefault(); setDragOver(true); }}
       onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragOver(true); }}
       onDragLeave={(event) => { if (event.currentTarget === event.target) setDragOver(false); }} onDrop={handleDrop}>
-      {appMode ? <AppSourceLabel files={files} label={pdfLabel} /> : <>
+      {appMode ? <AppSourceLabel files={pair ? files.slice(0, 1) : files} label={sourceLabel} /> : <>
         <strong className="drop-icon" aria-hidden="true"><UploadIcon/></strong>
-        <span>{dropRejected ? tr('Format file belum didukung', 'Unsupported file format') : pdfLabel ? (files[0]?.name ?? pdfLabel) : files.length ? tr(`${files.length} file dipilih`, `${files.length} ${files.length === 1 ? 'file' : 'files'} selected`) : tr('Pilih file atau seret ke sini', 'Choose a file or drag it here')}</span>
+        <span>{dropRejected ? tr('Format file belum didukung', 'Unsupported file format') : sourceLabel ? (files[0]?.name ?? sourceLabel) : files.length ? tr(`${files.length} file dipilih`, `${files.length} ${files.length === 1 ? 'file' : 'files'} selected`) : tr('Pilih file atau seret ke sini', 'Choose a file or drag it here')}</span>
         <small>{tr('File tetap di perangkatmu', 'Your files stay on your device')}</small>
       </>}
     </button>
     <input ref={ref} hidden type="file" accept={tool.accept} multiple={!singleFile} onChange={(e) => {
       void choose(e.target.files);
-      if (attachments) e.target.value = '';
+      if (attachments || pair || pageOperation || toolId === 'pdf-info' || toolId === 'extract-images') e.target.value = '';
     }} />
+
+    {files.length > 0 && pageOperation && (pageCount > 0 || !['reverse', 'insert-pages'].includes(pageOperation)) && (
+      <PageToolsPanel key={files[0].id} operation={pageOperation} busy={busy} appMode={appMode} count={pageCount}
+        extra={secondFile} hasExtra={!!files[1]} run={options => runWorker(pageOperation,
+          options.kind === 'pdf' ? files.map(file => file.bytes) : [files[0].bytes], { ...options, filename: files[0].name })} />
+    )}
+    {files.length > 0 && compare && secondFile}
+    {files.length === 2 && compare && <ComparePanel key={files[0].id + files[1].id} files={files} />}
+    {files.length > 0 && toolId === 'pdf-info' && <InspectPanel key={files[0].id} bytes={files[0].bytes} />}
+    {files.length > 0 && toolId === 'extract-images' && (
+      <button className="primary" disabled={busy} onClick={handleExtractImages}>{tr('Unduh gambar dalam ZIP', 'Download images as ZIP')}</button>
+    )}
 
     {files.length > 0 && attachments && (
       <AttachmentPanel key={files[0].id} source={files[0]} extract={toolId === 'extract-attachments'}
@@ -542,8 +630,16 @@ function Workspace({ tool, appMode }: { tool: Tool; appMode: boolean }) {
     )}
 
     {files.length > 0 && toolId === 'extract-text' && (
-      <button className="primary" onClick={handleExtractText} disabled={busy}>{busy ? tr('Memproses…', 'Processing…') : tr('Ekstrak teks →', 'Extract text →')}</button>
+      <ToolOptionsForm expandChoices={appMode} fields={[{ name: 'format', label: tr('Format keluaran', 'Output format'),
+        type: 'select', default: 'txt', options: [{ value: 'txt', label: 'TXT' }, { value: 'md', label: 'Markdown (.md)' }, { value: 'html', label: 'HTML' }] }]}
+        onProcess={values => handleExtractText(values.format as TextFormat)} busy={busy} submitLabel={tr('Ekstrak teks →', 'Extract text →')}>
+        <p className="split-hint">{tr('Tingkat judul diperkirakan dari ukuran huruf. Untuk scan, gunakan OCR terlebih dahulu.', 'Heading levels are estimated from font sizes. For scans, run OCR first.')}</p>
+      </ToolOptionsForm>
     )}
+    {files.length > 0 && raster && <RasterPanel gray={toolId === 'grayscale'} busy={busy} run={handleRaster} />}
+    {files.length > 0 && toolId === 'bookmarks' && <BookmarkPanel key={files[0].id} bytes={files[0].bytes} download={out => downloadBuffer(out, 'bookmarks')} />}
+    {files.length > 0 && toolId === 'annotate' && <ReviewPanel key={files[0].id} bytes={files[0].bytes} download={out => downloadBuffer(out, 'annotated')} />}
+    {files.length > 0 && toolId === 'verify-signature' && <SignaturePanel key={files[0].id} bytes={files[0].bytes} />}
 
     {files.length > 0 && toolId === 'sign' && (
       <SignPanel bytes={files[0].bytes} onProcess={handleSign} busy={busy} />

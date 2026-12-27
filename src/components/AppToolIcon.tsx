@@ -2,6 +2,21 @@ import type { CSSProperties } from 'react';
 import { ToolIcon } from './ToolIcon';
 
 const colors: Record<string, string> = {
+  'text-to-pdf': '#3065cb',
+  'grayscale': '#475467',
+  'flatten-image': '#107d81',
+  'bookmarks': '#8f53bc',
+  'annotate': '#bf6c1e',
+  'verify-signature': '#158461',
+  'resize': '#217cba',
+  'split-page': '#dd7132',
+  'insert-pages': '#0c947a',
+  'header-footer': '#9851bb',
+  'reverse': '#3476cd',
+  'compare': '#395fc1',
+  'repair': '#b26929',
+  'extract-images': '#118f89',
+  'pdf-info': '#517599',
   merge: '#3767ec', split: '#ec7a25', compress: '#8950e6', sign: '#159977',
   'image-to-pdf': '#ec4860', 'office-to-pdf': '#118dc9', 'delete-pages': '#dc5268',
   'reorder-pages': '#126ddc', 'page-numbers': '#109a94', rotate: '#8758df', 'n-up': '#188cc1',

@@ -53,6 +53,42 @@ const definitions: ToolDefinition[] = [
     description: ['Susun 2 atau 4 halaman per lembar atau buat buklet yang bisa dilipat.', 'Fit 2 or 4 pages on each sheet or arrange them as a folded booklet.'],
   },
   {
+    id: 'resize', label: ['Ubah ukuran halaman', 'Resize pages'], accept: PDF,
+    description: ['Sesuaikan halaman dengan A4, F4, Letter, atau Legal. Isi tetap utuh dan proporsional.', 'Fit each page to A4, F4, Letter, or Legal without stretching or cutting off content.'],
+  },
+  {
+    id: 'split-page', label: ['Bagi halaman', 'Split page'], accept: PDF,
+    description: ['Bagi setiap lembar menjadi dua atau empat halaman. Cocok untuk scan buku dan poster.', 'Divide each sheet into two or four pages for book scans and posters.'],
+  },
+  {
+    id: 'insert-pages', label: ['Sisipkan halaman', 'Insert pages'], accept: PDF,
+    description: ['Tambahkan halaman kosong, kertas bergaris, atau seluruh isi PDF lain di posisi pilihanmu.', 'Insert blank pages, lined paper, or another PDF at a specific page number.'],
+  },
+  {
+    id: 'header-footer', label: ['Header & footer', 'Header & footer'], accept: PDF,
+    description: ['Tambahkan nama instansi, tanggal cetak, atau label khusus di atas dan bawah halaman.', 'Add an organization name, print date, or custom label at the top and bottom of each page.'],
+  },
+  {
+    id: 'reverse', label: ['Balik urutan halaman', 'Reverse pages'], accept: PDF,
+    description: ['Mulai dari halaman terakhir dan akhiri dengan halaman pertama. Cocok untuk scan yang terbalik urutannya.', 'Put the last page first and the first page last to fix scans in reverse order.'],
+  },
+  {
+    id: 'compare', label: ['Bandingkan PDF', 'Compare PDFs'], accept: PDF,
+    description: ['Lihat dua versi berdampingan dan tandai bagian yang berubah pada setiap halaman.', 'View two versions side by side and highlight visual changes on each page.'],
+  },
+  {
+    id: 'repair', label: ['Perbaiki PDF', 'Repair PDF'], accept: PDF,
+    description: ['Coba pulihkan PDF yang sulit dibuka dengan membangun ulang struktur file dan tabel referensi.', 'Try to reopen a damaged PDF by rebuilding its structure and cross-reference table.'],
+  },
+  {
+    id: 'extract-images', label: ['Ekstrak gambar', 'Extract images'], accept: PDF,
+    description: ['Ambil gambar yang tertanam di PDF pada resolusi aslinya dan unduh dalam satu ZIP.', 'Save embedded images at their original pixel dimensions in one ZIP file.'],
+  },
+  {
+    id: 'pdf-info', label: ['Info & inspeksi PDF', 'Inspect PDF'], accept: PDF,
+    description: ['Periksa versi PDF, ukuran tiap halaman, objek, font, proteksi, dan lampiran.', 'Check the PDF version, page sizes, objects, fonts, encryption, and attachments.'],
+  },
+  {
     id: 'crop', label: ['Potong halaman', 'Crop pages'], accept: PDF,
     searchName: ['Potong halaman PDF', 'Crop PDF pages'],
     description: ['Potong tepi halaman satu per satu atau gunakan batas yang sama untuk seluruh PDF.', 'Trim each page separately or apply the same crop to the entire PDF.'],
@@ -113,9 +149,32 @@ const definitions: ToolDefinition[] = [
     description: ['Cari dan salin teks dari PDF hasil scan dalam bahasa Indonesia atau Inggris.', 'Make Indonesian or English text in scanned PDFs searchable and easy to copy.'],
   },
   {
-    id: 'extract-text', label: ['Ekstrak teks', 'Extract text'], accept: PDF,
-    searchName: ['Ekstrak teks dari PDF', 'Extract text from PDF'],
-    description: ['Simpan teks dari semua halaman PDF ke dalam satu file TXT.', 'Save the text from every page of a PDF in one TXT file.'],
+    id: 'extract-text', label: ['PDF ke teks, Markdown & HTML', 'PDF to text, Markdown & HTML'], accept: PDF,
+    description: ['Ekspor teks ke TXT, Markdown, atau HTML. Judul dan subjudul dikenali dari ukuran huruf.', 'Export text to TXT, Markdown, or HTML. Heading levels are inferred from font sizes.'],
+  },
+  {
+    id: 'text-to-pdf', label: ['Teks & Markdown ke PDF', 'Text & Markdown to PDF'], accept: '.txt,.md,.markdown',
+    description: ['Ketik, tempel, atau buka teks dan Markdown. Atur kertas dan periksa pratinjau sebelum mengunduh.', 'Type, paste, or open text and Markdown. Choose a paper size and preview the PDF.'],
+  },
+  {
+    id: 'grayscale', label: ['PDF hitam putih', 'Grayscale PDF'], accept: PDF,
+    description: ['Ubah halaman menjadi abu-abu atau hitam putih kontras tinggi untuk dicetak.', 'Turn pages into grayscale or high-contrast black and white for printing.'],
+  },
+  {
+    id: 'flatten-image', label: ['PDF menjadi PDF gambar', 'Flatten to image PDF'], accept: PDF,
+    description: ['Ubah setiap halaman menjadi gambar dengan DPI pilihan dan simpan semuanya dalam satu PDF.', 'Render each page at your chosen DPI and save the images together in one PDF.'],
+  },
+  {
+    id: 'bookmarks', label: ['Penanda buku & daftar isi', 'Bookmarks & outline'], accept: PDF,
+    description: ['Tambah, ubah, atau hapus penanda buku dan subjudul yang mengarah ke halaman tertentu.', 'Add, edit, or delete bookmarks and nested headings that jump to specific pages.'],
+  },
+  {
+    id: 'annotate', label: ['Sorot & anotasi', 'Annotate PDF'], accept: PDF,
+    description: ['Sorot teks, beri garis bawah, coret, gambar kotak, atau tempel catatan langsung di halaman.', 'Highlight, underline, strike out, draw boxes, or leave sticky notes on the page.'],
+  },
+  {
+    id: 'verify-signature', label: ['Periksa tanda tangan digital', 'Verify digital signatures'], accept: PDF,
+    description: ['Periksa kecocokan tanda tangan PKCS#7/CMS dengan isi PDF dan lihat informasi sertifikat.', 'Check PKCS#7/CMS signatures against PDF contents and view certificate details.'],
   },
   {
     id: 'sign', label: ['Tanda tangan / stempel', 'Sign / stamp'], accept: PDF,
@@ -164,6 +223,23 @@ export const tools: Tool[] = definitions.map(({ label, description, searchName, 
 
 // Keep search independent of the UI language, including mixed-language queries.
 const searchAliases: Record<string, string[]> = {
+  sign: ['tanda tangan', 'signature', 'sign pdf', 'tanda tangan pdf'],
+  'extract-text': ['ekstrak teks', 'extract text', 'pdf to markdown', 'pdf to html', 'pdf ke markdown', 'ekstrak teks dari pdf', 'pdf to txt', 'md'],
+  'text-to-pdf': ['buat pdf dari teks', 'markdown to pdf', 'md to pdf', 'txt ke pdf', 'editor markdown', 'markdown ke pdf'],
+  'grayscale': ['hitam-putih', 'grayscale', 'greyscale', 'monokrom', 'black and white', 'hemat tinta', 'convert to grayscale'],
+  'flatten-image': ['flatten to image', 'rasterize pdf', 'ubah pdf menjadi gambar', 'rasterisasi', 'image only', 'dpi'],
+  'bookmarks': ['toc', 'bookmark editor', 'daftar isi', 'outline editor', 'table of contents', 'markah'],
+  'annotate': ['highlight pdf', 'underline', 'strikeout', 'sticky notes', 'komentar', 'sorot teks', 'anotasi pdf'],
+  'verify-signature': ['verifikasi sertifikat', 'signature verification', 'e-meterai', 'verify pdf', 'tanda tangan elektronik', 'certificate'],
+  'resize': ['scale pdf', 'resize pdf', 'ubah ukuran pdf', 'folio', 'skala'],
+  'split-page': ['book split', 'poster', 'belah halaman', 'a3 ke a4', 'split pages'],
+  'insert-pages': ['sisipkan pdf', 'insert pdf', 'blank page', 'halaman putih', 'tambah halaman'],
+  'header-footer': ['kepala halaman', 'kaki halaman', 'kop surat', 'header footer', 'teks atas'],
+  'reverse': ['reverse order', 'balik halaman', 'duplex', 'reverse pdf'],
+  'compare': ['compare pdf', 'diff pdf', 'perbedaan', 'revisi'],
+  'repair': ['xref', 'qpdf', 'rusak', 'recovery', 'fix pdf'],
+  'extract-images': ['ambil foto', 'extract images from pdf', 'ekstrak gambar dari pdf'],
+  'pdf-info': ['pdf info', 'pdf properties', 'properti pdf', 'inspect pdf', 'info pdf', 'metadata pdf'],
   merge: ['gabung PDF'],
   'reorder-pages': ['urutkan ulang', 'urutkan halaman PDF'],
   'image-toolkit': ['toolkit gambar', 'image toolkit', 'resize'],

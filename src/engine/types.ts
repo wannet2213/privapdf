@@ -1,4 +1,7 @@
-export type Operation =
+export const pageOperations = ['resize', 'split-page', 'insert-pages', 'header-footer', 'reverse', 'repair'] as const;
+export type PageOperation = typeof pageOperations[number];
+
+export type Operation = PageOperation | 'pdf-info' | 'bookmarks'
   | 'attach-files' | 'extract-attachments'
   | 'merge' | 'merge-pages' | 'split' | 'rotate' | 'image-to-pdf' | 'pdf-to-image' | 'office-to-pdf'
   | 'delete-pages' | 'reorder-pages' | 'page-numbers' | 'watermark'

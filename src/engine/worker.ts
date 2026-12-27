@@ -1,3 +1,7 @@
+import { processPages } from '../engines/page-tools';
+import { PDFDocument } from 'pdf-lib';
+import { saveBookmarks, type Bookmark } from '../engines/bookmarks';
+import { inspectPdf } from '../engines/inspect';
 import {
   mergePdf, mergePages, splitPdfEach, splitPdfGroups, splitPdfRanges, rotatePdf, imageToPdf,
   deletePages, reorderPages, addPageNumbers, addWatermark, updateMetadata, cropPages, compressPdf, unlockPdf, protectPdf, flattenForm, sanitizePdf, redactPdf, nUpPdf, type NupLayout,
@@ -7,11 +11,11 @@ import { officeToPdf, preloadOfficeConverter } from '../engines/office-native';
 import { editText, type TextEdit } from '../engines/edit-text';
 import { isJobRequest, errorEvent } from './protocol';
 import { validateMagicBytes } from '../lib/validation';
-import type { SplitMode } from './types';
+import { pageOperations, type SplitMode } from './types';
 import { tr } from '../lib/i18n';
 
 const PAGE = tr('hal', 'page');
-const PDF_OPS =new Set(['merge', 'merge-pages', 'split', 'rotate', 'delete-pages', 'reorder-pages', 'page-numbers', 'watermark', 'metadata', 'crop', 'compress', 'unlock', 'protect', 'flatten', 'sanitize', 'n-up', 'edit-text']);
+const PDF_OPS = new Set([...pageOperations, 'pdf-info', 'bookmarks', 'merge', 'merge-pages', 'split', 'rotate', 'delete-pages', 'reorder-pages', 'page-numbers', 'watermark', 'metadata', 'crop', 'compress', 'unlock', 'protect', 'flatten', 'sanitize', 'n-up', 'edit-text']);
 
 self.onmessage = async (e: MessageEvent) => {
   const req = e.data;
@@ -36,7 +40,18 @@ self.onmessage = async (e: MessageEvent) => {
     let outputs: ArrayBuffer[] = [];
     let outputNames: string[] | undefined;
 
-    if (req.operation === 'attach-files') {
+    const pageOperation = pageOperations.find(operation => operation === req.operation);
+    if (pageOperation) {
+      outputs = [await processPages(pageOperation, req.inputs, req.options)];
+      const base = String(req.options?.filename ?? 'document').replace(/\.pdf$/i, '');
+      outputNames = [`${base}-${req.operation}.pdf`];
+    } else if (req.operation === 'bookmarks') {
+      if (!Array.isArray(req.options?.rows)) throw new Error(tr('Daftar penanda tidak valid.', 'Invalid bookmarks.'));
+      const doc = await PDFDocument.load(req.inputs[0], { updateMetadata: false });
+      outputs = [await saveBookmarks(doc, req.options.rows as Bookmark[])];
+    } else if (req.operation === 'pdf-info') {
+      outputs = [new TextEncoder().encode(JSON.stringify(await inspectPdf(req.inputs[0]))).buffer];
+    } else if (req.operation === 'attach-files') {
       const names = req.options?.names;
       if (!Array.isArray(names) || names.length !== req.inputs.length - 1 || !names.every(name => typeof name === 'string')) {
         throw new Error(tr('Daftar lampiran tidak bisa dibaca. Pilih kembali file yang ingin disematkan.', 'We couldn\'t read the attachment list. Choose the files again.'));

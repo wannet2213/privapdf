@@ -14,7 +14,7 @@ PrivaPDF opens in Indonesian if it’s your browser’s primary language. Otherw
 
 Search for “merge PDF” or “gabung PDF” in either language. To keep your most frequently used tools handy, go to Home in app view and select **Customize**. You can add up to six tools to Quick access.
 
-## All 30 tools
+## All 45 tools
 
 | Tool | What you can do |
 | --- | --- |
@@ -26,6 +26,15 @@ Search for “merge PDF” or “gabung PDF” in either language. To keep your 
 | Page numbers | Choose the position, font, starting number, and Arabic or Roman numerals. |
 | Watermark | Place text or an image at the center, in a custom position, or in a repeating pattern. You can use your own TTF or OTF fonts. |
 | Pages per sheet | Fit two or four pages on a sheet, or make a folded booklet. The layout respects page rotation and cropping. Booklets get blank pages as needed to make the page count a multiple of four. |
+| Resize pages | Fit each page to A4, F4, Letter, or Legal without stretching or cutting off content. |
+| Split page | Divide each sheet into two or four pages for book scans and posters. |
+| Insert pages | Insert blank pages, lined paper, or another PDF at a specific page number. |
+| Header & footer | Add an organization name, print date, or custom label at the top and bottom of each page. |
+| Reverse pages | Put the last page first and the first page last to fix scans in reverse order. |
+| Compare PDFs | View two versions side by side and highlight visual changes on each page. |
+| Repair PDF | Try to reopen a damaged PDF by rebuilding its structure and cross-reference table. |
+| Extract images | Save embedded images at their original pixel dimensions in one ZIP file. |
+| Inspect PDF | Check the PDF version, page sizes, objects, fonts, encryption, and attachments. |
 | Crop pages | Trim each page separately or apply the same crop to the entire PDF. |
 | Compress PDF | Choose Light to keep text selectable. Medium and Strong turn pages into 144 or 108 dpi JPEGs and download the new file only if it is smaller. |
 | Unlock PDF | Use qpdf to unlock a PDF with its user password or remove owner restrictions. |
@@ -39,7 +48,13 @@ Search for “merge PDF” or “gabung PDF” in either language. To keep your 
 | PDF to image | Save each page as a PNG or JPEG. Download the images separately or in one ZIP file. |
 | Scan documents | Use your phone camera or choose JPG, PNG, WebP, or HEIC files if supported. Check corners, perspective, and filters before saving up to 10 pages in one A4 PDF. |
 | OCR for scans | Recognize Indonesian and English text. Save a searchable PDF with a text layer or download a TXT file. |
-| Extract text | Save the text from every page of a PDF in one TXT file. |
+| PDF to text, Markdown & HTML | Export text to TXT, Markdown, or HTML. Heading levels are inferred from font sizes. |
+| Text & Markdown to PDF | Type, paste, or open text and Markdown. Choose a paper size and preview the PDF. |
+| Grayscale PDF | Render pages as grayscale or high-contrast black and white images for printing. The output has no selectable text layer. |
+| Flatten to image PDF | Render each page at your chosen DPI and save the images together in one PDF. OCR can still read the text. Use Redact PDF to remove sensitive content. |
+| Bookmarks & outline | Add, edit, or delete bookmarks and nested headings that jump to specific pages. |
+| Annotate PDF | Highlight, underline, strike out, draw boxes, or leave sticky notes on the page. |
+| Verify digital signatures | Check detached PKCS#7/CMS signatures against the signed PDF revision and view certificate details. This local check does not verify the trust chain, revocation status, or signing time. |
 | Sign / stamp | Draw a signature or use a PNG or JPG. Place it on the pages you choose. This adds a visible mark without a digital certificate. |
 | Fill out forms | Type in fields, tick checkboxes, and choose options from dropdowns in a PDF form. |
 | Flatten forms | Make form entries and annotations part of the page. Annotations without a usable appearance are discarded, while links remain. Unlock protected files first. |
