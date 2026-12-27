@@ -75,7 +75,6 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
         const imageData = ctx.getImageData(0, 0, off.width, off.height);
         imageDataRef.current = imageData;
         setRefColor(rgbHex(cornerColor(imageData.data, off.width, off.height)));
-        setSolidReady(true);
         setReady(true);
       })
       .catch(() => {
@@ -87,7 +86,9 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
   }, [bytes]);
 
   useEffect(() => {
-    if (mode !== 'solid' || !solidReady) return;
+    // Decoding the source and painting the debounced preview finish at different times.
+    setSolidReady(false);
+    if (mode !== 'solid' || !ready) return;
     const timer = setTimeout(() => {
       const source = imageDataRef.current;
       const canvas = canvasRef.current;
@@ -96,10 +97,16 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
       applyKey(data, source.width, source.height, { ref: hexRgb(refColor), tolerance, softness, mode: keyMode });
       canvas.width = source.width;
       canvas.height = source.height;
-      canvas.getContext('2d')?.putImageData(new ImageData(data, source.width, source.height), 0, 0);
+      const ctx = canvas.getContext('2d');
+      if (!ctx || ctx.isContextLost?.()) {
+        setError(tr('Gambar tidak bisa diproses. Coba ukuran yang lebih kecil.', 'Could not process the image. Try a smaller size.'));
+        return;
+      }
+      ctx.putImageData(new ImageData(data, source.width, source.height), 0, 0);
+      setSolidReady(true);
     }, 120);
     return () => clearTimeout(timer);
-  }, [mode, solidReady, refColor, tolerance, softness, keyMode]);
+  }, [mode, ready, refColor, tolerance, softness, keyMode]);
 
   /** Kirim hasil: apa adanya bila transparan, atau diratakan ke warna latar terpilih. */
   const finish = async (blob: Blob) => {
@@ -121,7 +128,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
 
   const downloadSolid = () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !solidReady) return;
     canvas.toBlob((blob) => {
       if (!blob) {
         setError(tr('File PNG tidak bisa dibuat.', 'We couldn\'t create the PNG.'));
@@ -254,7 +261,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
       ) : (
         <>
           <div className="removebg-stage">
-            <canvas ref={canvasRef} className="removebg-canvas" style={{ visibility: solidReady ? 'visible' : 'hidden', ...previewBg }} />
+            <canvas ref={canvasRef} className="removebg-canvas" style={{ visibility: ready ? 'visible' : 'hidden', ...previewBg }} />
           </div>
           <div className="tool-form">
             <div className="tool-form-field">
@@ -285,7 +292,7 @@ export function RemoveBgPanel({ bytes, onProcess, busy }: RemoveBgPanelProps) {
             {backgroundPicker}
           </div>
           <button className="primary" onClick={downloadSolid} disabled={busy || !solidReady}>
-            {busy ? tr('Memproses…', 'Processing…') : downloadLabel}
+            {busy || !solidReady ? tr('Memproses…', 'Processing…') : downloadLabel}
           </button>
         </>
       )}
